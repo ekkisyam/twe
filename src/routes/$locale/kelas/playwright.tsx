@@ -5,13 +5,14 @@ import {
   notFound,
   rootRouteId,
 } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { WorkshopApplicationForm } from '@/components/workshop-application-form';
 import i18n from '@/lib/i18n';
 import { LocaleRoutes, localeParams } from '@/lib/navigation';
 import { BASE_URL, createSeoHead, ORGANIZATION_ID } from '@/lib/seo';
 import {
+  isWorkshopRegistrationOpen,
   WORKSHOP_CODING_EXPERIENCE_VALUES,
   WORKSHOP_QA_EXPERIENCE_VALUES,
 } from '@/lib/workshop-application';
@@ -35,8 +36,6 @@ const CURRICULUM_BLOCK_KEYS = [
   'block4',
   'block5',
   'block6',
-  'block7',
-  'block8',
 ] as const;
 
 const TOPIC_KEYS = ['t1', 't2', 't3'] as const;
@@ -196,7 +195,7 @@ function buildCourseSchema() {
     hasCourseInstance: {
       '@type': 'CourseInstance',
       courseMode: 'online',
-      courseWorkload: 'PT12H',
+      courseWorkload: 'PT9H',
     },
   };
 }
@@ -235,6 +234,7 @@ export function PlaywrightWorkshopPage() {
   const { locale } = routeApi.useParams();
   const { t } = useTranslation('workshops');
   const params = localeParams(isWorkshopLocaleEnabled(locale) ? locale : 'id');
+  const registrationOpen = isWorkshopRegistrationOpen();
 
   return (
     <div className="overflow-hidden bg-[var(--warm-canvas)] text-[var(--graphite)]">
@@ -271,14 +271,14 @@ export function PlaywrightWorkshopPage() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
-              href="#daftar-batch-1"
+              href="#kurikulum"
               className="motion-hover-lift motion-press inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-orange-deep)] px-5 text-[15px] font-medium text-white hover:bg-[#9c3618] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] focus-visible:ring-offset-2 sm:w-auto"
             >
               {t('playwright.hero.primaryCta')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
-              href="#biaya-deposit"
+              href="#daftar-batch-1"
               className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--soft-border)] bg-[var(--paper-surface)] px-4 text-sm font-medium text-[var(--graphite)] transition-colors hover:border-[var(--brand-orange)]/40 hover:bg-[var(--orange-tint)]/35 sm:w-auto"
             >
               {t('playwright.hero.secondaryCta')}
@@ -435,8 +435,11 @@ export function PlaywrightWorkshopPage() {
         </div>
       </section>
 
-      {/* 4. 8-Session Cohort Curriculum */}
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24">
+      {/* 4. 6-Session Cohort Curriculum */}
+      <section
+        id="kurikulum"
+        className="mx-auto max-w-7xl px-4 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24"
+      >
         <div className="max-w-2xl">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--brand-orange-text)]">
             {t('playwright.curriculum.eyebrow')}
@@ -761,103 +764,140 @@ export function PlaywrightWorkshopPage() {
               </div>
             </div>
 
-            <WorkshopApplicationForm
-              testId="playwright-workshop-application-form"
-              copy={{
-                formTitle: t('playwright.application.formTitle'),
-                formSubtitle: t('playwright.application.formSubtitle'),
-                nameLabel: t('playwright.application.nameLabel'),
-                namePlaceholder: t('playwright.application.namePlaceholder'),
-                emailLabel: t('playwright.application.emailLabel'),
-                emailPlaceholder: t('playwright.application.emailPlaceholder'),
-                contactLabel: t('playwright.application.contactLabel'),
-                contactPlaceholder: t(
-                  'playwright.application.contactPlaceholder',
-                ),
-                qaExperienceLabel: t(
-                  'playwright.application.qaExperienceLabel',
-                ),
-                qaExperiencePlaceholder: t(
-                  'playwright.application.qaExperiencePlaceholder',
-                ),
-                qaExperienceOptions: WORKSHOP_QA_EXPERIENCE_VALUES.map(
-                  (value) => ({
-                    value,
-                    label: t(
-                      `playwright.application.qaExperienceOptions.${value}`,
+            {registrationOpen ? (
+              <WorkshopApplicationForm
+                testId="playwright-workshop-application-form"
+                copy={{
+                  formTitle: t('playwright.application.formTitle'),
+                  formSubtitle: t('playwright.application.formSubtitle'),
+                  nameLabel: t('playwright.application.nameLabel'),
+                  namePlaceholder: t('playwright.application.namePlaceholder'),
+                  emailLabel: t('playwright.application.emailLabel'),
+                  emailPlaceholder: t(
+                    'playwright.application.emailPlaceholder',
+                  ),
+                  contactLabel: t('playwright.application.contactLabel'),
+                  contactPlaceholder: t(
+                    'playwright.application.contactPlaceholder',
+                  ),
+                  qaExperienceLabel: t(
+                    'playwright.application.qaExperienceLabel',
+                  ),
+                  qaExperiencePlaceholder: t(
+                    'playwright.application.qaExperiencePlaceholder',
+                  ),
+                  qaExperienceOptions: WORKSHOP_QA_EXPERIENCE_VALUES.map(
+                    (value) => ({
+                      value,
+                      label: t(
+                        `playwright.application.qaExperienceOptions.${value}`,
+                      ),
+                    }),
+                  ),
+                  codingExperienceLabel: t(
+                    'playwright.application.codingExperienceLabel',
+                  ),
+                  codingExperiencePlaceholder: t(
+                    'playwright.application.codingExperiencePlaceholder',
+                  ),
+                  codingExperienceOptions:
+                    WORKSHOP_CODING_EXPERIENCE_VALUES.map((value) => ({
+                      value,
+                      label: t(
+                        `playwright.application.codingExperienceOptions.${value}`,
+                      ),
+                    })),
+                  motivationLabel: t('playwright.application.motivationLabel'),
+                  motivationPlaceholder: t(
+                    'playwright.application.motivationPlaceholder',
+                  ),
+                  depositLabel: t('playwright.application.depositLabel'),
+                  willingLabel: t('playwright.application.willingLabel'),
+                  willingNote: t('playwright.application.willingNote'),
+                  waiverLabel: t('playwright.application.waiverLabel'),
+                  waiverNote: t('playwright.application.waiverNote'),
+                  waiverReasonLabel: t(
+                    'playwright.application.waiverReasonLabel',
+                  ),
+                  waiverReasonPlaceholder: t(
+                    'playwright.application.waiverReasonPlaceholder',
+                  ),
+                  commitsScheduleLabel: t(
+                    'playwright.application.commitsScheduleLabel',
+                  ),
+                  commitsAiSubLabel: t(
+                    'playwright.application.commitsAiSubLabel',
+                  ),
+                  submit: t('playwright.application.submit'),
+                  submitting: t('playwright.application.submitting'),
+                  helper: t('playwright.application.helper'),
+                  errors: {
+                    name: t('playwright.application.errors.name'),
+                    email: t('playwright.application.errors.email'),
+                    contactHandle: t(
+                      'playwright.application.errors.contactHandle',
                     ),
-                  }),
-                ),
-                codingExperienceLabel: t(
-                  'playwright.application.codingExperienceLabel',
-                ),
-                codingExperiencePlaceholder: t(
-                  'playwright.application.codingExperiencePlaceholder',
-                ),
-                codingExperienceOptions: WORKSHOP_CODING_EXPERIENCE_VALUES.map(
-                  (value) => ({
-                    value,
-                    label: t(
-                      `playwright.application.codingExperienceOptions.${value}`,
+                    qaExperience: t(
+                      'playwright.application.errors.qaExperience',
                     ),
-                  }),
-                ),
-                motivationLabel: t('playwright.application.motivationLabel'),
-                motivationPlaceholder: t(
-                  'playwright.application.motivationPlaceholder',
-                ),
-                depositLabel: t('playwright.application.depositLabel'),
-                willingLabel: t('playwright.application.willingLabel'),
-                willingNote: t('playwright.application.willingNote'),
-                waiverLabel: t('playwright.application.waiverLabel'),
-                waiverNote: t('playwright.application.waiverNote'),
-                waiverReasonLabel: t(
-                  'playwright.application.waiverReasonLabel',
-                ),
-                waiverReasonPlaceholder: t(
-                  'playwright.application.waiverReasonPlaceholder',
-                ),
-                commitsScheduleLabel: t(
-                  'playwright.application.commitsScheduleLabel',
-                ),
-                commitsAiSubLabel: t(
-                  'playwright.application.commitsAiSubLabel',
-                ),
-                submit: t('playwright.application.submit'),
-                submitting: t('playwright.application.submitting'),
-                helper: t('playwright.application.helper'),
-                errors: {
-                  name: t('playwright.application.errors.name'),
-                  email: t('playwright.application.errors.email'),
-                  contactHandle: t(
-                    'playwright.application.errors.contactHandle',
+                    codingExperience: t(
+                      'playwright.application.errors.codingExperience',
+                    ),
+                    motivation: t('playwright.application.errors.motivation'),
+                    depositWaiverReason: t(
+                      'playwright.application.errors.depositWaiverReason',
+                    ),
+                    commitsSchedule: t(
+                      'playwright.application.errors.commitsSchedule',
+                    ),
+                    commitsAiSub: t(
+                      'playwright.application.errors.commitsAiSub',
+                    ),
+                  },
+                  successTitle: t('playwright.application.successTitle'),
+                  successMessage: t('playwright.application.successMessage'),
+                  alreadyAppliedTitle: t(
+                    'playwright.application.alreadyAppliedTitle',
                   ),
-                  qaExperience: t('playwright.application.errors.qaExperience'),
-                  codingExperience: t(
-                    'playwright.application.errors.codingExperience',
+                  alreadyAppliedMessage: t(
+                    'playwright.application.alreadyAppliedMessage',
                   ),
-                  motivation: t('playwright.application.errors.motivation'),
-                  depositWaiverReason: t(
-                    'playwright.application.errors.depositWaiverReason',
-                  ),
-                  commitsSchedule: t(
-                    'playwright.application.errors.commitsSchedule',
-                  ),
-                  commitsAiSub: t('playwright.application.errors.commitsAiSub'),
-                },
-                successTitle: t('playwright.application.successTitle'),
-                successMessage: t('playwright.application.successMessage'),
-                alreadyAppliedTitle: t(
-                  'playwright.application.alreadyAppliedTitle',
-                ),
-                alreadyAppliedMessage: t(
-                  'playwright.application.alreadyAppliedMessage',
-                ),
-                rateLimitError: t('playwright.application.rateLimitError'),
-                errorMessage: t('playwright.application.errorMessage'),
-                reset: t('playwright.application.reset'),
-              }}
-            />
+                  rateLimitError: t('playwright.application.rateLimitError'),
+                  errorMessage: t('playwright.application.errorMessage'),
+                  reset: t('playwright.application.reset'),
+                }}
+              />
+            ) : (
+              <div
+                data-testid="playwright-registration-closed"
+                role="status"
+                className="min-w-0 rounded-2xl border border-[var(--soft-border)] bg-[var(--warm-canvas)] p-6 shadow-xs sm:p-8"
+              >
+                <div className="inline-flex items-center gap-2 rounded bg-[var(--orange-tint)] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--brand-orange-text)]">
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('playwright.application.closedBadge')}</span>
+                </div>
+                <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-[var(--graphite)]">
+                  {t('playwright.application.closedTitle')}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-[var(--muted-graphite)] sm:text-base sm:leading-7">
+                  {t('playwright.application.closedMessage')}
+                </p>
+                <p className="mt-4 border-l-2 border-[var(--brand-orange)] pl-3.5 text-sm leading-6 text-[var(--graphite)]">
+                  {t('playwright.application.closedNote')}
+                </p>
+                <div className="mt-6">
+                  <Link
+                    to={LocaleRoutes.contact}
+                    params={params}
+                    className="motion-hover-lift motion-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-orange-deep)] px-5 text-sm font-medium text-white hover:bg-[#9c3618] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] focus-visible:ring-offset-2 sm:w-auto"
+                  >
+                    {t('playwright.application.closedCta')}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
