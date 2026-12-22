@@ -2,6 +2,12 @@ import { z } from 'zod';
 
 export const DEFAULT_WORKSHOP_COHORT = 'ngulik-playwright-batch-1';
 
+export const IS_WORKSHOP_REGISTRATION_OPEN = false;
+
+export function isWorkshopRegistrationOpen(): boolean {
+  return IS_WORKSHOP_REGISTRATION_OPEN;
+}
+
 export const WORKSHOP_QA_EXPERIENCE_VALUES = [
   'manual_lt_1y',
   'manual_1_3y',

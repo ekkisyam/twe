@@ -4,6 +4,8 @@ import { db } from '@/db';
 import { workshopApplications } from '@/db/schema';
 import { logger } from '@/lib/logger';
 import {
+  DEFAULT_WORKSHOP_COHORT,
+  isWorkshopRegistrationOpen,
   WorkshopApplicationSchema,
   type WorkshopApplicationStatus,
 } from '@/lib/workshop-application';
@@ -33,6 +35,16 @@ export const submitWorkshopApplication = createServerFn({ method: 'POST' })
   .handler(
     async ({ data: input }): Promise<SubmitWorkshopApplicationResponse> => {
       try {
+        if (
+          !isWorkshopRegistrationOpen() &&
+          input.cohortSlug === DEFAULT_WORKSHOP_COHORT
+        ) {
+          return {
+            success: false,
+            error: 'Pendaftaran Ngulik Playwright Batch 1 sudah ditutup.',
+          };
+        }
+
         const lowerEmail = input.email.toLowerCase();
 
         const existing = await db.query.workshopApplications.findFirst({

@@ -6,6 +6,7 @@ import commonEn from '@/lib/i18n/resources/en/common.json';
 import commonId from '@/lib/i18n/resources/id/common.json';
 import workshopsId from '@/lib/i18n/resources/id/workshops.json';
 import { BASE_URL, createSeoHead } from '@/lib/seo';
+import { isWorkshopRegistrationOpen } from '@/lib/workshop-application';
 import {
   isWorkshopLocaleEnabled,
   PlaywrightWorkshopPage,
@@ -72,19 +73,21 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
   });
 
   describe('Indonesian i18n content and wording guards', () => {
-    it('includes Ngulik Playwright hybrid markers, flexible deposit wording, and AI policy without banned wording', () => {
+    it('includes Ngulik Playwright standalone markers, unchanged commitment wording, and closed-registration copy without banned wording', () => {
       const serializedId = JSON.stringify(workshopsId);
 
       for (const marker of [
         'Ngulik Playwright',
         'Swagger',
-        'API + Web',
+        'Web + API',
+        '5 Core Components',
         'Trace Viewer',
         'X-Sandbox-Id',
         '500',
         '$20',
         'Threads',
         'Coming Soon',
+        'ditutup',
       ]) {
         expect(serializedId).toContain(marker);
       }
@@ -119,7 +122,8 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
   });
 
   describe('PlaywrightWorkshopPage rendering', () => {
-    it('renders hero CTAs, commitment policy, all 8 curriculum sessions, 4 practice app groups, curation steps, application form, and 2-step series roadmap', () => {
+    it('renders hero CTAs, unchanged commitment policy, all 6 curriculum sessions, 4 practice app groups, curation steps, closed registration state, and 2-step series roadmap', () => {
+      expect(isWorkshopRegistrationOpen()).toBe(false);
       render(<PlaywrightWorkshopPage />);
 
       expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
@@ -128,12 +132,18 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
       const heroCta = screen.getByRole('link', {
         name: 'playwright.hero.primaryCta',
       });
-      expect(heroCta.getAttribute('href')).toBe('#daftar-batch-1');
+      expect(heroCta.getAttribute('href')).toBe('#kurikulum');
+
+      const secondaryCta = screen.getByRole('link', {
+        name: 'playwright.hero.secondaryCta',
+      });
+      expect(secondaryCta.getAttribute('href')).toBe('#daftar-batch-1');
 
       expect(screen.getByTestId('playwright-commitment-policy')).toBeTruthy();
+      expect(screen.getByTestId('playwright-registration-closed')).toBeTruthy();
       expect(
-        screen.getByTestId('playwright-workshop-application-form'),
-      ).toBeTruthy();
+        screen.queryByTestId('playwright-workshop-application-form'),
+      ).toBeNull();
 
       for (const cardKey of ['deposit', 'aiSub', 'refundRule']) {
         expect(
@@ -148,13 +158,17 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
         'block4',
         'block5',
         'block6',
-        'block7',
-        'block8',
       ]) {
         expect(
           screen.getByText(`playwright.curriculum.blocks.${blockKey}.title`),
         ).toBeTruthy();
       }
+      expect(
+        screen.queryByText('playwright.curriculum.blocks.block7.title'),
+      ).toBeNull();
+      expect(
+        screen.queryByText('playwright.curriculum.blocks.block8.title'),
+      ).toBeNull();
 
       for (const groupKey of [
         'authSandbox',
