@@ -17,16 +17,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   AlertCircle,
+  ArrowRight,
   Award,
   BookOpen,
   Code,
   ExternalLink,
+  GraduationCap,
   Trophy,
   Zap,
 } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { CompletionCardsSection } from '@/components/profile/completion-cards-section';
 import { getUserSettings } from '@/server/user.fn';
+import { getMyWorkshopCohorts } from '@/server/workshop-classroom.fn';
 import { tutorialsListQueryOptions } from '@/lib/tutorials.query';
 import { localeParams, LocaleRoutes } from '@/lib/navigation';
 import { createSeoHead } from '@/lib/seo';
@@ -113,6 +116,15 @@ function ProfilePage() {
   const viewerId = data?.success ? data.data?.id : undefined;
   const { data: tutorialsData, isLoading: isTutorialsLoading } = useQuery({
     ...tutorialsListQueryOptions({ locale, viewerId }),
+    enabled: Boolean(viewerId),
+  });
+  const { data: myCohortsData } = useQuery({
+    queryKey: ['my-workshop-cohorts', viewerId],
+    queryFn: async () => {
+      const res = await getMyWorkshopCohorts();
+      if (!res.success) return [];
+      return res.data;
+    },
     enabled: Boolean(viewerId),
   });
 
@@ -243,6 +255,44 @@ function ProfilePage() {
             </div>
           </CardContent>
         </Card>
+
+        {myCohortsData && myCohortsData.length > 0 && (
+          <Card className="mb-8 border-[var(--brand-orange)]/25 bg-[var(--orange-tint)]/45 shadow-none">
+            <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--paper-surface)] text-[var(--brand-orange-text)]">
+                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--brand-orange-text)]">
+                    {t('common:navigation.myClasses')}
+                  </p>
+                  <p className="mt-0.5 truncate text-base font-semibold text-[var(--graphite)]">
+                    {myCohortsData.length === 1
+                      ? myCohortsData[0]?.title
+                      : `${myCohortsData.length} kelas aktif`}
+                  </p>
+                  <p className="text-xs text-[var(--muted-graphite)]">
+                    Akses materi, video persiapan, rekaman sesi live, dan PR
+                    checkpoint.
+                  </p>
+                </div>
+              </div>
+              <Button
+                asChild
+                className="shrink-0 bg-[var(--brand-orange-deep)] text-white hover:bg-[#9c3618]"
+              >
+                <Link
+                  to={LocaleRoutes.myClasses}
+                  params={localeParams(locale)}
+                >
+                  Masuk Ruang Kelas
+                  <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="reveal mb-8 grid gap-4 sm:grid-cols-3 [--i:2]">
           <Card className="rounded-xl border-[var(--soft-border)] bg-[var(--paper-surface)] shadow-none transition-colors hover:border-[var(--brand-orange)]/45">

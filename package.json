@@ -59,6 +59,7 @@
     "og:generate": "bun scripts/generate-og-assets.ts",
     "og:manifest": "bun scripts/generate-og-assets.ts --manifest-only",
     "db:sync": "bun run content:generate && bun src/scripts/sync-tutorials.ts && bun src/scripts/sync-challenges.ts && bun src/scripts/sync-achievements.ts",
+    "db:seed:workshop": "bun src/scripts/seed-workshop.ts",
     "db:reset-curriculum": "bun src/scripts/reset-curriculum-v2.ts",
     "db:docs": "bun src/scripts/generate-solutions-doc.ts",
     "start": "wrangler dev --ip 127.0.0.1 --port 3000",
