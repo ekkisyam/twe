@@ -54,6 +54,9 @@ export const LocaleRoutes = {
   practiceDetail: '/$locale/practice/$slug',
   labs: '/$locale/labs',
   playwrightWorkshop: '/$locale/kelas/playwright',
+  myClasses: '/$locale/kelas-saya',
+  myClassCohort: '/$locale/kelas-saya/$cohortSlug',
+  myClassSession: '/$locale/kelas-saya/$cohortSlug/$sessionSlug',
   leaderboard: '/$locale/leaderboard',
   profile: '/$locale/profile',
 

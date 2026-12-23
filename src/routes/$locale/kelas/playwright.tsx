@@ -886,7 +886,7 @@ export function PlaywrightWorkshopPage() {
                 <p className="mt-4 border-l-2 border-[var(--brand-orange)] pl-3.5 text-sm leading-6 text-[var(--graphite)]">
                   {t('playwright.application.closedNote')}
                 </p>
-                <div className="mt-6">
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <Link
                     to={LocaleRoutes.contact}
                     params={params}
@@ -894,6 +894,13 @@ export function PlaywrightWorkshopPage() {
                   >
                     {t('playwright.application.closedCta')}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to={LocaleRoutes.myClasses}
+                    params={params}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[var(--soft-border)] bg-[var(--paper-surface)] px-4 text-sm font-medium text-[var(--graphite)] transition-colors hover:border-[var(--brand-orange)]/40 hover:bg-[var(--orange-tint)]/35 sm:w-auto"
+                  >
+                    {t('playwright.application.classroomCta')}
                   </Link>
                 </div>
               </div>

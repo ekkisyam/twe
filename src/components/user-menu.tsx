@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { memo } from 'react';
 import {
   Bug,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Trophy,
@@ -99,6 +100,16 @@ const UserMenuComponent = ({ user, locale }: UserMenuProps) => {
           >
             <UserIcon className="mr-2 h-4 w-4 text-muted-foreground group-hover:text-primary" />
             {t('common:navigation.profile')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link
+            to={LocaleRoutes.myClasses}
+            params={localeParams(locale)}
+            className="cursor-pointer font-medium"
+          >
+            <GraduationCap className="mr-2 h-4 w-4 text-muted-foreground group-hover:text-primary" />
+            {t('common:navigation.myClasses')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

@@ -86,6 +86,60 @@ const workshopDepositPreferenceEnumValues = [
 export const workshopDepositPreferenceEnum = (name: string) =>
   text(name, { enum: workshopDepositPreferenceEnumValues });
 
+const workshopCohortStatusEnumValues = [
+  'DRAFT',
+  'ACTIVE',
+  'COMPLETED',
+  'ARCHIVED',
+] as const;
+export const workshopCohortStatusEnum = (name: string) =>
+  text(name, { enum: workshopCohortStatusEnumValues });
+
+const workshopEnrollmentStatusEnumValues = [
+  'ACTIVE',
+  'OBSERVER',
+  'GRADUATED',
+  'REVOKED',
+] as const;
+export const workshopEnrollmentStatusEnum = (name: string) =>
+  text(name, { enum: workshopEnrollmentStatusEnumValues });
+
+const workshopSessionStatusEnumValues = [
+  'DRAFT',
+  'LOCKED',
+  'PUBLISHED',
+] as const;
+export const workshopSessionStatusEnum = (name: string) =>
+  text(name, { enum: workshopSessionStatusEnumValues });
+
+const workshopResourceKindEnumValues = [
+  'PRE_CLASS_VIDEO',
+  'RECORDING',
+  'BONUS_VIDEO',
+  'SLIDES',
+  'HANDOUT',
+  'CHECKPOINT_REPO',
+  'LINK',
+] as const;
+export const workshopResourceKindEnum = (name: string) =>
+  text(name, { enum: workshopResourceKindEnumValues });
+
+const workshopSubmissionStatusEnumValues = [
+  'SUBMITTED',
+  'REVIEWED',
+  'NEEDS_REVISION',
+] as const;
+export const workshopSubmissionStatusEnum = (name: string) =>
+  text(name, { enum: workshopSubmissionStatusEnumValues });
+
+const workshopAttendanceStatusEnumValues = [
+  'PRESENT',
+  'EXCUSED',
+  'ABSENT',
+] as const;
+export const workshopAttendanceStatusEnum = (name: string) =>
+  text(name, { enum: workshopAttendanceStatusEnumValues });
+
 // ============================================================================
 // AUTHENTICATION TABLES (BetterAuth Integration)
 // ============================================================================
@@ -835,6 +889,367 @@ export const workshopApplications = sqliteTable(
     ),
   }),
 );
+
+// ============================================================================
+// WORKSHOP CLASSROOM TABLES (Invite-Only Multi-Cohort)
+// ============================================================================
+
+export const workshopCohorts = sqliteTable(
+  'workshop_cohorts',
+  {
+    id: text('id')
+      .$defaultFn(() => crypto.randomUUID())
+      .primaryKey(),
+    slug: text('slug').notNull().unique(),
+    courseKey: text('course_key').notNull().default('ngulik-playwright'),
+    title: text('title').notNull(),
+    subtitle: text('subtitle'),
+    description: text('description'),
+    status: workshopCohortStatusEnum('status').notNull().default('ACTIVE'),
+    scheduleSummary: text('schedule_summary'),
+    startDateLabel: text('start_date_label'),
+    capacity: integer('capacity').notNull().default(10),
+    liveMeetingUrl: text('live_meeting_url'),
+    communityUrl: text('community_url'),
+    referenceRepoUrl: text('reference_repo_url'),
+    sutUrl: text('sut_url'),
+    sutDocsUrl: text('sut_docs_url'),
+    announcementMarkdown: text('announcement_markdown'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+  },
+  (table) => ({
+    statusIdx: index('idx_workshop_cohorts_status').on(table.status),
+    courseKeyIdx: index('idx_workshop_cohorts_course_key').on(table.courseKey),
+    capacityRange: check(
+      'workshopCohorts_capacity_int32',
+      sql`${table.capacity} BETWEEN -2147483648 AND 2147483647`,
+    ),
+    statusCheck: check(
+      'workshopCohorts_status_enum',
+      sql`${table.status} IN (${sql.join(
+        workshopCohortStatusEnumValues.map((value) =>
+          sql.raw("'" + value + "'"),
+        ),
+        sql`, `,
+      )})`,
+    ),
+  }),
+);
+
+export const workshopEnrollments = sqliteTable(
+  'workshop_enrollments',
+  {
+    id: text('id')
+      .$defaultFn(() => crypto.randomUUID())
+      .primaryKey(),
+    cohortId: text('cohort_id')
+      .notNull()
+      .references(() => workshopCohorts.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    applicationId: text('application_id').references(
+      () => workshopApplications.id,
+      { onDelete: 'set null' },
+    ),
+    email: text('email').notNull(),
+    displayName: text('display_name'),
+    status: workshopEnrollmentStatusEnum('status').notNull().default('ACTIVE'),
+    sandboxId: text('sandbox_id'),
+    githubRepoUrl: text('github_repo_url'),
+    mentorNotes: text('mentor_notes'),
+    enrolledAt: integer('enrolled_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+  },
+  (table) => ({
+    cohortEmailUnique: uniqueIndex('uq_workshop_enrollments_cohort_email').on(
+      table.cohortId,
+      table.email,
+    ),
+    userIdx: index('idx_workshop_enrollments_user').on(table.userId),
+    emailIdx: index('idx_workshop_enrollments_email').on(table.email),
+    cohortStatusIdx: index('idx_workshop_enrollments_cohort_status').on(
+      table.cohortId,
+      table.status,
+    ),
+    statusCheck: check(
+      'workshopEnrollments_status_enum',
+      sql`${table.status} IN (${sql.join(
+        workshopEnrollmentStatusEnumValues.map((value) =>
+          sql.raw("'" + value + "'"),
+        ),
+        sql`, `,
+      )})`,
+    ),
+  }),
+);
+
+export const workshopSessions = sqliteTable(
+  'workshop_sessions',
+  {
+    id: text('id')
+      .$defaultFn(() => crypto.randomUUID())
+      .primaryKey(),
+    cohortId: text('cohort_id')
+      .notNull()
+      .references(() => workshopCohorts.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull(),
+    sessionNumber: integer('session_number').notNull().default(0),
+    title: text('title').notNull(),
+    summary: text('summary'),
+    coreComponents: text('core_components'),
+    durationLabel: text('duration_label'),
+    scheduledAt: integer('scheduled_at', { mode: 'timestamp_ms' }),
+    scheduleLabel: text('schedule_label'),
+    status: workshopSessionStatusEnum('status').notNull().default('LOCKED'),
+    meetingUrl: text('meeting_url'),
+    checkpointBranch: text('checkpoint_branch'),
+    contentMarkdown: text('content_markdown').notNull().default(''),
+    assignmentTitle: text('assignment_title'),
+    assignmentMarkdown: text('assignment_markdown'),
+    assignmentEnabled: integer('assignment_enabled', { mode: 'boolean' })
+      .notNull()
+      .default(true),
+    requiresCiUrl: integer('requires_ci_url', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    requiresSelfCheck: integer('requires_self_check', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    practiceSlugs: text('practice_slugs', { mode: 'json' }).$type<string[]>(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+  },
+  (table) => ({
+    cohortSlugUnique: uniqueIndex('uq_workshop_sessions_cohort_slug').on(
+      table.cohortId,
+      table.slug,
+    ),
+    cohortOrderIdx: index('idx_workshop_sessions_cohort_order').on(
+      table.cohortId,
+      table.sessionNumber,
+    ),
+    sessionNumberRange: check(
+      'workshopSessions_sessionNumber_int32',
+      sql`${table.sessionNumber} BETWEEN -2147483648 AND 2147483647`,
+    ),
+    statusCheck: check(
+      'workshopSessions_status_enum',
+      sql`${table.status} IN (${sql.join(
+        workshopSessionStatusEnumValues.map((value) =>
+          sql.raw("'" + value + "'"),
+        ),
+        sql`, `,
+      )})`,
+    ),
+    assignmentEnabledBoolean: check(
+      'workshopSessions_assignmentEnabled_boolean',
+      sql`${table.assignmentEnabled} IN (0, 1)`,
+    ),
+    requiresCiUrlBoolean: check(
+      'workshopSessions_requiresCiUrl_boolean',
+      sql`${table.requiresCiUrl} IN (0, 1)`,
+    ),
+    requiresSelfCheckBoolean: check(
+      'workshopSessions_requiresSelfCheck_boolean',
+      sql`${table.requiresSelfCheck} IN (0, 1)`,
+    ),
+    practiceSlugsJson: check(
+      'workshopSessions_practiceSlugs_json',
+      sql`${table.practiceSlugs} IS NULL OR json_valid(${table.practiceSlugs})`,
+    ),
+  }),
+);
+
+export const workshopResources = sqliteTable(
+  'workshop_resources',
+  {
+    id: text('id')
+      .$defaultFn(() => crypto.randomUUID())
+      .primaryKey(),
+    cohortId: text('cohort_id')
+      .notNull()
+      .references(() => workshopCohorts.id, { onDelete: 'cascade' }),
+    sessionId: text('session_id').references(() => workshopSessions.id, {
+      onDelete: 'cascade',
+    }),
+    kind: workshopResourceKindEnum('kind').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    url: text('url').notNull(),
+    durationLabel: text('duration_label'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    isVisible: integer('is_visible', { mode: 'boolean' })
+      .notNull()
+      .default(true),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+  },
+  (table) => ({
+    cohortSessionIdx: index('idx_workshop_resources_cohort_session').on(
+      table.cohortId,
+      table.sessionId,
+      table.sortOrder,
+    ),
+    sortOrderRange: check(
+      'workshopResources_sortOrder_int32',
+      sql`${table.sortOrder} BETWEEN -2147483648 AND 2147483647`,
+    ),
+    isVisibleBoolean: check(
+      'workshopResources_isVisible_boolean',
+      sql`${table.isVisible} IN (0, 1)`,
+    ),
+    kindCheck: check(
+      'workshopResources_kind_enum',
+      sql`${table.kind} IN (${sql.join(
+        workshopResourceKindEnumValues.map((value) =>
+          sql.raw("'" + value + "'"),
+        ),
+        sql`, `,
+      )})`,
+    ),
+  }),
+);
+
+export const workshopSubmissions = sqliteTable(
+  'workshop_submissions',
+  {
+    id: text('id')
+      .$defaultFn(() => crypto.randomUUID())
+      .primaryKey(),
+    cohortId: text('cohort_id')
+      .notNull()
+      .references(() => workshopCohorts.id, { onDelete: 'cascade' }),
+    sessionId: text('session_id')
+      .notNull()
+      .references(() => workshopSessions.id, { onDelete: 'cascade' }),
+    enrollmentId: text('enrollment_id')
+      .notNull()
+      .references(() => workshopEnrollments.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    submissionUrl: text('submission_url').notNull(),
+    ciRunUrl: text('ci_run_url'),
+    notes: text('notes'),
+    checklistLocalGreen: integer('checklist_local_green', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    checklistNoBadWaits: integer('checklist_no_bad_waits', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    checklistNoSecrets: integer('checklist_no_secrets', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    selfCheckJson: text('self_check_json', { mode: 'json' }).$type<
+      Record<string, string>
+    >(),
+    status: workshopSubmissionStatusEnum('status')
+      .notNull()
+      .default('SUBMITTED'),
+    mentorFeedback: text('mentor_feedback'),
+    reviewedAt: integer('reviewed_at', { mode: 'timestamp_ms' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+  },
+  (table) => ({
+    enrollmentSessionUnique: uniqueIndex(
+      'uq_workshop_submissions_enrollment_session',
+    ).on(table.enrollmentId, table.sessionId),
+    cohortSessionIdx: index('idx_workshop_submissions_cohort_session').on(
+      table.cohortId,
+      table.sessionId,
+    ),
+    checklistLocalGreenBoolean: check(
+      'workshopSubmissions_checklistLocalGreen_boolean',
+      sql`${table.checklistLocalGreen} IN (0, 1)`,
+    ),
+    checklistNoBadWaitsBoolean: check(
+      'workshopSubmissions_checklistNoBadWaits_boolean',
+      sql`${table.checklistNoBadWaits} IN (0, 1)`,
+    ),
+    checklistNoSecretsBoolean: check(
+      'workshopSubmissions_checklistNoSecrets_boolean',
+      sql`${table.checklistNoSecrets} IN (0, 1)`,
+    ),
+    selfCheckJsonValid: check(
+      'workshopSubmissions_selfCheckJson_json',
+      sql`${table.selfCheckJson} IS NULL OR json_valid(${table.selfCheckJson})`,
+    ),
+    statusCheck: check(
+      'workshopSubmissions_status_enum',
+      sql`${table.status} IN (${sql.join(
+        workshopSubmissionStatusEnumValues.map((value) =>
+          sql.raw("'" + value + "'"),
+        ),
+        sql`, `,
+      )})`,
+    ),
+  }),
+);
+
+export const workshopAttendance = sqliteTable(
+  'workshop_attendance',
+  {
+    id: text('id')
+      .$defaultFn(() => crypto.randomUUID())
+      .primaryKey(),
+    cohortId: text('cohort_id')
+      .notNull()
+      .references(() => workshopCohorts.id, { onDelete: 'cascade' }),
+    sessionId: text('session_id')
+      .notNull()
+      .references(() => workshopSessions.id, { onDelete: 'cascade' }),
+    enrollmentId: text('enrollment_id')
+      .notNull()
+      .references(() => workshopEnrollments.id, { onDelete: 'cascade' }),
+    status: workshopAttendanceStatusEnum('status').notNull().default('PRESENT'),
+    notes: text('notes'),
+    markedAt: integer('marked_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
+  },
+  (table) => ({
+    enrollmentSessionUnique: uniqueIndex(
+      'uq_workshop_attendance_enrollment_session',
+    ).on(table.enrollmentId, table.sessionId),
+    cohortSessionIdx: index('idx_workshop_attendance_cohort_session').on(
+      table.cohortId,
+      table.sessionId,
+    ),
+    statusCheck: check(
+      'workshopAttendance_status_enum',
+      sql`${table.status} IN (${sql.join(
+        workshopAttendanceStatusEnumValues.map((value) =>
+          sql.raw("'" + value + "'"),
+        ),
+        sql`, `,
+      )})`,
+    ),
+  }),
+);
+
 // ============================================================================
 // RELATIONS
 // ============================================================================
@@ -938,6 +1353,105 @@ export const bugReportsRelations = relations(bugReports, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+export const workshopCohortsRelations = relations(
+  workshopCohorts,
+  ({ many }) => ({
+    enrollments: many(workshopEnrollments),
+    sessions: many(workshopSessions),
+    resources: many(workshopResources),
+    submissions: many(workshopSubmissions),
+    attendance: many(workshopAttendance),
+  }),
+);
+
+export const workshopEnrollmentsRelations = relations(
+  workshopEnrollments,
+  ({ one, many }) => ({
+    cohort: one(workshopCohorts, {
+      fields: [workshopEnrollments.cohortId],
+      references: [workshopCohorts.id],
+    }),
+    user: one(users, {
+      fields: [workshopEnrollments.userId],
+      references: [users.id],
+    }),
+    application: one(workshopApplications, {
+      fields: [workshopEnrollments.applicationId],
+      references: [workshopApplications.id],
+    }),
+    submissions: many(workshopSubmissions),
+    attendance: many(workshopAttendance),
+  }),
+);
+
+export const workshopSessionsRelations = relations(
+  workshopSessions,
+  ({ one, many }) => ({
+    cohort: one(workshopCohorts, {
+      fields: [workshopSessions.cohortId],
+      references: [workshopCohorts.id],
+    }),
+    resources: many(workshopResources),
+    submissions: many(workshopSubmissions),
+    attendance: many(workshopAttendance),
+  }),
+);
+
+export const workshopResourcesRelations = relations(
+  workshopResources,
+  ({ one }) => ({
+    cohort: one(workshopCohorts, {
+      fields: [workshopResources.cohortId],
+      references: [workshopCohorts.id],
+    }),
+    session: one(workshopSessions, {
+      fields: [workshopResources.sessionId],
+      references: [workshopSessions.id],
+    }),
+  }),
+);
+
+export const workshopSubmissionsRelations = relations(
+  workshopSubmissions,
+  ({ one }) => ({
+    cohort: one(workshopCohorts, {
+      fields: [workshopSubmissions.cohortId],
+      references: [workshopCohorts.id],
+    }),
+    session: one(workshopSessions, {
+      fields: [workshopSubmissions.sessionId],
+      references: [workshopSessions.id],
+    }),
+    enrollment: one(workshopEnrollments, {
+      fields: [workshopSubmissions.enrollmentId],
+      references: [workshopEnrollments.id],
+    }),
+    user: one(users, {
+      fields: [workshopSubmissions.userId],
+      references: [users.id],
+    }),
+  }),
+);
+
+export const workshopAttendanceRelations = relations(
+  workshopAttendance,
+  ({ one }) => ({
+    cohort: one(workshopCohorts, {
+      fields: [workshopAttendance.cohortId],
+      references: [workshopCohorts.id],
+    }),
+    session: one(workshopSessions, {
+      fields: [workshopAttendance.sessionId],
+      references: [workshopSessions.id],
+    }),
+    enrollment: one(workshopEnrollments, {
+      fields: [workshopAttendance.enrollmentId],
+      references: [workshopEnrollments.id],
+    }),
+  }),
+);
+
 
 // Each mutation records its own reward result inside the same D1 batch.
 export const rewardOperations = sqliteTable(
