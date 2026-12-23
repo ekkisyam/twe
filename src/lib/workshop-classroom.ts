@@ -129,13 +129,22 @@ export const OptionalHttpsUrlSchema = z
     'URL harus menggunakan HTTPS yang valid',
   );
 
+function isValidSlug(value: string): boolean {
+  return (
+    /^[a-z0-9-]+$/.test(value) &&
+    !value.startsWith('-') &&
+    !value.endsWith('-') &&
+    !value.includes('--')
+  );
+}
+
 export const SlugSchema = z
   .string()
   .trim()
   .min(2, 'Slug minimal 2 karakter')
   .max(80, 'Slug maksimal 80 karakter')
-  .regex(
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  .refine(
+    isValidSlug,
     'Slug hanya boleh huruf kecil, angka, dan tanda hubung (-)',
   );
 

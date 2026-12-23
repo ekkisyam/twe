@@ -743,16 +743,16 @@ export async function getStudentSessionDetail(
     return { ok: false, error: 'NOT_FOUND' };
   }
 
-  const session = visibleSessions[currentIndex];
+  const session = visibleSessions.at(currentIndex);
   if (!session) {
     return { ok: false, error: 'NOT_FOUND' };
   }
 
   const prevRow =
-    currentIndex > 0 ? (visibleSessions[currentIndex - 1] ?? null) : null;
+    currentIndex > 0 ? (visibleSessions.at(currentIndex - 1) ?? null) : null;
   const nextRow =
     currentIndex < visibleSessions.length - 1
-      ? (visibleSessions[currentIndex + 1] ?? null)
+      ? (visibleSessions.at(currentIndex + 1) ?? null)
       : null;
 
   const toNavLink = (row: SessionRow | null): SessionNavLink | null =>
