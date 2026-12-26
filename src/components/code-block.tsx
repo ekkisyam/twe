@@ -35,7 +35,6 @@ function getLanguageLabel(className?: string): string | null {
   const match = /language-([\w-]+)/.exec(className);
   const raw = match?.[1]?.toLowerCase();
   if (!raw) return null;
-  // eslint-disable-next-line security/detect-object-injection -- safe lookup on static map
   return LANGUAGE_LABELS[raw] ?? raw.toUpperCase();
 }
 

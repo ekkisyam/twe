@@ -86,7 +86,6 @@ const PRACTICE_TITLES: Record<string, string> = {
 };
 
 function getPracticeLabel(slug: string): string {
-  // eslint-disable-next-line security/detect-object-injection -- static display label map
   const known = PRACTICE_TITLES[slug];
   if (known) return known;
   return slug
