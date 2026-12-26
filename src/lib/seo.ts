@@ -8,7 +8,7 @@ export const PERSON_ID = `${BASE_URL}/en/about#person`;
 
 export const PERSON_NAME = 'Ekki Syam Sugiardi';
 export const SOCIAL_PROFILE_URLS = [
-  'https://github.com/mihaamiharu',
+  'https://github.com/ekkisyam',
   'https://www.youtube.com/@TestingWithEkki',
   'https://www.linkedin.com/in/ekkisyamsugiardi/',
   'https://x.com/ekkisyam2310',

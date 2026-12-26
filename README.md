@@ -21,7 +21,7 @@ A free, practical software testing learning platform created by **Ekki** — lea
 Production runs TanStack Start through a thin Cloudflare Worker and a SQLite-backed `AppRuntime` Durable Object for dynamic compute, with D1 and Static Assets. Hosting uses **Cloudflare Free**; Paid plans are not an approved fallback. Install Node.js 22.12+ (for the Cloudflare/Vite toolchain), Bun, and Git, then:
 
 ```sh
-git clone https://github.com/mihaamiharu/twe.git
+git clone https://github.com/ekkisyam/twe.git
 cd twe
 bun install --frozen-lockfile
 bun run setup

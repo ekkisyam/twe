@@ -193,7 +193,7 @@ test.describe('SEO Checks', () => {
       '@id': 'https://testingwithekki.com/en/about#person',
       name: 'Ekki Syam Sugiardi',
     });
-    expect(person?.sameAs).toContain('https://github.com/mihaamiharu');
+    expect(person?.sameAs).toContain('https://github.com/ekkisyam');
     expect(person?.sameAs).toContain('https://www.youtube.com/@TestingWithEkki');
   });
 

@@ -1,6 +1,6 @@
 # TWE Workers/D1 feasibility spike
 
-Owns the implementation portion of [#249](https://github.com/mihaamiharu/twe/issues/249). This is a separate TanStack Start application sharing the repository's installed packages. It does not import the production router, PostgreSQL client, content catalog, Nodemailer or native OG renderer.
+Owns the implementation portion of [#249](https://github.com/ekkisyam/twe/issues/249). This is a separate TanStack Start application sharing the repository's installed packages. It does not import the production router, PostgreSQL client, content catalog, Nodemailer or native OG renderer.
 
 ## Current status
 

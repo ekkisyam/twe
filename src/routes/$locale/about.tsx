@@ -67,7 +67,7 @@ function AboutPage() {
           <p className="mt-5 max-w-lg text-base leading-7 text-[var(--muted-graphite)]">{t('hero.description')}</p>
           <div className="mt-7 flex flex-wrap gap-2">
             <SocialLink href="https://www.linkedin.com/in/ekkisyamsugiardi/" label={t('hero.linkedin')} icon={<Linkedin className="h-4 w-4" aria-hidden="true" />} />
-            <SocialLink href="https://github.com/mihaamiharu" label={t('hero.github')} icon={<Github className="h-4 w-4" aria-hidden="true" />} />
+            <SocialLink href="https://github.com/ekkisyam" label={t('hero.github')} icon={<Github className="h-4 w-4" aria-hidden="true" />} />
           </div>
         </div>
         <AboutHeroVisual />

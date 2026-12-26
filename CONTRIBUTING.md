@@ -18,7 +18,7 @@ The same commands work on macOS Terminal and Windows PowerShell. Install Bun,
 Git, and Docker Desktop; start Docker Desktop before running setup.
 
 ```sh
-git clone https://github.com/mihaamiharu/twe.git
+git clone https://github.com/ekkisyam/twe.git
 cd twe
 bun install
 bun run setup
