@@ -1,15 +1,15 @@
 # Workflow/security changes require the owner's review. PR authors cannot
 # approve their own PR: use the contributor fork and owner review flow.
-/.github/ @mihaamiharu
-/scripts/backup* @mihaamiharu
-/scripts/backup/ @mihaamiharu
-/scripts/migration/ @mihaamiharu
-/scripts/json-config.ts @mihaamiharu
-/scripts/deploy-cloudflare.ts @mihaamiharu
-/scripts/build-cloudflare.ts @mihaamiharu
-/src/server.ts @mihaamiharu
-/src/runtime/ @mihaamiharu
-/wrangler.jsonc @mihaamiharu
-/package.json @mihaamiharu
-/bun.lock @mihaamiharu
-/eslint.config.js @mihaamiharu
+/.github/ @ekkisyam
+/scripts/backup* @ekkisyam
+/scripts/backup/ @ekkisyam
+/scripts/migration/ @ekkisyam
+/scripts/json-config.ts @ekkisyam
+/scripts/deploy-cloudflare.ts @ekkisyam
+/scripts/build-cloudflare.ts @ekkisyam
+/src/server.ts @ekkisyam
+/src/runtime/ @ekkisyam
+/wrangler.jsonc @ekkisyam
+/package.json @ekkisyam
+/bun.lock @ekkisyam
+/eslint.config.js @ekkisyam

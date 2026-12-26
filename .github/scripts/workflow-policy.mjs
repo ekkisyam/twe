@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { parseDocument } from 'yaml';
 
 const privateGuard =
-  "github.repository == 'mihaamiharu/twe-backups' && github.event.repository.private == true && (github.event_name == 'workflow_dispatch' || vars.TWE_BACKUPS_ENABLED == 'true')";
+  "github.repository == 'ekkisyam/twe-backups' && github.event.repository.private == true && (github.event_name == 'workflow_dispatch' || vars.TWE_BACKUPS_ENABLED == 'true')";
 const archiveFiles = [
   '.wrangler/encrypted-backup/database.enc',
   '.wrangler/encrypted-backup/database.enc.sha256',
@@ -86,7 +86,7 @@ export function validateVault(workflow) {
   const checkout = actions.find((step) =>
     step.uses.startsWith('actions/checkout@'),
   );
-  assert.equal(checkout.with.repository, 'mihaamiharu/twe');
+  assert.equal(checkout.with.repository, 'ekkisyam/twe');
   assert.equal(checkout.with.ref, '${{ steps.pin.outputs.source_sha }}');
   assert.equal(checkout.with['persist-credentials'], false);
   const uploads = actions.filter((step) =>
@@ -129,7 +129,7 @@ export function validateOwners(text) {
     .filter(Boolean)
     .map((line) => line.split(/\s+/));
   assert(
-    rules.every((rule) => rule.length === 2 && rule[1] === '@mihaamiharu'),
+    rules.every((rule) => rule.length === 2 && rule[1] === '@ekkisyam'),
     'Security ownership must remain with the owner.',
   );
   for (const pattern of ownedPaths)

@@ -2,7 +2,7 @@
 
 This repository runs recovery exports and retains encrypted artifacts privately. Keep it private with owner-only write access and no untrusted pull-request workflows. The public application repository remains public and contains the reviewed backup tooling, not recovery archives or credential values.
 
-The workflow fails closed if the repository is public or is not `mihaamiharu/twe-backups`. It runs only from the default branch, checks out the separately approved full `mihaamiharu/twe` tooling SHA and uploads exactly an encrypted archive, its checksum and a non-secret manifest. Never add plaintext exports or recovery keys to Git or artifacts.
+The workflow fails closed if the repository is public or is not `ekkisyam/twe-backups`. It runs only from the default branch, checks out the separately approved full `ekkisyam/twe` tooling SHA and uploads exactly an encrypted archive, its checksum and a non-secret manifest. Never add plaintext exports or recovery keys to Git or artifacts.
 
 ## Configuration
 

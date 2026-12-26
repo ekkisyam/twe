@@ -29,7 +29,7 @@ test('vault rejects public visibility, movable source, broad uploads and credent
   );
   validateVault(original);
   const visibility = structuredClone(original);
-  visibility.jobs.backup.if = "github.repository == 'mihaamiharu/twe-backups'";
+  visibility.jobs.backup.if = "github.repository == 'ekkisyam/twe-backups'";
   assert.throws(() => validateVault(visibility));
   const movable = structuredClone(original);
   movable.jobs.backup.steps.find((step) =>
