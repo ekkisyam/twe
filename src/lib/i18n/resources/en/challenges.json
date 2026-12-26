@@ -10,7 +10,7 @@
     "overallProgress": "Overall Progress",
     "notFound": "Challenge Not Found",
     "notFoundDescription": "The requested challenge could not be found.",
-    "reviewTutorial": "Review Tutorial: {{title}}",
+    "reviewTutorial": "Review Lesson: {{title}}",
     "sidebarSubtitle": "Level up your automation skills"
   },
     "library": {
@@ -206,8 +206,7 @@
     "rank": "Rank",
     "challenge": "Challenge",
     "stats": "Stats",
-    "creatingNew": "Creating new challenges...",
-    "craftingScenarios": "I'm crafting new scenarios based on real bugs I've found. Check back soon!"
+    "creatingNew": "Creating new challenges..."
   },
   "howPractice": {
     "title": "How Practice works",

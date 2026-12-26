@@ -5,7 +5,7 @@
     "description": "Pelajari cara kerja web, bangun fondasi pemrograman, lalu mulai praktik dengan Playwright.",
     "startWebAutomation": "Mulai Web Automation",
     "explorePractice": "Lihat tantangan",
-    "creatorNote": "Dibuat oleh Ekki · Belajar sesuai waktumu"
+    "creatorNote": "Gratis & belajar sesuai waktumu · Dibuat oleh Ekki"
   },
   "learningPath": {
     "eyebrow": "WEB AUTOMATION / PELAJARAN TERSEDIA",
@@ -40,20 +40,20 @@
     "cta": "Tentang Ekki"
   },
   "labs": {
-    "eyebrow": "LABS · SEGERA HADIR",
+    "eyebrow": "LABS · LAB 001 AKTIF",
     "title": "Berlatih di luar browser sandbox.",
-    "description": "Di Labs, kamu akan mengerjakan proyek QA dengan panduan dan menggunakan repository nyata, API, framework testing, serta pipeline CI. Labs masih dalam tahap pengembangan.",
+    "description": "Lab 001 (Space Booking SUT v2.0) sudah aktif dengan API nyata, dokumentasi Swagger, dan isolasi sandbox. Proyek QA terpandu berikutnya sedang disiapkan.",
     "cta": "Kunjungi Labs",
     "preview": {
       "label": "CATATAN LAB / 001",
-      "title": "Proyek QA dengan panduan",
-      "status": "SEDANG DISIAPKAN",
+      "title": "Space Booking SUT v2.0",
+      "status": "SUDAH AKTIF",
       "steps": {
         "observe": "Setup",
         "try": "Test",
         "review": "Debug"
       },
-      "caption": "Berlatih dengan tool yang dipakai di dunia kerja."
+      "caption": "Berlatih dengan tool dan environment nyata."
     }
   },
   "cta": {

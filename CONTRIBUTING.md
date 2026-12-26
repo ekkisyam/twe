@@ -9,13 +9,13 @@ TestingWithEkki is a platform built for QA engineers to learn modern testing ski
 You will need the following tools installed:
 
 - **[Bun](https://bun.sh/)** (v1.0+): Our package manager and runtime. Scripts such as `bun run dev` and `bun test` do not run on Node.js alone.
-- **[Docker Desktop](https://www.docker.com/products/docker-desktop/)**: Runs PostgreSQL on macOS and Windows (WSL 2 backend on Windows). Podman is an alternative.
 - **Git**: Version control.
+- *(Optional)* **Docker Desktop** or **Podman**: Only needed if you run legacy PostgreSQL migration tooling (`db:pg:migrate`), not required for normal local development on Cloudflare Workers + D1.
 
 ## 🚀 Local Development Setup
 
-The same commands work on macOS Terminal and Windows PowerShell. Install Bun,
-Git, and Docker Desktop; start Docker Desktop before running setup.
+The same commands work on macOS Terminal and Windows PowerShell. Install Bun and
+Git, then run setup:
 
 ```sh
 git clone https://github.com/ekkisyam/twe.git
@@ -25,14 +25,13 @@ bun run setup
 bun run dev:local
 ```
 
-The app runs at [http://localhost:3000](http://localhost:3000). `setup` creates a
-missing `.env` with a generated auth secret, starts PostgreSQL, runs migrations,
-and syncs content. Existing environment files are preserved. Run setup again after
-pulling database migrations or content changes. Daily startup uses `dev:local`.
+The app runs at [http://localhost:3000](http://localhost:3000). `setup` prepares
+local Cloudflare/D1 environment files, applies local D1 migrations, and syncs
+content. Existing environment files are preserved. Run setup again after pulling
+database migrations or content changes. Daily startup uses `dev:local`.
 
-Use `bun run db:stop` to stop PostgreSQL without deleting your data. See
-[Local development](./docs/LOCAL_DEVELOPMENT.md) for both platforms, Podman,
-manual/custom databases, optional services, and troubleshooting.
+See [README.md](./README.md) and [Local development](./docs/LOCAL_DEVELOPMENT.md)
+for platform details, optional services, and troubleshooting.
 
 ## 💻 Development Workflow
 
@@ -56,7 +55,7 @@ We follow the **[Conventional Commits](https://www.conventionalcommits.org/)** s
 ### Pull Requests
 
 1. Push your branch to your fork or the repository.
-2. Open a Pull Request targeting the `qa` (or `main`) branch.
+2. Open a Pull Request targeting the `main` branch.
 3. Ensure your PR description clearly describes the changes.
 4. **Link issues**: If your PR fixes an issue, include `Fixes #123`.
 
@@ -65,7 +64,8 @@ We follow the **[Conventional Commits](https://www.conventionalcommits.org/)** s
 ### Tech Stack
 
 - **Framework**: TanStack Start (Vite + React Router)
-- **Database**: Drizzle ORM + PostgreSQL
+- **Runtime & Hosting**: Cloudflare Workers + Durable Object (`AppRuntime`) + Static Assets
+- **Database**: Drizzle ORM + Cloudflare D1 (SQLite)
 - **Auth**: BetterAuth
 - **Testing**: Playwright + Bun Test
 

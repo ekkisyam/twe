@@ -1,21 +1,21 @@
 {
   "seo": {
-    "title": "Labs Waitlist — Practice QA in Real Environments | TestingWithEkki",
-    "description": "Join the TestingWithEkki Labs waitlist for Lab 001 and new QA lessons. Practice with real repositories, test frameworks, APIs, and CI pipelines."
+    "title": "Labs — Practice QA in Real Environments | TestingWithEkki",
+    "description": "Practice with Lab 001 (Space Booking SUT v2.0), a live full-stack web and API testing sandbox, and join the waitlist for upcoming guided Labs."
   },
   "hero": {
-    "eyebrow": "LABS · WAITLIST OPEN",
+    "eyebrow": "LABS · LAB 001 LIVE",
     "title": "Practice QA in real environments",
-    "description": "Some testing skills are better learned outside a browser sandbox. Labs will give you guided projects using real repositories, test frameworks, APIs, CI pipelines, and other tools you encounter in day-to-day QA work.",
-    "badge": "LAB 001 WAITLIST",
-    "visualLabel": "LABS",
+    "description": "Some testing skills are better learned outside a browser sandbox. Lab 001 (Space Booking SUT v2.0) is live for real web, API, and CI testing practice—with more guided Labs in development.",
+    "badge": "LIVE NOW",
+    "visualLabel": "LAB 001 · LIVE",
     "status": "STATUS",
-    "secondaryPrompt": "While Lab 001 is being built, keep practicing in the browser:"
+    "secondaryPrompt": "Want quick browser-only drills alongside Labs?"
   },
   "waitlist": {
-    "eyebrow": "EARLY ACCESS",
-    "title": "Get notified when Lab 001 launches",
-    "description": "Join the waitlist for Lab 001 early access plus occasional updates when new Playwright lessons and practice challenges go live.",
+    "eyebrow": "UPCOMING LABS",
+    "title": "Get notified when Lab 002 launches",
+    "description": "Join the waitlist for upcoming guided Labs early access plus occasional updates when new Learn lessons and Practice challenges go live.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "submit": "Join waitlist",
@@ -23,17 +23,17 @@
     "helper": "Double opt-in · We'll send a confirmation link to your inbox. No spam.",
     "invalidEmail": "Please enter a valid email address.",
     "successTitle": "Check your inbox to confirm",
-    "successMessage": "We sent a confirmation link to your email. Click it to finish joining the Lab 001 waitlist and lesson updates.",
+    "successMessage": "We sent a confirmation link to your email. Click it to finish joining the Labs waitlist and lesson updates.",
     "alreadySubscribedTitle": "You're already on the list",
-    "alreadySubscribedMessage": "This email is already confirmed for TestingWithEkki updates and the Lab 001 waitlist.",
+    "alreadySubscribedMessage": "This email is already confirmed for TestingWithEkki updates and the Labs waitlist.",
     "rateLimitError": "Too many signup attempts. Please wait a few minutes before trying again.",
     "errorMessage": "We couldn't save your signup right now. Please try again in a moment.",
     "reset": "Use a different email"
   },
   "note": {
-    "eyebrow": "REAL ENVIRONMENTS",
-    "title": "Practice beyond the sandbox.",
-    "description": "Labs will connect individual testing skills to the tools and handoffs that shape day-to-day QA work.",
+    "eyebrow": "REAL ENVIRONMENT · SUT V2.0",
+    "title": "Space Booking SUT is live.",
+    "description": "Test a multi-role booking app with real APIs, Swagger documentation, sandbox isolation (X-Sandbox-Id), and reset endpoints. Note: the SUT UI is currently in Indonesian.",
     "steps": {
       "repository": "Repository",
       "testFramework": "Test framework",
@@ -43,6 +43,8 @@
     }
   },
   "actions": {
+    "openSut": "Open Lab 001 (SUT)",
+    "openDocs": "API Docs (Swagger)",
     "learn": "Explore Learn",
     "practice": "Explore Practice"
   }

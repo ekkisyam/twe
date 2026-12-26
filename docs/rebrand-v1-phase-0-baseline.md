@@ -1,4 +1,6 @@
-# TestingWithEkki Rebrand V1 — Phase 0 Baseline
+# TestingWithEkki Rebrand V1 — Phase 0 Baseline (Historical)
+
+> **Historical Archive Notice:** This document records the pre-rebrand Phase 0 baseline at `a8763ec` and has been superseded by subsequent releases—including Curriculum V2, the `/$locale/labs` page, the live `Space Booking SUT v2.0` at `https://labs.testingwithekki.com`, and the Indonesian-only `Ngulik Playwright` cohort (`/id/kelas/playwright`, `/id/kelas-saya`).
 
 This document records the current product and data boundaries that the Rebrand V1 implementation must preserve. It is an implementation guardrail, not a new curriculum or product specification.
 

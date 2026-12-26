@@ -256,7 +256,7 @@ function ProfilePage() {
           </CardContent>
         </Card>
 
-        {myCohortsData && myCohortsData.length > 0 && (
+        {locale === 'id' && myCohortsData && myCohortsData.length > 0 && (
           <Card className="mb-8 border-[var(--brand-orange)]/25 bg-[var(--orange-tint)]/45 shadow-none">
             <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-3">

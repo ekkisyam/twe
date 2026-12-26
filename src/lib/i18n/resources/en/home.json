@@ -5,7 +5,7 @@
     "description": "Learn how the web works, build the programming foundations you need, and put them to work with Playwright.",
     "startWebAutomation": "Start Web Automation",
     "explorePractice": "Browse Practice",
-    "creatorNote": "Created by Ekki · Learn at your own pace"
+    "creatorNote": "Free & self-paced · Created by Ekki"
   },
   "learningPath": {
     "eyebrow": "WEB AUTOMATION / CURRENT LESSONS",
@@ -40,20 +40,20 @@
     "cta": "About Ekki"
   },
   "labs": {
-    "eyebrow": "LABS · COMING SOON",
+    "eyebrow": "LABS · LAB 001 LIVE",
     "title": "Practice beyond the browser sandbox.",
-    "description": "Labs will offer guided projects using real repositories, APIs, test frameworks, and CI pipelines. It’s still in development.",
+    "description": "Lab 001 (Space Booking SUT v2.0) is live with real APIs, Swagger docs, and sandbox isolation. More guided QA projects are on the way.",
     "cta": "Visit Labs",
     "preview": {
       "label": "LAB NOTE / 001",
-      "title": "Guided QA project",
-      "status": "IN PROGRESS",
+      "title": "Space Booking SUT v2.0",
+      "status": "LIVE NOW",
       "steps": {
         "observe": "Set up",
         "try": "Test",
         "review": "Debug"
       },
-      "caption": "Real tools. Guided practice."
+      "caption": "Real tools. Live practice environment."
     }
   },
   "cta": {

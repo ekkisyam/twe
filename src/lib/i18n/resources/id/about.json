@@ -29,7 +29,8 @@
     "title": "Yang akan kamu temukan di TWE",
     "learn": { "title": "Learn", "description": "Pelajaran Web Automation saat ini." },
     "practice": { "title": "Practice", "description": "Tantangan hands-on yang bisa digunakan mandiri." },
-    "labs": { "title": "Labs", "description": "Latihan di environment nyata, hadir nanti." }
+    "labs": { "title": "Labs", "description": "Environment latihan aktif Space Booking SUT dan Labs terpandu berikutnya." },
+    "classes": { "title": "Kelas", "description": "Cohort live Bahasa Indonesia (Ngulik Playwright) dari nol sampai CI hijau." }
   },
   "contact": {
     "title": "Ingin ngobrol?",

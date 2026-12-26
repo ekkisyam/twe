@@ -20,7 +20,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from 'react-i18next';
 import { authQueryOptions } from '@/lib/auth.query';
+import i18n from '@/lib/i18n';
 import { LocaleRoutes, localeParams } from '@/lib/navigation';
 import { createSeoHead } from '@/lib/seo';
 import {
@@ -39,8 +41,10 @@ export const Route = createFileRoute('/$locale/_authenticated/kelas-saya/')({
   head: ({ params }) => {
     const locale = params.locale || 'id';
     return createSeoHead({
-      title: 'Kelas Saya | TestingWithEkki',
-      description: 'Portal ruang kelas privat untuk peserta cohort TestingWithEkki.',
+      title: i18n.t('workshops:classroom.seo.indexTitle', { lng: locale }),
+      description: i18n.t('workshops:classroom.seo.indexDescription', {
+        lng: locale,
+      }),
       path: '/kelas-saya',
       locale,
       noIndex: true,
@@ -49,6 +53,7 @@ export const Route = createFileRoute('/$locale/_authenticated/kelas-saya/')({
 });
 
 function MyClassesPage() {
+  const { t } = useTranslation('workshops');
   const { locale } = useParams({ from: '/$locale/_authenticated/kelas-saya/' });
   const { data: auth } = useSuspenseQuery(authQueryOptions);
   const isAdmin = auth.user?.role === 'ADMIN';
@@ -133,16 +138,14 @@ function MyClassesPage() {
               </span>
               <div className="space-y-2">
                 <h2 className="text-2xl font-semibold tracking-[-0.03em]">
-                  Akun ini belum terdaftar di kelas mana pun
+                  {t('classroom.emptyTitle')}
                 </h2>
                 <p className="max-w-xl text-sm leading-6 text-[var(--muted-graphite)] sm:text-base">
-                  Ruang kelas bersifat privat khusus peserta terpilih yang
-                  didaftarkan oleh Ekki. Saat ini kamu login sebagai{' '}
+                  {t('classroom.emptyDescriptionBeforeEmail')}
                   <strong className="text-[var(--graphite)]">
                     {auth.user?.email}
                   </strong>
-                  . Jika merasa sudah diterima, pastikan login menggunakan email
-                  yang sama dengan pendaftaranmu atau hubungi Ekki.
+                  {t('classroom.emptyDescriptionAfterEmail')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -154,13 +157,13 @@ function MyClassesPage() {
                     to={LocaleRoutes.playwrightWorkshop}
                     params={{ locale: 'id' }}
                   >
-                    Lihat Info Kelas Playwright
+                    {t('classroom.viewPlaywrightInfo')}
                     <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
                 <Button variant="outline" asChild>
                   <Link to={LocaleRoutes.contact} params={params}>
-                    Hubungi Ekki
+                    {t('classroom.contactEkki')}
                   </Link>
                 </Button>
               </div>

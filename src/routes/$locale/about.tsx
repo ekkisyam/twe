@@ -6,8 +6,10 @@ import {
   Code2,
   FlaskConical,
   Github,
+  GraduationCap,
   Lightbulb,
   Linkedin,
+  Youtube,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AboutHeroVisual } from '@/components/rebrand-visuals';
@@ -53,6 +55,7 @@ function AboutPage() {
     { key: 'learn', icon: BookOpen },
     { key: 'practice', icon: Code2 },
     { key: 'labs', icon: FlaskConical },
+    ...(locale === 'id' ? ([{ key: 'classes', icon: GraduationCap }] as const) : []),
   ] as const;
 
   return (
@@ -68,6 +71,7 @@ function AboutPage() {
           <div className="mt-7 flex flex-wrap gap-2">
             <SocialLink href="https://www.linkedin.com/in/ekkisyamsugiardi/" label={t('hero.linkedin')} icon={<Linkedin className="h-4 w-4" aria-hidden="true" />} />
             <SocialLink href="https://github.com/ekkisyam" label={t('hero.github')} icon={<Github className="h-4 w-4" aria-hidden="true" />} />
+            <SocialLink href="https://www.youtube.com/@TestingWithEkki" label={t('hero.youtube')} icon={<Youtube className="h-4 w-4" aria-hidden="true" />} />
           </div>
         </div>
         <AboutHeroVisual />
@@ -113,7 +117,7 @@ function AboutPage() {
       <section className="reveal-scroll mx-auto max-w-7xl px-6 pb-20 sm:px-8 lg:px-12 lg:pb-28">
         <div className="rounded-xl border border-[var(--soft-border)] bg-[var(--paper-surface)] p-7 sm:p-10 lg:p-12">
           <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">{t('find.title')}</h2>
-          <div className="mt-9 grid gap-8 md:grid-cols-3 md:gap-0">
+          <div className={`mt-9 grid gap-8 md:gap-0 ${productItems.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
             {productItems.map(({ key, icon: Icon }, index) => (
               <div key={key} className="flex gap-4 border-[var(--soft-border)] md:px-8 md:first:pl-0 md:last:pr-0 md:not-first:border-l">
                 <Icon className="mt-1 h-6 w-6 shrink-0 text-[var(--brand-orange-text)]" strokeWidth={1.5} aria-hidden="true" />

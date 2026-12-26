@@ -1,21 +1,21 @@
 {
   "seo": {
-    "title": "Daftar Tunggu Labs — Berlatih QA di Lingkungan Nyata | TestingWithEkki",
-    "description": "Gabung daftar tunggu Labs TestingWithEkki untuk Lab 001 dan pelajaran QA baru. Berlatih dengan repository nyata, framework test, API, dan pipeline CI."
+    "title": "Labs — Berlatih QA di Lingkungan Nyata | TestingWithEkki",
+    "description": "Berlatih langsung di Lab 001 (Space Booking SUT v2.0), aplikasi sandbox web dan API full-stack yang sudah aktif, serta gabung daftar tunggu Labs berikutnya."
   },
   "hero": {
-    "eyebrow": "LABS · DAFTAR TUNGGU DIBUKA",
+    "eyebrow": "LABS · LAB 001 AKTIF",
     "title": "Berlatih QA di lingkungan nyata",
-    "description": "Sebagian keterampilan testing lebih tepat dipelajari di luar sandbox browser. Labs akan menghadirkan proyek terpandu dengan repository nyata, framework test, API, pipeline CI, dan tools lain yang kamu temui dalam pekerjaan QA sehari-hari.",
-    "badge": "DAFTAR TUNGGU LAB 001",
-    "visualLabel": "LABS",
+    "description": "Sebagian keterampilan testing lebih tepat dipelajari di luar sandbox browser. Lab 001 (Space Booking SUT v2.0) sudah aktif untuk latihan web, API, dan CI nyata—sementara Labs terpandu berikutnya sedang disiapkan.",
+    "badge": "SUDAH AKTIF",
+    "visualLabel": "LAB 001 · LIVE",
     "status": "STATUS",
-    "secondaryPrompt": "Sambil Lab 001 disiapkan, lanjutkan latihan langsung di browser:"
+    "secondaryPrompt": "Ingin latihan cepat langsung di browser selain Labs?"
   },
   "waitlist": {
-    "eyebrow": "AKSES AWAL",
-    "title": "Dapatkan kabar saat Lab 001 meluncur",
-    "description": "Gabung daftar tunggu untuk akses awal Lab 001 serta pembaruan berkala saat pelajaran Playwright dan tantangan latihan baru tersedia.",
+    "eyebrow": "LABS BERIKUTNYA",
+    "title": "Dapatkan kabar saat Lab 002 meluncur",
+    "description": "Gabung daftar tunggu untuk akses awal Labs terpandu berikutnya serta pembaruan berkala saat materi Learn dan tantangan Practice baru tersedia.",
     "emailLabel": "Alamat email",
     "emailPlaceholder": "nama@contoh.com",
     "submit": "Gabung daftar tunggu",
@@ -23,17 +23,17 @@
     "helper": "Konfirmasi ganda · Kami akan mengirim tautan konfirmasi ke kotak masukmu. Tanpa spam.",
     "invalidEmail": "Masukkan alamat email yang valid.",
     "successTitle": "Periksa kotak masukmu untuk konfirmasi",
-    "successMessage": "Kami telah mengirim tautan konfirmasi ke emailmu. Klik tautan tersebut untuk menyelesaikan pendaftaran daftar tunggu Lab 001 dan pembaruan pelajaran.",
+    "successMessage": "Kami telah mengirim tautan konfirmasi ke emailmu. Klik tautan tersebut untuk menyelesaikan pendaftaran daftar tunggu Labs dan pembaruan materi.",
     "alreadySubscribedTitle": "Kamu sudah terdaftar",
-    "alreadySubscribedMessage": "Email ini sudah terkonfirmasi untuk pembaruan TestingWithEkki dan daftar tunggu Lab 001.",
+    "alreadySubscribedMessage": "Email ini sudah terkonfirmasi untuk pembaruan TestingWithEkki dan daftar tunggu Labs.",
     "rateLimitError": "Terlalu banyak percobaan pendaftaran. Silakan tunggu beberapa menit sebelum mencoba lagi.",
     "errorMessage": "Pendaftaran belum dapat diproses saat ini. Silakan coba lagi sebentar lagi.",
     "reset": "Gunakan email lain"
   },
   "note": {
-    "eyebrow": "LINGKUNGAN NYATA",
-    "title": "Berlatih melampaui sandbox.",
-    "description": "Labs akan menghubungkan keterampilan testing individual dengan tools dan alur kerja yang membentuk pekerjaan QA sehari-hari.",
+    "eyebrow": "LINGKUNGAN NYATA · SUT V2.0",
+    "title": "Space Booking SUT sudah aktif.",
+    "description": "Uji aplikasi booking multi-role dengan API nyata, dokumentasi Swagger, isolasi sandbox (X-Sandbox-Id), dan endpoint reset. Saat ini antarmuka SUT tersedia dalam Bahasa Indonesia.",
     "steps": {
       "repository": "Repository",
       "testFramework": "Framework test",
@@ -43,6 +43,8 @@
     }
   },
   "actions": {
+    "openSut": "Buka Lab 001 (SUT)",
+    "openDocs": "Dokumentasi API (Swagger)",
     "learn": "Jelajahi Learn",
     "practice": "Jelajahi Practice"
   }

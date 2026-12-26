@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useTheme } from '@/components/theme-provider';
 import {
   FileText,
   Code,
@@ -44,23 +43,22 @@ const docLinks = [
 ];
 
 function DocsIndexPage() {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
-
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-background' : 'bg-gray-50'}`}>
-      <div className="max-w-5xl mx-auto py-12 px-6">
+    <div className="min-h-screen bg-[var(--warm-canvas)] text-[var(--graphite)]">
+      <div className="mx-auto max-w-5xl px-6 py-12">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4">Documentation</h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+        <div className="mb-12 text-center">
+          <h1 className="mb-4 text-4xl font-semibold tracking-[-0.03em]">
+            Documentation
+          </h1>
+          <p className="mx-auto max-w-2xl text-lg text-[var(--muted-graphite)]">
             Explore the technical documentation, API reference, and learning
             resources for TestingWithEkki.
           </p>
         </div>
 
         {/* Doc Links Grid */}
-        <div className="grid md:grid-cols-2 gap-6 mb-16">
+        <div className="mb-16 grid gap-6 md:grid-cols-2">
           {docLinks.map((doc) => {
             const Icon = doc.icon;
             const LinkComponent = doc.internal ? Link : 'a';
@@ -76,28 +74,22 @@ function DocsIndexPage() {
               <LinkComponent
                 key={doc.title}
                 {...linkProps}
-                className={`group p-6 rounded-xl border transition-[border-color,box-shadow] duration-200 ease-(--ease-ui-out) hover:shadow-lg ${
-                  isDark
-                    ? 'bg-card border-border hover:border-primary/50'
-                    : 'bg-white border-gray-200 hover:border-primary/50'
-                }`}
+                className="group rounded-xl border border-[var(--soft-border)] bg-[var(--paper-surface)] p-6 transition-[border-color,box-shadow] duration-200 ease-(--ease-ui-out) hover:border-[var(--brand-orange)]/45 hover:shadow-sm"
               >
                 <div className="flex items-start gap-4">
-                  <div
-                    className={`p-3 rounded-lg ${isDark ? 'bg-primary/10' : 'bg-primary/5'}`}
-                  >
-                    <Icon className="h-6 w-6 text-primary" />
+                  <div className="rounded-lg bg-[var(--orange-tint)] p-3">
+                    <Icon className="h-6 w-6 text-[var(--brand-orange-text)]" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <h2 className="text-lg font-semibold group-hover:text-primary transition-colors">
+                      <h2 className="text-lg font-semibold transition-colors group-hover:text-[var(--brand-orange-text)]">
                         {doc.title}
                       </h2>
                       {!doc.internal && (
-                        <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                        <ExternalLink className="h-4 w-4 text-[var(--muted-graphite)]" />
                       )}
                     </div>
-                    <p className="text-muted-foreground text-sm mt-1">
+                    <p className="mt-1 text-sm text-[var(--muted-graphite)]">
                       {doc.description}
                     </p>
                   </div>
@@ -107,20 +99,20 @@ function DocsIndexPage() {
           })}
         </div>
 
-        {/* Practice Library Section */}
-        <div
-          className={`p-8 rounded-xl ${isDark ? 'bg-card' : 'bg-white'} border`}
-        >
-          <h2 className="text-2xl font-bold mb-2">Practice Library</h2>
-          <p className="text-muted-foreground mb-6">
+        {/* Practice Section */}
+        <div className="rounded-xl border border-[var(--soft-border)] bg-[var(--paper-surface)] p-8">
+          <h2 className="mb-2 text-2xl font-semibold tracking-[-0.02em]">
+            Practice
+          </h2>
+          <p className="mb-6 text-[var(--muted-graphite)]">
             Browse the current hands-on practice catalog and its progressive
             tracks in the main app.
           </p>
-          <div className="mt-6 pt-6 border-t">
+          <div className="mt-6 border-t border-[var(--soft-border)] pt-6">
             <Link
               to="/$locale/practice"
               params={{ locale: 'en' }}
-              className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-2 font-medium text-[var(--brand-orange-text)] hover:underline"
             >
               Browse Practice →
             </Link>

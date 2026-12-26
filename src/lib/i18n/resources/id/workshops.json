@@ -22,7 +22,7 @@
     "application": {
       "eyebrow": "STATUS PENDAFTARAN & KURASI BATCH 1",
       "title": "Pendaftaran Batch 1 sudah ditutup",
-      "description": "Terima kasih untuk antusiasmenya! Saat ini tim sedang mengkurasi 10 peserta Batch 1 dari pendaftar yang masuk menuju jadwal mulai pertengahan Januari.",
+      "description": "Terima kasih untuk antusiasmenya! Saat ini saya sedang mengkurasi 10 peserta Batch 1 dari pendaftar yang masuk menuju jadwal mulai pertengahan Januari.",
       "steps": {
         "s1": {
           "number": "01",
@@ -46,6 +46,24 @@
       "closedNote": "Belum sempat mendaftar atau ingin masuk daftar tunggu Batch 2? Hubungi Ekki lewat halaman Contact atau pantau update di Threads.",
       "closedCta": "Tanya Batch 2 lewat Contact",
       "classroomCta": "Sudah diterima? Masuk Ruang Kelas",
+      "waitlist": {
+        "eyebrow": "DAFTAR TUNGGU BATCH 2",
+        "title": "Dapatkan kabar saat Batch 2 dibuka",
+        "description": "Tinggalkan emailmu untuk mendapat notifikasi saat pendaftaran Ngulik Playwright batch berikutnya dibuka.",
+        "emailLabel": "Alamat email",
+        "emailPlaceholder": "kamu@contoh.com",
+        "submit": "Ikut waitlist",
+        "submitting": "Mendaftar...",
+        "helper": "Konfirmasi ganda · Kami kirim tautan konfirmasi ke emailmu. Tanpa spam.",
+        "invalidEmail": "Masukkan alamat email yang valid.",
+        "successTitle": "Cek emailmu untuk konfirmasi",
+        "successMessage": "Tautan konfirmasi sudah dikirim. Klik tautannya untuk menyelesaikan pendaftaran waitlist.",
+        "alreadySubscribedTitle": "Email sudah terdaftar",
+        "alreadySubscribedMessage": "Email ini sudah terdaftar untuk pembaruan TestingWithEkki dan info batch berikutnya.",
+        "rateLimitError": "Terlalu banyak percobaan. Silakan tunggu beberapa menit sebelum mencoba lagi.",
+        "errorMessage": "Pendaftaran belum dapat diproses saat ini. Silakan coba lagi sebentar lagi.",
+        "reset": "Gunakan email lain"
+      },
       "formTitle": "Form Pendaftaran Ngulik Playwright",
       "formSubtitle": "Gratis Rp 0 tanpa deposit dan tanpa wajib langganan AI berbayar. Data hanya dipakai untuk kurasi peserta.",
       "nameLabel": "Nama lengkap",
@@ -363,5 +381,21 @@
       "playwrightLearnCta": "Jelajahi Materi Playwright",
       "playwrightPracticeCta": "Buka Practice Playground"
     }
+  },
+  "classroom": {
+    "seo": {
+      "indexTitle": "Kelas Saya | TestingWithEkki",
+      "indexDescription": "Portal ruang kelas privat untuk peserta cohort TestingWithEkki.",
+      "cohortTitle": "Ruang Kelas | TestingWithEkki",
+      "cohortDescription": "Dashboard materi, video persiapan, rekaman sesi live, dan PR checkpoint.",
+      "sessionTitle": "Materi Sesi Kelas | TestingWithEkki",
+      "sessionDescription": "Handout, rekaman sesi live, video tambahan, dan pengumpulan PR."
+    },
+    "emptyTitle": "Akun ini belum terdaftar di kelas mana pun",
+    "emptyDescriptionBeforeEmail": "Ruang kelas bersifat privat khusus peserta terpilih yang didaftarkan oleh Ekki. Saat ini kamu login sebagai ",
+    "emptyDescriptionAfterEmail": ". Jika merasa sudah diterima, pastikan login menggunakan email yang sama dengan pendaftaranmu atau hubungi Ekki.",
+    "viewPlaywrightInfo": "Lihat Info Kelas Playwright",
+    "contactEkki": "Hubungi Ekki",
+    "optionalPracticeHeading": "Latihan Interaktif Opsional (Practice)"
   }
 }

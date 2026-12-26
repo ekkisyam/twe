@@ -3,6 +3,7 @@ import {
   ArrowDown,
   BookOpen,
   Code2,
+  ExternalLink,
   FlaskConical,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -121,6 +122,26 @@ export function LabsPage() {
               <p className="mt-4 text-base leading-7 text-[var(--muted-graphite)]">
                 {t('note.description')}
               </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="https://labs.testingwithekki.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--brand-orange-deep)] px-4 text-sm font-medium text-white transition-colors hover:bg-[#9c3618] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] focus-visible:ring-offset-2"
+                >
+                  {t('actions.openSut')}
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://labs.testingwithekki.com/docs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] px-4 text-sm font-medium text-[var(--graphite)] transition-colors hover:border-[var(--graphite)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] focus-visible:ring-offset-2"
+                >
+                  {t('actions.openDocs')}
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
               <div className="mt-7 space-y-2 border-l border-[var(--brand-orange)]/35 pl-4">
                 {(
                   [

@@ -10,7 +10,7 @@
     "overallProgress": "Progres Keseluruhan",
     "notFound": "Tantangan Tidak Ditemukan",
     "notFoundDescription": "Tantangan yang kamu cari tidak dapat ditemukan.",
-    "reviewTutorial": "Tinjau Tutorial: {{title}}",
+    "reviewTutorial": "Tinjau Pelajaran: {{title}}",
     "sidebarSubtitle": "Tingkatkan kemampuan otomasi pengujianmu"
   },
   "library": {
@@ -206,8 +206,7 @@
     "rank": "Peringkat",
     "challenge": "Tantangan",
     "stats": "Statistik",
-    "creatingNew": "Membuat tantangan baru...",
-    "craftingScenarios": "Saya sedang menyusun skenario baru berdasarkan bug nyata yang saya temukan. Cek kembali segera!"
+    "creatingNew": "Membuat tantangan baru..."
   },
   "howPractice": {
     "title": "Cara kerja Practice",

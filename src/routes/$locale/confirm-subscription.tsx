@@ -11,6 +11,7 @@ import {
   CardDescription,
   CardFooter,
 } from '@/components/ui/card';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { createSeoHead } from '@/lib/seo';
 import i18n from '@/lib/i18n';
@@ -39,14 +40,15 @@ const routeApi = getRouteApi('/$locale/confirm-subscription');
 function ConfirmSubscriptionPage() {
   const { token } = routeApi.useSearch();
   const { locale } = routeApi.useParams();
+  const { t } = useTranslation('auth');
 
   const { isLoading, error } = useQuery({
     queryKey: ['confirm-subscription', token],
     queryFn: async () => {
-      if (!token) throw new Error('No token provided');
+      if (!token) throw new Error(t('confirmSubscription.noTokenError'));
       const res = await confirmSubscription({ data: { token } });
       if (!res.success)
-        throw new Error(res.error || 'Failed to confirm subscription');
+        throw new Error(res.error || t('confirmSubscription.failedError'));
       return res;
     },
     enabled: !!token,
@@ -61,14 +63,16 @@ function ConfirmSubscriptionPage() {
             <div className="mx-auto w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mb-4">
               <XCircle className="w-6 h-6 text-yellow-600" />
             </div>
-            <CardTitle>Invalid Link</CardTitle>
+            <CardTitle>{t('confirmSubscription.invalidTitle')}</CardTitle>
             <CardDescription>
-              This confirmation link appears to be invalid or missing a token.
+              {t('confirmSubscription.invalidDescription')}
             </CardDescription>
           </CardHeader>
           <CardFooter className="justify-center">
             <Button asChild>
-              <Link to="/">Return Home</Link>
+              <Link to="/$locale" params={{ locale }}>
+                {t('confirmSubscription.returnHome')}
+              </Link>
             </Button>
           </CardFooter>
         </Card>
@@ -96,17 +100,17 @@ function ConfirmSubscriptionPage() {
 
           <CardTitle>
             {isLoading
-              ? 'Verifying...'
+              ? t('confirmSubscription.verifyingTitle')
               : error
-                ? 'Verification Failed'
-                : 'Subscription Confirmed!'}
+                ? t('confirmSubscription.failedTitle')
+                : t('confirmSubscription.confirmedTitle')}
           </CardTitle>
           <CardDescription>
             {isLoading
-              ? 'Please wait while we confirm your subscription.'
+              ? t('confirmSubscription.verifyingDescription')
               : error
                 ? error.message
-                : 'Thank you for subscribing to the TestingWithEkki newsletter. You will now receive updates on new tutorials and challenges.'}
+                : t('confirmSubscription.confirmedDescription')}
           </CardDescription>
         </CardHeader>
 
@@ -114,8 +118,7 @@ function ConfirmSubscriptionPage() {
           <CardContent>
             {error ? (
               <p className="text-sm text-muted-foreground">
-                The link may have expired or was already used. Please try
-                subscribing again.
+                {t('confirmSubscription.failedHint')}
               </p>
             ) : null}
           </CardContent>
@@ -124,7 +127,7 @@ function ConfirmSubscriptionPage() {
         <CardFooter className="justify-center">
           <Button asChild className="gap-2">
             <Link to="/$locale/learn" params={{ locale }}>
-              Explore Lessons <ArrowRight className="w-4 h-4" />
+              {t('confirmSubscription.exploreLessons')} <ArrowRight className="w-4 h-4" />
             </Link>
           </Button>
         </CardFooter>

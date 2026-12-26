@@ -29,7 +29,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SandboxSetupCard } from '@/components/workshops/sandbox-setup-card';
 import { VideoEmbedCard } from '@/components/workshops/video-embed-card';
+import { useTranslation } from 'react-i18next';
 import { authQueryOptions } from '@/lib/auth.query';
+import i18n from '@/lib/i18n';
 import { LocaleRoutes, localeParams } from '@/lib/navigation';
 import { createSeoHead } from '@/lib/seo';
 import {
@@ -52,8 +54,10 @@ export const Route = createFileRoute(
   head: ({ params }) => {
     const locale = params.locale || 'id';
     return createSeoHead({
-      title: 'Ruang Kelas | TestingWithEkki',
-      description: 'Dashboard materi, video persiapan, rekaman sesi live, dan PR checkpoint.',
+      title: i18n.t('workshops:classroom.seo.cohortTitle', { lng: locale }),
+      description: i18n.t('workshops:classroom.seo.cohortDescription', {
+        lng: locale,
+      }),
       path: `/kelas-saya/${params.cohortSlug}`,
       locale,
       noIndex: true,
@@ -62,6 +66,7 @@ export const Route = createFileRoute(
 });
 
 function CohortClassroomPage() {
+  const { t } = useTranslation('workshops');
   const { locale, cohortSlug } = useParams({
     from: '/$locale/_authenticated/kelas-saya/$cohortSlug/',
   });
@@ -119,7 +124,7 @@ function CohortClassroomPage() {
             </Button>
             <Button asChild>
               <Link to={LocaleRoutes.contact} params={params}>
-                Hubungi Ekki
+                {t('classroom.contactEkki')}
               </Link>
             </Button>
           </div>

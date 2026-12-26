@@ -101,15 +101,15 @@ export async function sendVerificationEmail(
 <html>
 <head>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: linear-gradient(135deg, #6366f1, #8b5cf6); padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
-        .header h1 { color: white; margin: 0; font-size: 24px; }
-        .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-        .button { display: inline-block; background: #6366f1; color: white !important; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 20px 0; }
-        .button:hover { background: #5558e3; }
-        .footer { text-align: center; color: #6b7280; font-size: 12px; margin-top: 20px; }
-        .url { word-break: break-all; color: #6366f1; font-size: 12px; }
+        body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; line-height: 1.6; color: #1c1e1d; background: #f4f0e8; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 24px 16px; }
+        .header { background: #1c1e1d; padding: 28px 30px; text-align: center; border-radius: 12px 12px 0 0; border-bottom: 3px solid #e65f3a; }
+        .header h1 { color: #fbf9f4; margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+        .content { background: #fbf9f4; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e4dfd5; border-top: 0; }
+        .button { display: inline-block; background: #c2410c; color: #ffffff !important; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; margin: 20px 0; }
+        .button:hover { background: #9c3618; }
+        .footer { text-align: center; color: #66635c; font-size: 12px; margin-top: 20px; }
+        .url { word-break: break-all; color: #c2410c; font-size: 12px; }
     </style>
 </head>
 <body>
@@ -134,7 +134,7 @@ export async function sendVerificationEmail(
         </div>
         <div class="footer">
             <p>© ${new Date().getFullYear()} ${appName}. All rights reserved.</p>
-            <p>Learn testing skills through interactive tutorials and challenges.</p>
+            <p>Practical software testing education — Learn &amp; Practice.</p>
         </div>
     </div>
 </body>
@@ -188,16 +188,16 @@ export async function sendPasswordResetEmail(
 <html>
 <head>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: linear-gradient(135deg, #ef4444, #f97316); padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
-        .header h1 { color: white; margin: 0; font-size: 24px; }
-        .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-        .button { display: inline-block; background: #ef4444; color: white !important; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 20px 0; }
-        .button:hover { background: #dc2626; }
-        .footer { text-align: center; color: #6b7280; font-size: 12px; margin-top: 20px; }
-        .url { word-break: break-all; color: #ef4444; font-size: 12px; }
-        .warning { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px; margin: 16px 0; font-size: 14px; }
+        body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; line-height: 1.6; color: #1c1e1d; background: #f4f0e8; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 24px 16px; }
+        .header { background: #1c1e1d; padding: 28px 30px; text-align: center; border-radius: 12px 12px 0 0; border-bottom: 3px solid #e65f3a; }
+        .header h1 { color: #fbf9f4; margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+        .content { background: #fbf9f4; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e4dfd5; border-top: 0; }
+        .button { display: inline-block; background: #c2410c; color: #ffffff !important; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; margin: 20px 0; }
+        .button:hover { background: #9c3618; }
+        .footer { text-align: center; color: #66635c; font-size: 12px; margin-top: 20px; }
+        .url { word-break: break-all; color: #c2410c; font-size: 12px; }
+        .warning { background: #f9ede6; border-left: 4px solid #e65f3a; padding: 12px; margin: 16px 0; font-size: 14px; color: #1c1e1d; }
     </style>
 </head>
 <body>
@@ -224,7 +224,7 @@ export async function sendPasswordResetEmail(
         </div>
         <div class="footer">
             <p>© ${new Date().getFullYear()} ${appName}. All rights reserved.</p>
-            <p>Learn testing skills through interactive tutorials and challenges.</p>
+            <p>Practical software testing education — Learn &amp; Practice.</p>
         </div>
     </div>
 </body>
@@ -392,15 +392,15 @@ export async function sendNewsletterConfirmationEmail(
 <html>
 <head>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: linear-gradient(135deg, #10b981, #3b82f6); padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
-        .header h1 { color: white; margin: 0; font-size: 24px; }
-        .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-        .button { display: inline-block; background: #10b981; color: white !important; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 20px 0; }
-        .button:hover { background: #059669; }
-        .footer { text-align: center; color: #6b7280; font-size: 12px; margin-top: 20px; }
-        .url { word-break: break-all; color: #10b981; font-size: 12px; }
+        body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; line-height: 1.6; color: #1c1e1d; background: #f4f0e8; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 24px 16px; }
+        .header { background: #1c1e1d; padding: 28px 30px; text-align: center; border-radius: 12px 12px 0 0; border-bottom: 3px solid #e65f3a; }
+        .header h1 { color: #fbf9f4; margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+        .content { background: #fbf9f4; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e4dfd5; border-top: 0; }
+        .button { display: inline-block; background: #c2410c; color: #ffffff !important; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; margin: 20px 0; }
+        .button:hover { background: #9c3618; }
+        .footer { text-align: center; color: #66635c; font-size: 12px; margin-top: 20px; }
+        .url { word-break: break-all; color: #c2410c; font-size: 12px; }
     </style>
 </head>
 <body>
@@ -423,7 +423,7 @@ export async function sendNewsletterConfirmationEmail(
         </div>
         <div class="footer">
             <p>© ${new Date().getFullYear()} ${appName}. All rights reserved.</p>
-            <p>Learn testing skills through interactive tutorials and challenges.</p>
+            <p>Practical software testing education — Learn &amp; Practice.</p>
         </div>
     </div>
 </body>
@@ -490,14 +490,14 @@ export async function sendContactNotificationEmail(message: {
 <html>
 <head>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: #3b82f6; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
-        .header h1 { color: white; margin: 0; font-size: 20px; }
-        .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-        .section { margin: 20px 0; padding: 15px; background: white; border-radius: 6px; border: 1px solid #e5e7eb; }
-        .footer { text-align: center; color: #6b7280; font-size: 12px; margin-top: 20px; }
-        .button { display: inline-block; background: #3b82f6; color: white !important; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; margin-top: 15px; }
+        body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; line-height: 1.6; color: #1c1e1d; background: #f4f0e8; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 24px 16px; }
+        .header { background: #1c1e1d; padding: 22px 24px; text-align: center; border-radius: 12px 12px 0 0; border-bottom: 3px solid #e65f3a; }
+        .header h1 { color: #fbf9f4; margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+        .content { background: #fbf9f4; padding: 28px 30px; border-radius: 0 0 12px 12px; border: 1px solid #e4dfd5; border-top: 0; }
+        .section { margin: 20px 0; padding: 15px; background: #f4f0e8; border-radius: 8px; border: 1px solid #e4dfd5; }
+        .footer { text-align: center; color: #66635c; font-size: 12px; margin-top: 20px; }
+        .button { display: inline-block; background: #c2410c; color: #ffffff !important; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 15px; }
     </style>
 </head>
 <body>
@@ -566,7 +566,7 @@ export async function sendWorkshopApplicationNotificationEmail(application: {
   qaExperience: string;
   codingExperience: string;
   motivation: string;
-  depositPreference: string;
+  depositPreference?: string;
   depositWaiverReason?: string | null;
   createdAt: Date;
 }): Promise<void> {
@@ -583,23 +583,19 @@ export async function sendWorkshopApplicationNotificationEmail(application: {
   const baseUrl =
     getRuntimeEnv().BETTER_AUTH_URL || 'https://testingwithekki.com';
 
-  const waiverBlock = application.depositWaiverReason
-    ? `<p><strong>Deposit Waiver Reason:</strong> ${escapeHtml(application.depositWaiverReason)}</p>`
-    : '';
-
   const html = `
 <!DOCTYPE html>
 <html>
 <head>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: #c2410c; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
-        .header h1 { color: white; margin: 0; font-size: 20px; }
-        .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-        .section { margin: 20px 0; padding: 15px; background: white; border-radius: 6px; border: 1px solid #e5e7eb; }
-        .footer { text-align: center; color: #6b7280; font-size: 12px; margin-top: 20px; }
-        .button { display: inline-block; background: #c2410c; color: white !important; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; margin-top: 15px; }
+        body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; line-height: 1.6; color: #1c1e1d; background: #f4f0e8; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 24px 16px; }
+        .header { background: #1c1e1d; padding: 22px 24px; text-align: center; border-radius: 12px 12px 0 0; border-bottom: 3px solid #e65f3a; }
+        .header h1 { color: #fbf9f4; margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+        .content { background: #fbf9f4; padding: 28px 30px; border-radius: 0 0 12px 12px; border: 1px solid #e4dfd5; border-top: 0; }
+        .section { margin: 20px 0; padding: 15px; background: #f4f0e8; border-radius: 8px; border: 1px solid #e4dfd5; }
+        .footer { text-align: center; color: #66635c; font-size: 12px; margin-top: 20px; }
+        .button { display: inline-block; background: #c2410c; color: #ffffff !important; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 15px; }
     </style>
 </head>
 <body>
@@ -614,8 +610,6 @@ export async function sendWorkshopApplicationNotificationEmail(application: {
                 <p><strong>WhatsApp / Threads:</strong> ${escapeHtml(application.contactHandle)}</p>
                 <p><strong>QA Experience:</strong> ${escapeHtml(application.qaExperience)}</p>
                 <p><strong>Coding Experience:</strong> ${escapeHtml(application.codingExperience)}</p>
-                <p><strong>Deposit Preference:</strong> ${escapeHtml(application.depositPreference)}</p>
-                ${waiverBlock}
                 <p><strong>Submitted:</strong> ${escapeHtml(application.createdAt.toISOString())}</p>
                 <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
                 <p><strong>Motivation:</strong></p>

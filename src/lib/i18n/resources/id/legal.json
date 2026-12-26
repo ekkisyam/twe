@@ -111,34 +111,8 @@
   "contact": {
     "title": "Kontak",
     "description": "Punya pertanyaan, masukan, atau ingin berkolaborasi? Hubungi kami!",
-    "email": "ekki@testingwithekki.com",
-    "linkedin": "https://linkedin.com/in/ekkisyam",
-    "github": "https://github.com/ekkisyam",
-    "form": {
-      "name": "Nama",
-      "email": "Email",
-      "message": "Pesan",
-      "submit": "Kirim Pesan",
-      "sending": "Mengirim...",
-      "successTitle": "Pesan Terkirim!",
-      "successMessage": "Terima kasih telah menghubungi! Saya akan segera membalasnya.",
-      "errorTitle": "Error",
-      "errorMessage": "Terjadi kesalahan. Silakan coba lagi nanti."
-    },
-    "booking": {
-      "title": "Booking Sesi 1-1",
-      "description": "Lebih suka ngobrol langsung? Jadwalkan video call untuk diskusi strategi testing, karir, atau review kode.",
-      "items": [
-        "Saran Karir & Mentorship",
-        "Review Kode & Arsitektur",
-        "Strategi Test Automation"
-      ],
-      "cta": "Jadwalkan di Google Calendar"
-    },
-    "hire": {
-      "title": "Terbuka untuk Peluang",
-      "description": "Mencari Senior QA Engineer, SDET, atau Test Architect? Saya membantu tim membangun software yang handal dan berkualitas.",
-      "cta": "Lihat Resume Saya"
-    }
+    "email": "admin@testingwithekki.com",
+    "linkedin": "https://www.linkedin.com/in/ekkisyamsugiardi/",
+    "github": "https://github.com/ekkisyam"
   }
 }

@@ -217,17 +217,19 @@ Commit, PR, and Deploy via isolated Cloudflare Preview -> Production workflow
 - ✅ Bilingual `EN`/`ID` curriculum (9 modules / 28 lessons) and 107 active Practice challenges
 - ✅ In-browser Playwright shim, TypeScript transpiler (`esbuild-wasm`), and sandboxed iframe runner
 - ✅ Dynamic OG image pipeline (Satori + Resvg WASM), newsletter double opt-in, and admin dashboard
+- ✅ Live cohort landing page (`Ngulik Playwright` at `/id/kelas/playwright`), invite-only private classroom (`/id/kelas-saya`), and admin cohort portal (`/admin/workshops`)
+- ✅ Production practice SUT (`TWE Space — Space Booking SUT v2.0` at `https://labs.testingwithekki.com`) for Web + API + Hybrid testing
 
 ### Current Focus
 
-- 🔄 Creator-Led Education positioning alignment across navigation, Contact, Practice, and docs
+- 🔄 Creator-Led Education positioning alignment across navigation, Contact, Practice, Labs, and docs
 - 🔄 Shareable module/track completion cards and refined Practice catalog ordering
 - 🔄 Client-side navigation resilience and ongoing Cloudflare Free quota optimization
 
 ### Future Exploration
 
-- ⏳ Expanded interactive Labs and real-world flaky-test debugging scenarios
-- ⏳ Video walkthroughs and companion creator workshops
+- ⏳ Additional guided Labs (Lab 002+) and real-world flaky-test debugging scenarios
+- ⏳ Expanded video walkthroughs and future cohort batches (`Ngulik Playwright` Batch 2, `Ngulik Maestro`)
 - ⏳ Community-contributed practice drills and localized study guides
 
 ---

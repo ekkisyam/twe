@@ -11,6 +11,15 @@
 - [Practice challenges](https://testingwithekki.com/en/practice): Hands-on selector, JavaScript, TypeScript and Playwright challenges that run in the browser.
 - [Leaderboard](https://testingwithekki.com/en/leaderboard): Community progress ranking.
 
+## Labs
+
+- [Labs overview](https://testingwithekki.com/en/labs): Real-environment QA practice projects and upcoming guided Labs waitlist.
+- [Lab 001 — Space Booking SUT](https://labs.testingwithekki.com): Live full-stack web and API booking application (Indonesian UI) for end-to-end testing practice.
+
+## Live Classes (Indonesian)
+
+- [Ngulik Playwright](https://testingwithekki.com/id/kelas/playwright): 6-session Indonesian-language live cohort (free, invite/curation-gated) from manual QA to Playwright Web + API automation and CI.
+
 ## About
 
 - [About](https://testingwithekki.com/en/about): Who is behind TestingWithEkki and how the site teaches.

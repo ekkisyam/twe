@@ -91,9 +91,6 @@ export function Footer() {
                 >
                   <FlaskConical className={iconClass} aria-hidden="true" />
                   {t('common:navigation.labs')}
-                  <span className="rounded bg-[var(--orange-tint)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--brand-orange-text)]">
-                    {t('common:navigation.labsSoon')}
-                  </span>
                 </Link>
               </li>
               {locale === 'id' && (

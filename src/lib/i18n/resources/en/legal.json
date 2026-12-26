@@ -36,7 +36,7 @@
       "howWeUse": {
         "title": "4. How We Use and Disclose Data",
         "items": [
-          "To provide and maintain the generic learning platform services.",
+          "To provide and maintain the learning platform services.",
           "To notify you about changes to our service or your account.",
           "To monitor usage and detect technical issues.",
           "We do **not** sell your personal data. We may share data with trusted third-party service providers (Google, Database Service, Sentry for monitoring, DeepSeek for AI hints) solely for operational purposes."
@@ -112,33 +112,7 @@
     "title": "Contact",
     "description": "Have questions, feedback, or want to collaborate? Reach out!",
     "email": "admin@testingwithekki.com",
-    "linkedin": "https://linkedin.com/in/ekkisyam",
-    "github": "https://github.com/ekkisyam",
-    "form": {
-      "name": "Name",
-      "email": "Email",
-      "message": "Message",
-      "submit": "Send Message",
-      "sending": "Sending...",
-      "successTitle": "Message Sent!",
-      "successMessage": "Thanks for reaching out! I'll get back to you soon.",
-      "errorTitle": "Error",
-      "errorMessage": "Something went wrong. Please try again later."
-    },
-    "booking": {
-      "title": "Book a 1-1 Session",
-      "description": "Prefer a live conversation? Schedule a video call to discuss testing strategies, career advice, or code reviews.",
-      "items": [
-        "Career Advice & Mentorship",
-        "Code Review & Architecture",
-        "Test Automation Strategy"
-      ],
-      "cta": "Schedule on Google Calendar"
-    },
-    "hire": {
-      "title": "Open for Opportunities",
-      "description": "Looking for a Senior QA Engineer, SDET, or Test Architect? I help teams build reliable, high-quality software.",
-      "cta": "View My Resume"
-    }
+    "linkedin": "https://www.linkedin.com/in/ekkisyamsugiardi/",
+    "github": "https://github.com/ekkisyam"
   }
 }

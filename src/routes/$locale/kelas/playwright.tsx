@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { ArrowRight, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { NewsletterSignup } from '@/components/newsletter-signup';
 import { WorkshopApplicationForm } from '@/components/workshop-application-form';
 import i18n from '@/lib/i18n';
 import { LocaleRoutes, localeParams } from '@/lib/navigation';
@@ -868,6 +869,45 @@ export function PlaywrightWorkshopPage() {
                 <p className="mt-4 border-l-2 border-[var(--brand-orange)] pl-3.5 text-sm leading-6 text-[var(--graphite)]">
                   {t('playwright.application.closedNote')}
                 </p>
+                <NewsletterSignup
+                  variant="compact"
+                  testId="playwright-batch2-waitlist"
+                  className="mt-5"
+                  copy={{
+                    eyebrow: t('playwright.application.waitlist.eyebrow'),
+                    title: t('playwright.application.waitlist.title'),
+                    description: t('playwright.application.waitlist.description'),
+                    emailLabel: t('playwright.application.waitlist.emailLabel'),
+                    emailPlaceholder: t(
+                      'playwright.application.waitlist.emailPlaceholder',
+                    ),
+                    submit: t('playwright.application.waitlist.submit'),
+                    submitting: t('playwright.application.waitlist.submitting'),
+                    helper: t('playwright.application.waitlist.helper'),
+                    invalidEmail: t(
+                      'playwright.application.waitlist.invalidEmail',
+                    ),
+                    successTitle: t(
+                      'playwright.application.waitlist.successTitle',
+                    ),
+                    successMessage: t(
+                      'playwright.application.waitlist.successMessage',
+                    ),
+                    alreadySubscribedTitle: t(
+                      'playwright.application.waitlist.alreadySubscribedTitle',
+                    ),
+                    alreadySubscribedMessage: t(
+                      'playwright.application.waitlist.alreadySubscribedMessage',
+                    ),
+                    rateLimitError: t(
+                      'playwright.application.waitlist.rateLimitError',
+                    ),
+                    errorMessage: t(
+                      'playwright.application.waitlist.errorMessage',
+                    ),
+                    reset: t('playwright.application.waitlist.reset'),
+                  }}
+                />
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <Link
                     to={LocaleRoutes.contact}

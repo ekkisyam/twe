@@ -32,7 +32,9 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SessionSubmissionPanel } from '@/components/workshops/session-submission-panel';
 import { VideoEmbedCard } from '@/components/workshops/video-embed-card';
+import { useTranslation } from 'react-i18next';
 import { authQueryOptions } from '@/lib/auth.query';
+import i18n from '@/lib/i18n';
 import { LocaleRoutes, localeParams } from '@/lib/navigation';
 import { createSeoHead } from '@/lib/seo';
 import {
@@ -54,8 +56,10 @@ export const Route = createFileRoute(
   head: ({ params }) => {
     const locale = params.locale || 'id';
     return createSeoHead({
-      title: 'Materi Sesi Kelas | TestingWithEkki',
-      description: 'Handout, rekaman sesi live, video tambahan, dan pengumpulan PR.',
+      title: i18n.t('workshops:classroom.seo.sessionTitle', { lng: locale }),
+      description: i18n.t('workshops:classroom.seo.sessionDescription', {
+        lng: locale,
+      }),
       path: `/kelas-saya/${params.cohortSlug}/${params.sessionSlug}`,
       locale,
       noIndex: true,
@@ -141,6 +145,7 @@ function splitHandoutTabs(markdown: string): {
 }
 
 function SessionDetailPage() {
+  const { t } = useTranslation('workshops');
   const { locale, cohortSlug, sessionSlug } = useParams({
     from: '/$locale/_authenticated/kelas-saya/$cohortSlug/$sessionSlug',
   });
@@ -661,11 +666,11 @@ function SessionDetailPage() {
           </section>
         )}
 
-        {/* Optional TWE Practice Shortcuts (placed below main handout) */}
+        {/* Optional Practice Shortcuts (placed below main handout) */}
         {session.practiceSlugs.length > 0 && (
           <section className="space-y-4">
             <h2 className="text-xl font-semibold tracking-[-0.025em]">
-              Latihan Interaktif Opsional (TWE Practice)
+              {t('classroom.optionalPracticeHeading')}
             </h2>
             <div className="grid gap-3 md:grid-cols-2">
               {session.practiceSlugs.map((practiceSlug) => (

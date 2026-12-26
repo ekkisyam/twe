@@ -29,7 +29,8 @@
     "title": "What you’ll find on TWE",
     "learn": { "title": "Learn", "description": "Current Web Automation lessons." },
     "practice": { "title": "Practice", "description": "Standalone hands-on challenges." },
-    "labs": { "title": "Labs", "description": "Real-environment exercises, coming later." }
+    "labs": { "title": "Labs", "description": "Live Space Booking SUT environment and upcoming guided Labs." },
+    "classes": { "title": "Classes", "description": "Indonesian-language live cohort (Ngulik Playwright)." }
   },
   "contact": {
     "title": "Want to talk?",

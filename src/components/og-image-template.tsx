@@ -20,8 +20,8 @@ export function OgImageTemplate({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        backgroundColor: '#171918',
-        color: '#F2F1EC',
+        backgroundColor: '#f4f0e8',
+        color: '#1c1e1d',
         fontFamily: 'Instrument Sans',
         position: 'relative',
       }}
@@ -33,12 +33,23 @@ export function OgImageTemplate({
           top: 64,
           display: 'flex',
           alignItems: 'center',
-          gap: 16,
+          gap: 0,
+          fontSize: 34,
+          fontWeight: 700,
+          letterSpacing: '-0.03em',
+          color: '#1c1e1d',
         }}
       >
-        <div style={{ fontSize: 32, fontWeight: 700, color: '#F2F1EC' }}>
-          TestingWithEkki
-        </div>
+        <span>TestingWith</span>
+        <span
+          style={{
+            display: 'flex',
+            borderBottom: '4px solid #e65f3a',
+            paddingBottom: 2,
+          }}
+        >
+          Ekki
+        </span>
       </div>
 
       {/* Badge / Type */}
@@ -49,13 +60,14 @@ export function OgImageTemplate({
           top: 140,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#292C29',
-          border: '1px solid #393C38',
-          borderRadius: 8,
+          backgroundColor: '#fbf9f4',
+          border: '1px solid #e4dfd5',
+          borderRadius: 999,
           padding: '8px 24px',
-          fontSize: 24,
-          fontWeight: 500,
-          color: '#A5A69F',
+          fontSize: 22,
+          fontWeight: 600,
+          letterSpacing: '0.06em',
+          color: '#c2410c',
         }}
       >
         {type.toUpperCase()}
@@ -75,7 +87,8 @@ export function OgImageTemplate({
           fontSize: titleSize,
           fontWeight: 700,
           lineHeight: 1.1,
-          color: '#F2F1EC',
+          letterSpacing: '-0.03em',
+          color: '#1c1e1d',
           width: 1040,
         }}
       >
@@ -112,26 +125,21 @@ export function OgImageTemplate({
               alignItems: 'center',
               padding: '8px 20px',
               borderRadius: 12,
-              fontSize: 28,
+              fontSize: 24,
               fontWeight: 600,
-              backgroundColor:
-                difficulty === 'EASY'
-                  ? 'rgba(35, 133, 109, 0.15)'
-                  : difficulty === 'MEDIUM'
-                    ? 'rgba(183, 131, 39, 0.15)'
-                    : 'rgba(199, 75, 66, 0.15)',
+              backgroundColor: '#fbf9f4',
               color:
                 difficulty === 'EASY'
-                  ? '#23856D'
+                  ? '#1a6b56'
                   : difficulty === 'MEDIUM'
-                    ? '#B78327'
-                    : '#C74B42',
+                    ? '#8a5d10'
+                    : '#a6332b',
               border:
                 difficulty === 'EASY'
-                  ? '1px solid rgba(35, 133, 109, 0.3)'
+                  ? '1px solid rgba(26, 107, 86, 0.3)'
                   : difficulty === 'MEDIUM'
-                    ? '1px solid rgba(183, 131, 39, 0.3)'
-                    : '1px solid rgba(199, 75, 66, 0.3)',
+                    ? '1px solid rgba(138, 93, 16, 0.3)'
+                    : '1px solid rgba(166, 51, 43, 0.3)',
             }}
           >
             {difficulty}
@@ -143,9 +151,9 @@ export function OgImageTemplate({
             style={{
               display: 'flex',
               alignItems: 'center',
-              fontSize: 28,
-              fontWeight: 600,
-              color: '#E65F3A',
+              fontSize: 26,
+              fontWeight: 700,
+              color: '#c2410c',
             }}
           >
             +{xp} XP

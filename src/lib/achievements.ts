@@ -244,7 +244,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     id: 'first-tutorial', // Was first-tutorial in seed
     key: 'first-tutorial',
     name: 'Eager Learner',
-    description: 'Complete your first tutorial',
+    description: 'Complete your first lesson',
     icon: '📖',
     category: 'TUTORIALS',
     xpReward: 25,
