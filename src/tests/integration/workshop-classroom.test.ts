@@ -430,4 +430,75 @@ describe('Invite-only multi-cohort workshop classroom (local D1)', () => {
     expect(b2Detail?.sessions.every((s) => s.status === 'LOCKED')).toBe(true);
     expect(b2Detail?.enrollments).toHaveLength(0);
   });
+
+  test('validates all 5 Self-Check Core Components when submitting Sesi 5', async () => {
+    const seed = await seedNgulikPlaywrightBatch1();
+    const student = await insertUser({
+      email: 'finalist@example.invalid',
+      name: 'Finalist',
+    });
+    await upsertEnrollmentRecord({
+      cohortId: seed.cohortId,
+      email: student.email,
+      displayName: 'Finalist',
+      status: 'ACTIVE',
+      sandboxId: 'batch1-finalist',
+      githubRepoUrl: null,
+    });
+
+    const detail = await getAdminCohortDetailData(seed.cohortSlug);
+    const sesi5 = detail?.sessions.find((s) => s.slug === 'sesi-5');
+    expect(sesi5).toBeDefined();
+    if (!sesi5) return;
+
+    await upsertSessionRecord({
+      id: sesi5.id,
+      cohortId: seed.cohortId,
+      slug: sesi5.slug,
+      sessionNumber: sesi5.sessionNumber,
+      title: sesi5.title,
+      status: 'PUBLISHED',
+      meetingUrl: null,
+      contentMarkdown: sesi5.contentMarkdown,
+      assignmentEnabled: true,
+      requiresCiUrl: true,
+      requiresSelfCheck: true,
+      practiceSlugs: sesi5.practiceSlugs,
+    });
+
+    const missingSelfCheck = await upsertStudentSubmission(student, {
+      cohortSlug: seed.cohortSlug,
+      sessionSlug: 'sesi-5',
+      submissionUrl: 'https://github.com/finalist/ngulik-playwright-finalist/pull/5',
+      ciRunUrl: 'https://github.com/finalist/ngulik-playwright-finalist/actions/runs/999',
+      notes: 'Siap Demo Day',
+      checklistLocalGreen: true,
+      checklistNoBadWaits: true,
+      checklistNoSecrets: true,
+      selfCheckJson: {
+        runner: 'Mengatur projects api & chromium',
+        driver: '   ',
+      },
+    });
+    expect(missingSelfCheck.ok).toBe(false);
+
+    const completeSelfCheck = await upsertStudentSubmission(student, {
+      cohortSlug: seed.cohortSlug,
+      sessionSlug: 'sesi-5',
+      submissionUrl: 'https://github.com/finalist/ngulik-playwright-finalist/pull/5',
+      ciRunUrl: 'https://github.com/finalist/ngulik-playwright-finalist/actions/runs/999',
+      notes: '3 file: pages/LoginPage.ts, fixtures/auth.fixture.ts, tests/web/hybrid-approval.spec.ts',
+      checklistLocalGreen: true,
+      checklistNoBadWaits: true,
+      checklistNoSecrets: true,
+      selfCheckJson: {
+        runner: 'Mengatur projects api & chromium, workers: 1, reporter HTML',
+        driver: 'Web-first auto-wait memeriksa 6 actionability checks',
+        assertions: 'Auto-retrying assertion vs passive assertion',
+        fixtures: 'setup -> await use(ctx) -> dispose() dengan X-Sandbox-Id',
+        debugger: 'UI Mode, Trace Viewer & CI artifact untuk triage bug',
+      },
+    });
+    expect(completeSelfCheck.ok).toBe(true);
+  });
 });

@@ -122,10 +122,12 @@ const PW_PREVIEW_LINES: readonly {
     content: (
       <>
         {'    '}
-        <span className="text-[#f28b5b]">await</span> page.getByRole(
-        <span className="text-[#e7ba73]">&apos;button&apos;</span>, &#123; name:{' '}
-        <span className="text-[#e7ba73]">&apos;Approve&apos;</span> &#125;
-        ).click();
+        <span className="text-[#f28b5b]">await</span> page
+        .getByRole(<span className="text-[#e7ba73]">&apos;row&apos;</span>,{' '}
+        &#123; name: /Auditorium Sudirman/i &#125;)
+        .getByRole(<span className="text-[#e7ba73]">&apos;button&apos;</span>,{' '}
+        &#123; name: <span className="text-[#e7ba73]">&apos;Approve&apos;</span>{' '}
+        &#125;).click();
       </>
     ),
   },
@@ -195,7 +197,7 @@ function buildCourseSchema() {
     hasCourseInstance: {
       '@type': 'CourseInstance',
       courseMode: 'online',
-      courseWorkload: 'PT9H',
+      courseWorkload: 'PT10H',
     },
   };
 }
@@ -322,7 +324,7 @@ export function PlaywrightWorkshopPage() {
               <div className="space-y-1.5 border-t border-[#2b2e2b] bg-[#131514] px-3.5 py-3 font-mono text-[11px] sm:px-4">
                 <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="break-all text-[#c9c7bf] sm:break-normal">
-                    npx playwright test tests/hybrid-approval.spec.ts
+                    npx playwright test tests/web/hybrid-approval.spec.ts
                   </span>
                   <span className="shrink-0 text-[#7ce3c1]">
                     1 passed (1.4s)

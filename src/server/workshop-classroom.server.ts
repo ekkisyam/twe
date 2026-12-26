@@ -13,6 +13,7 @@ import {
 import {
   buildCheckpointUrl,
   extractGithubRepoRoot,
+  SELF_CHECK_COMPONENTS,
   type UpdateMyWorkshopRepoInput,
   type UpsertWorkshopSubmissionInput,
   type WorkshopAttendanceStatus,
@@ -950,6 +951,20 @@ export async function upsertStudentSubmission(
       ok: false,
       error: 'Sesi ini mewajibkan link run GitHub Actions CI yang valid.',
     };
+  }
+
+  if (session.requiresSelfCheck) {
+    const missingSelfCheck = SELF_CHECK_COMPONENTS.some((component) => {
+      const value = input.selfCheckJson?.[component.key];
+      return typeof value !== 'string' || value.trim().length === 0;
+    });
+    if (missingSelfCheck) {
+      return {
+        ok: false,
+        error:
+          'Sesi ini mewajibkan pengisian lengkap seluruh 5 poin Self-Check Core Components.',
+      };
+    }
   }
 
   const now = new Date();

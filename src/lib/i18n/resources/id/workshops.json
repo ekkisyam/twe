@@ -72,7 +72,7 @@
       },
       "motivationLabel": "Kenapa ingin ikut kelas ini & apa kendala terbesarmu saat ini?",
       "motivationPlaceholder": "Ceritakan singkat (minimal 20 karakter): target belajarmu dan bagian yang paling sering bikin mentok.",
-      "commitsScheduleLabel": "Saya siap mengikuti kelas live 6 sesi (weekend pagi/siang, minimal hadir 5 dari 6 sesi) + Sesi 0 onboarding, mengerjakan Readiness Gate 48 jam, PR mingguan, dan praktek audit AI web free tier di Sesi 5.",
+      "commitsScheduleLabel": "Saya siap mengikuti kelas live 6 sesi (weekend pagi/siang, minimal hadir 5 dari 6 sesi) + Sesi 0 onboarding, mengerjakan Readiness Gate 48 jam, tugas mingguan, dan praktek audit AI web free tier di Sesi 5.",
       "submit": "Kirim pendaftaran",
       "submitting": "Mengirim pendaftaran...",
       "helper": "Data tersimpan aman di TestingWithEkki. Kandidat terpilih akan dihubungi langsung via WhatsApp, Threads, atau email.",
@@ -83,7 +83,7 @@
         "qaExperience": "Pilih pengalaman QA kamu saat ini.",
         "codingExperience": "Pilih pengalaman ngoding / API kamu saat ini.",
         "motivation": "Ceritakan tujuan & kendalamu minimal 20 karakter.",
-        "commitsSchedule": "Centang kesiapan mengikuti jadwal 6 sesi, Readiness Gate, dan PR mingguan."
+        "commitsSchedule": "Centang kesiapan mengikuti jadwal 6 sesi, Readiness Gate, dan tugas mingguan."
       },
       "successTitle": "Pendaftaran sudah diterima",
       "successMessage": "Terima kasih sudah mendaftar! Datamu sudah masuk ke antrean kurasi. Kalau masuk shortlist, saya akan kirim info Readiness Gate 48 jam lewat WhatsApp, Threads, atau email.",
@@ -153,8 +153,8 @@
       "blocks": {
         "block1": {
           "number": "01",
-          "duration": "90 mnt",
-          "checkpoint": "sesi-1",
+          "duration": "90–105 mnt",
+          "checkpoint": "checkpoint/sesi-1",
           "title": "Build from Scratch & Peta 5 Core Components",
           "summary": "Inisialisasi project Playwright TypeScript dari folder kosong (instan dengan Chromium cache Sesi 0), pahami fungsi tiap file config, dan jalankan test Web pertama lewat UI Mode.",
           "topics": {
@@ -166,8 +166,8 @@
         },
         "block2": {
           "number": "02",
-          "duration": "90 mnt",
-          "checkpoint": "sesi-2",
+          "duration": "90–105 mnt",
+          "checkpoint": "checkpoint/sesi-2",
           "title": "Driver Mastery: Reliable Locators, Strict Mode & Web Assertions",
           "summary": "Pilih locator semantik yang tahan perubahan UI, jadikan Strict Mode pelindung QA, dan buktikan aturan bisnis tanpa waitForTimeout.",
           "topics": {
@@ -179,8 +179,8 @@
         },
         "block3": {
           "number": "03",
-          "duration": "90 mnt",
-          "checkpoint": "sesi-3",
+          "duration": "90–105 mnt",
+          "checkpoint": "checkpoint/sesi-3",
           "title": "Struktur Framework Rapi (Helper & POM), Trace Viewer & Git PR",
           "summary": "Rapikan kode test secara bertahap dari helper function ke Page Object minimalis, bedah error berbasis bukti di Trace Viewer, dan buka PR pertama.",
           "topics": {
@@ -192,8 +192,8 @@
         },
         "block4": {
           "number": "04",
-          "duration": "90 mnt",
-          "checkpoint": "sesi-4",
+          "duration": "90–105 mnt",
+          "checkpoint": "checkpoint/sesi-4",
           "title": "Playwright API Testing, Multi-Project, Auth Chaining & Security",
           "summary": "Pisahkan project api dan chromium di runner, amankan kredensial di .env, rangkai token JWT, uji skenario negatif/security API, dan pasang CI 3 Secrets.",
           "topics": {
@@ -206,11 +206,11 @@
         "block5": {
           "number": "05",
           "duration": "90–105 mnt",
-          "checkpoint": "sesi-5",
+          "checkpoint": "checkpoint/sesi-5",
           "title": "Fixtures & Isolasi, Hybrid E2E, CI Trace & Praktek AI Audit",
           "summary": "Pahami batas BrowserContext vs backend state, bangun Hybrid E2E dengan custom fixture memberApi, bedah Trace CI, dan praktek prompt + audit memakai AI web free tier.",
           "topics": {
-            "t1": "BrowserContext vs X-Sandbox-Id + POST /testing/reset; Hybrid E2E pakai { page, request } lalu custom fixture memberApi + dispose()",
+            "t1": "BrowserContext vs X-Sandbox-Id + POST /testing/reset; perbandingan { page, request } vs custom fixture memberApi + dispose()",
             "t2": "Demo ringkas Trace artifact CI (download trace.zip dari failure & inspeksi npx playwright show-trace)",
             "t3": "Live Demo Mentor + mini-latihan prompt & 6-Point AI Audit memakai AI web free tier (ChatGPT/Gemini/Claude gratis) + Final Submission 1 pintu"
           },
@@ -219,7 +219,7 @@
         "block6": {
           "number": "06",
           "duration": "90–105 mnt",
-          "checkpoint": "demo-day",
+          "checkpoint": "Demo Day",
           "title": "Final Project Demo Day & Lightning Code Review",
           "summary": "Presentasi portofolio repo Playwright dari nol (1 sesi Mentor-Hosted Screen-Share, nol delay ganti layar) lengkap dengan CI hijau dan cek pemahaman 5 Core Components.",
           "topics": {
@@ -327,7 +327,7 @@
       "audienceEyebrow": "COCOK UNTUK SIAPA",
       "audienceTitle": "Untuk QA manual yang siap bangun automation dari nol",
       "audienceItems": {
-        "a1": "QA manual atau junior QA yang ingin paham struktur framework dari scratch—bukan sekadar copy-paste script atau output AI.",
+        "a1": "QA manual atau junior QA yang ingin paham struktur framework dari scratch—bukan sekadar copy-paste script atau output AI. Belum pernah ngoding atau baru pertama dengar istilah Git, TypeScript, API, atau CI? Tenang saja—semua dibedah bertahap dari nol mulai Sesi 0 dengan contekan JS/TS khusus QA.",
         "a2": "Pengguna Postman yang ingin naik kelas ke Playwright TypeScript lengkap dengan POM minimalis, Trace Viewer, Hybrid E2E, dan GitHub Actions CI.",
         "a3": "Peserta yang mengutamakan fundamental 5 Core Components terlebih dulu sebelum mempraktekkan AI web free tier & audit kode di Sesi 5."
       },

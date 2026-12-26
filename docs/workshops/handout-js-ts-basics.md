@@ -54,8 +54,8 @@ test('login berhasil', async ({ page }) => {
   await page.goto('/login');
 });
 
-// Destructuring dari response JSON API
-const body = await loginRes.json(); // { token: 'eyJ...', user: { ... } }
+// Destructuring dari response JSON API (contoh object statis agar fokus ke sintaksnya)
+const body = { token: 'eyJ...', role: 'MEMBER' };
 const { token } = body;             // sama artinya dengan: const token = body.token;
 ```
 
@@ -67,6 +67,7 @@ const { token } = body;             // sama artinya dengan: const token = body.t
 
 ```ts
 // Function biasa: cocok untuk helper yang dipakai ulang
+// Tidak perlu hafal rumus tanggal ini — cukup tahu fungsinya menghasilkan teks 'YYYY-MM-DD' sebanyak `days` hari ke depan
 function daysFromNow(days: number): string {
   const target = new Date();
   target.setDate(target.getDate() + days);
@@ -78,6 +79,18 @@ test('katalog ruang tampil', async ({ page }) => {
   const bookingDate = daysFromNow(7);
   await page.goto(`/spaces?date=${bookingDate}`);
 });
+```
+
+> **Bonus Mini #1 — Template String (Backtick `` `...` ``) & `Date.now()`:**
+> Beda petik tunggal `'...'` vs **backtick** `` `...` `` (tombol di sebelah kiri angka `1`): backtick bisa menyisipkan variabel lewat `${namaVariabel}`:
+> - `` `Bearer ${token}` `` → menyisipkan token JWT (kalau pakai `'Bearer ${token}'`, server akan menolak `401`!).
+> - `` `member+${Date.now()}@twe.test` `` → `Date.now()` menghasilkan angka unik dari waktu saat ini dalam milidetik agar email register tidak bentrok.
+
+> **Bonus Mini #2 — Pola Teks / RegEx Secukupnya (`/.../`):**
+> Tanda garis miring `/.../` dipakai untuk mencocokkan **pola teks** secara fleksibel:
+> - `/\/spaces$/` → URL diakhiri dengan `/spaces` (`\/` artinya karakter garis miring literal, `$` artinya akhir teks).
+> - `/kedaluwarsa/i` → memuat kata `"kedaluwarsa"`, dan huruf `i` di belakang artinya tidak peduli huruf besar/kecil.
+> - `/BK-[A-Z0-9]+/` → teks berawalan `BK-` diikuti kombinasi huruf kapital/angka.
 ```
 
 - **Kenapa muncul di Playwright?** Fungsi `test('nama skenario', async ({ page }) => { ... })` menerima **arrow function** berisi langkah-langkah pengujian yang akan dijalankan oleh Test Runner.
@@ -186,7 +199,7 @@ const payload: BookingPayload = {
 
 ---
 
-## Ringkasan Cepat "Baca 1 Baris Test Playwright"
+## Ringkasan Cepat "Membaca 1 Blok Test Playwright"
 
 ```ts
 import { test, expect } from '@playwright/test';
@@ -194,6 +207,8 @@ import { test, expect } from '@playwright/test';
 test('member bisa login', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('Email').fill('member1@twe.test');
+  await page.getByLabel('Password', { exact: true }).fill('Password123!');
+  await page.getByRole('button', { name: 'Masuk' }).click();
   await expect(page).toHaveURL(/\/spaces$/);
 });
 ```

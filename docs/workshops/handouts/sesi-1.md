@@ -26,17 +26,20 @@ Setelah sesi ini selesai, kamu mampu:
 
 ## Inisialisasi dari Nol & Anatomi File
 
-Jalankan di dalam folder repo `ngulik-playwright-<nama>` yang sudah kamu buat di Sesi 0:
+Pastikan di barisan teks terminal VS Code kamu sudah berada di dalam folder `ngulik-playwright-<nama>` yang dibuat di Sesi 0 (`File → Open Folder`), lalu jalankan:
 
 ```bash
 npm init playwright@latest
 ```
 
+> **STOP — JANGAN LANGSUNG TEKAN ENTER!**
+> Saat muncul pertanyaan **`Install Playwright browsers?`** (default-nya `true`), **pilih `false` (No)**! Kalau kamu tekan Enter terus, laptop akan langsung mengunduh Chromium + Firefox + WebKit (~600 MB) saat kelas live.
+
 Pilihan yang direkomendasikan saat wizard muncul:
 - Bahasa: **TypeScript**
 - Folder test: **`tests`**
 - Tambahkan GitHub Actions workflow? **No** *(kita pasang secara sadar di Sesi 4 supaya paham isinya)*
-- Install Playwright browsers? **No** *(karena Chromium sudah kita pre-cache di Sesi 0! Jika ternyata belum ter-cache, jalankan `npx playwright install chromium`)*
+- Install Playwright browsers? **`false` (No)** *(karena Chromium sudah kita pre-cache di Sesi 0! Jika ternyata belum ter-cache, jalankan `npx playwright install chromium`)*
 
 ### Fungsi Setiap File Utama
 
@@ -46,7 +49,7 @@ Pilihan yang direkomendasikan saat wizard muncul:
 | `package-lock.json` | Mengunci versi persis semua paket agar hasil di laptop & CI sama. | Ya |
 | `playwright.config.ts` | Pusat kendali **#1 Test Runner**: `baseURL`, `workers`, browser, reporter, headers. | Ya |
 | `tests/` | Tempat seluruh file skenario (`*.spec.ts`). | Ya |
-| `.gitignore` | Mencegah `node_modules/`, `playwright-report/`, `test-results/`, dan `.env` ter-commit. | Ya |
+| `.gitignore` | Mencegah `node_modules/`, `playwright-report/`, dan `test-results/` ter-commit *(nanti di Sesi 4 kita tambahkan `.env` secara manual ke sini)*. | Ya |
 
 > **Kenapa hanya Chromium dulu?** Di tahap belajar fundamental, mengaktifkan 1 browser (`Desktop Chrome` / Chromium) membuat eksekusi 3× lebih cepat, output terminal lebih bersih, dan tidak menghabiskan kuota internet/storage laptop.
 
@@ -74,7 +77,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'] }, // template bawaan Playwright, tidak perlu diubah
     },
   ],
 });
@@ -86,11 +89,12 @@ export default defineConfig({
 
 ---
 
-## Contoh Kode Utuh: `tests/login.spec.ts`
+## Contoh Kode `We Do`: `tests/login.spec.ts`
 
 ```ts
 import { test, expect } from '@playwright/test';
 
+// test.describe() mengelompokkan skenario yang satu tema
 test.describe('Autentikasi Member — TWE Space', () => {
   test('member bisa login valid dan melihat katalog ruang Jakarta', async ({ page }) => {
     await page.goto('/login');
@@ -103,7 +107,7 @@ test.describe('Autentikasi Member — TWE Space', () => {
     await expect(page).toHaveURL(/\/spaces$/);
     await expect(page.getByRole('heading', { name: 'Cari Ruang Meeting' })).toBeVisible();
 
-    // Filter cepat kota Jakarta
+    // Chaining: cari tombol 'Jakarta' HANYA di dalam grup 'Filter cepat kota'
     await page.getByRole('group', { name: 'Filter cepat kota' })
       .getByRole('button', { name: 'Jakarta' })
       .click();
@@ -111,15 +115,12 @@ test.describe('Autentikasi Member — TWE Space', () => {
     await expect(page.getByRole('heading', { name: 'Ruang Merdeka' })).toBeVisible();
   });
 
+  // Latihan You Do (15 mnt) — lengkapi sendiri tanpa melihat kunci!
   test('login gagal 401 menampilkan pesan error di role alert', async ({ page }) => {
-    await page.goto('/login');
-
-    await page.getByLabel('Email').fill('member1@twe.test');
-    await page.getByLabel('Password', { exact: true }).fill('SalahBanget123!');
-    await page.getByRole('button', { name: 'Masuk' }).click();
-
-    await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole('alert')).toBeVisible();
+    // TODO 1: buka halaman /login
+    // TODO 2: isi Email 'member1@twe.test' dan Password salah (ingat { exact: true }!)
+    // TODO 3: klik tombol 'Masuk'
+    // TODO 4: assert URL tetap di /login dan elemen role='alert' terlihat
   });
 });
 ```
@@ -130,14 +131,17 @@ test.describe('Autentikasi Member — TWE Space', () => {
 # Mode interaktif visual (wajib dicoba di Sesi 1!)
 npx playwright test --ui
 
-# Mode terminal cepat (headless)
+# Mode terminal cepat (headless = berjalan di belakang layar tanpa membuka jendela Chrome)
 npx playwright test
 
-# Buka laporan HTML terakhir
+# Buka laporan HTML terakhir (tekan Ctrl + C di terminal kalau sudah selesai melihat)
 npx playwright show-report
 ```
 
 Saat ada error (misal salah `baseURL`, typo teks heading, atau lupa `await`), amati **Timeline**, **Before/After DOM Snapshot**, dan **Errors tab** di UI Mode. Setiap kali kamu melihat merah → inspeksi → perbaiki → hijau, kamu baru saja menyelesaikan 1 putaran utuh **`4 (Execute) → 5 (Debug) → 6 (Fix) → 4 → 7 (Passed)`**!
+
+> **Rescue Protocol 60 Detik (Kalau Stuck >2 Menit Saat Live):**
+> Jangan `git clone` repo mentor! Buka file contoh di [`checkpoint/sesi-1/tests/login.spec.ts`](https://github.com/ekkisyam/ngulik-playwright-reference/blob/checkpoint/sesi-1/tests/login.spec.ts) → klik ikon **Copy raw file** → tempel ke file lokalmu di repo pribadi → lanjut ikut kelas! *(Kunci jawaban `You Do` ada di branch `checkpoint/sesi-1` — buka hanya setelah mencoba sendiri dulu ya.)*
 
 ---
 
@@ -149,14 +153,22 @@ Saat ada error (misal salah `baseURL`, typo teks heading, atau lupa `await`), am
 
 ---
 
-## Panduan PR Ringan Sesi 1 (20–25 menit · Deadline H-2 Malam)
+## Panduan Tugas Ringan Sesi 1 (30–45 menit · Deadline H-2 Malam)
 
 Tambahkan minimal **1 test Web baru** di `tests/login.spec.ts` (atau file baru `tests/auth.spec.ts`):
 
-- **Pilihan A — Register Akun Member Baru (`/register`):**
-  - Gunakan email dinamis seperti `` `member+${Date.now()}@twe.test` `` supaya tidak kena error `409 Conflict` (email duplikat) saat test dijalankan ulang berkali-kali.
-  - Isi `Nama Lengkap`, `Email`, `Password` (`{ exact: true }`), klik tombol `Daftar`, lalu pastikan redirect ke `/spaces` dan nama akun baru tampil di header.
-- **Pilihan B — Logout lewat Account Menu Dropdown:**
+- **Core Track — Pilihan A (Logout lewat Account Menu Dropdown):**
   - Login sebagai `member1@twe.test`, klik tombol nama akun di header (`page.getByRole('button', { name: /Budi Santoso/i })`), klik `Keluar`, lalu pastikan kembali ke `/login`.
+- **Stretch Challenge — Pilihan B (Register Akun Member Baru `/register`):**
+  - Gunakan **backtick** + `Date.now()` supaya email selalu unik setiap kali test diulang: `` `member+${Date.now()}@twe.test` `` (mencegah error `409 Conflict` / email duplikat).
+  - Isi `Nama Lengkap`, `Email`, `Password` (`{ exact: true }`), klik tombol `Daftar`, lalu pastikan redirect ke `/spaces` dan nama akun baru tampil di header.
 
-Commit perubahanmu, `git push`, cek hijau di lokal, lalu tempel link commit/repo-nya di panel pengumpulan bawah halaman ini!
+**Urutan Simpan ke GitHub (Wajib!):**
+1. Jalankan `npx playwright test` dulu sampai **hijau di lokal**.
+2. Baru simpan ke GitHub:
+   ```bash
+   git add .
+   git commit -m "feat: add session 1 auth test"
+   git push
+   ```
+3. Tempel link commit/repo GitHub-mu di panel pengumpulan bawah halaman ini!
