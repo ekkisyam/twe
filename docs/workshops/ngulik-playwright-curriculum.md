@@ -1,34 +1,37 @@
-# Ngulik Playwright — Standalone Cohort Blueprint v2 (Batch 1 · Fundamental-First)
+# Ngulik Playwright — Standalone Cohort Blueprint (Batch 1 · Final Locked Spec)
 
+> **Status:** **LOCKED** (Final Batch 1 Specification)  
 > **Program:** **Ngulik Playwright** — _Dari QA Manual ke Web & API Automation (Fundamental-First, Built from Scratch)_  
 > **Sifat Program:** **Kelas Standalone (Mandiri)** — seluruh teori, praktek, handout, dan proyek dibangun utuh di dalam kelas tanpa prasyarat platform belajar lain  
 > **Bahasa & URL:** **Khusus Bahasa Indonesia** (`/id/kelas/playwright`)  
 > **Series:** `Ngulik Playwright (Web + API + Hybrid)` (6 Sesi) → `Ngulik Maestro (Mobile)` _(Coming Soon · Pendaftaran terpisah)_  
-> **Format:** Full Online Live Cohort · **6 Sesi (@90 menit, 1× seminggu / 6 minggu)** + **Sesi 0 (30–45 menit Onboarding & Drop-in Clinic)** · **Target Mulai: Pertengahan Januari**  
-> **Batch 1 Capacity:** **10 Peserta** (Small-Group Mentoring · Async Lightweight PR Review + Live PR Spotlight)  
-> **Biaya:** **Rp 0 (100% Gratis · Tanpa Deposit · Tanpa Wajib Langganan AI)** — AI didemokan live oleh mentor di Sesi 5; peserta bebas mencoba atau tidak.
+> **Format:** Full Online Live Cohort · **Weekend pagi/siang (Sabtu/Minggu)** · **6 Sesi (1× seminggu / 6 minggu · Sesi 1–4 @90 mnt, Sesi 5–6 @90–105 mnt)** + **Sesi 0 (30–45 mnt Onboarding & Drop-in Clinic)** · **Target Mulai: Pertengahan Januari**  
+> **Live & Komunikasi:** Google Meet / Zoom (seluruh sesi direkam → **YouTube Unlisted** di portal kelas) + WhatsApp Group · Deadline PR **H-2 malam** sebelum sesi berikutnya  
+> **Batch 1 Capacity:** **10 Peserta Aktif** (Solo Mentor · Small-Group Mentoring · Async Lightweight PR Review + Live PR Spotlight)  
+> **Reference Repo:** [`ekkisyam/ngulik-playwright-reference`](https://github.com/ekkisyam/ngulik-playwright-reference) (`checkpoint/sesi-1` s.d. `sesi-5`, `main`, `bonus/multi-worker-ddt`)  
+> **Biaya:** **Rp 0 (100% Gratis · Tanpa Deposit · Tanpa Wajib Langganan AI Berbayar)** — Sesi 1–4 *pure coding*, Sesi 5 live demo mentor + peserta wajib praktek AI sendiri memakai **AI web *free tier*** (ChatGPT / Gemini / Claude gratis).
 
 ---
 
 ## 1. Kebijakan Program, Seleksi 10 Kursi & Komitmen (100% Standalone · Tanpa Deposit)
 
-1. **Rp 0 Murni (Zero Tuition, Zero Deposit, Zero Biaya AI):**
-   - Tidak ada biaya kelas, tidak ada deposit komitmen uang, dan tidak ada kewajiban berlangganan AI.
+1. **Rp 0 Murni (Zero Tuition, Zero Deposit, Zero Biaya AI Berbayar):**
+   - Tidak ada biaya kelas, tidak ada deposit komitmen uang, dan tidak ada kewajiban membeli langganan AI berbayar.
    - Penyelenggara tidak mengambil keuntungan atau komisi apa pun dari peserta.
 2. **Alur Kurasi 10 Kursi & Standalone Readiness Gate 48 Jam (Pengganti Deposit):**
-   - Kurasi di `/admin/workshops` mengikuti alur **`APPLIED` → `SHORTLISTED`** (~13–15 kandidat dengan level pengalaman yang seimbang) **→ Readiness Gate 48 Jam → `CONFIRMED` (10 peserta tercepat & lolos kualitas) / `WAITLISTED` (prioritas Batch 2)**.
-   - **Isi Readiness Gate 48 Jam (100% Standalone — nol ketergantungan platform lain):**
-     1. **Konfirmasi Jadwal:** Nyatakan siap mengikuti rangkaian kelas 6 minggu (minimal hadir **5 dari 6 sesi live**).
-     2. **Setup Dasar:** Install **Node.js 22+**, **VS Code**, dan **Git** mengikuti panduan ringkas 1 halaman dari mentor.
-     3. **Bukti `git push` Pertama:** Buat 1 repository GitHub publik kosong (`ngulik-playwright-<nama>`), tambahkan file `README.md` (perkenalan singkat & 1 target pribadi mengikuti kelas), lakukan **1 commit + `git push`**, lalu kirim link repository-nya.
-   - _Tujuan gate:_ Menyaring komitmen nyata sekaligus memastikan hambatan instalasi & autentikasi Git/GitHub sudah beres sebelum kelas dimulai.
-3. **Guardrail Anti-Ghosting Tanpa Deposit:**
-   - **Syarat Kehadiran:** Minimal hadir di **5 dari 6 sesi live** (wajib konfirmasi sebelum sesi dimulai jika berhalangan + tetap submit PR checkpoint sesi tersebut).
-   - **Aturan 2× Absen / Tanpa PR Berturut-turut:** Status peserta otomatis berpindah menjadi _Observer_ (tetap diperbolehkan menonton kelas/rekaman, namun prioritas PR review dan slot Demo Day dialihkan agar ritme belajar 10 peserta aktif tetap terjaga).
-   - **Weekly Check-in:** Sebelum setiap sesi live dimulai, peserta mengirim 1 baris update di grup kelas (`Ready Sesi X + link PR`).
-4. **Kebijakan AI (Fundamental-First · Live Demo oleh Mentor):**
+   - Kurasi di `/admin/workshops` mengikuti alur **`APPLIED` → `SHORTLISTED`** (~13–15 kandidat dengan level pengalaman campuran seimbang) **→ Readiness Gate 48 Jam → `CONFIRMED` (10 peserta tercepat & lolos kualitas) / `WAITLISTED` (prioritas Batch 2)**.
+   - **Isi Readiness Gate 48 Jam (100% Standalone — dilengkapi Video Setup ~5 mnt & Handout Sesi 0):**
+     1. **Konfirmasi Jadwal:** Nyatakan siap mengikuti rangkaian kelas 6 minggu (slot weekend pagi/siang, minimal hadir **5 dari 6 sesi live**).
+     2. **Setup Dasar + Pre-Cache Chromium:** Install **Node.js 22+**, **VS Code**, dan **Git**, verifikasi terminal/PowerShell (`ExecutionPolicy` di Windows), serta jalankan **pre-cache browser Chromium** (`npx playwright@latest install chromium`) di luar repo agar inisialisasi di Sesi 1 instan (<1 menit).
+     3. **Bukti `git push` Pertama:** Buat 1 repository GitHub publik kosong (`ngulik-playwright-<nama>`), tambahkan file `README.md` (perkenalan singkat & 1 target pribadi mengikuti kelas), lakukan **1 commit + `git push`**, lalu kirim link repository-nya di portal Sesi 0.
+   - _Tujuan gate:_ Menyaring komitmen nyata sekaligus memastikan hambatan instalasi, autentikasi Git/GitHub, dan download Chromium sudah beres sebelum Sesi 1 dimulai.
+3. **Aturan Kehadiran & Prinsip Dewasa (Tanpa Policing Otomatis):**
+   - **Hitungan Kehadiran Live:** Sesi 0 berada **di luar hitungan kehadiran wajib** (bersifat onboarding & drop-in clinic, tetap sangat dianjurkan untuk tur SUT). Syarat kelulusan & slot Demo Day adalah minimal hadir **5 dari 6 sesi live** (Sesi 1–6) + submit PR & CI hijau.
+   - **Pendekatan Ringan & Dewasa:** Tidak ada drama *policing* degradasi otomatis ke *Observer*. Setiap peserta bertanggung jawab atas progresnya sendiri — ketidakaktifan berkonsekuensi natural (tertinggal materi, tidak mendapat slot review/Demo Day, tidak lulus rubrik). Status `OBSERVER` di Admin UI hanya dipakai manual jika peserta menyatakan mundur atau meminta pindah status.
+   - **Ritme PR Mingguan:** Deadline submit PR di portal maksimal **H-2 malam** sebelum sesi berikutnya (mentor melakukan review ringan 5–8 mnt/PR di H-1), diikuti check-in singkat di WhatsApp Group sebelum sesi dimulai.
+4. **Kebijakan AI (Fundamental-First · Wajib Praktek AI *Free Tier* di Sesi 5):**
    - **Sesi 1–4 (Pure Coding · Built from Scratch):** Peserta membangun framework sendiri dari nol dan menulis kode secara mandiri agar mental model **5 Core Components** benar-benar tertanam. AI hanya boleh dipakai sebagai kamus penjelas konsep/pesan error — **bukan** untuk men-generate script mentah.
-   - **Sesi 5 (Live Demo AI Workflow & Audit Diff oleh Mentor):** Mentor mendemokan secara live cara memberi konteks PRD/tiket + rules ke AI, men-generate tambahan test, dan mengajak ke-10 peserta mengaudit Git diff hasil AI bersama-sama (ditambah triage Trace artifact CI yang gagal). **Biaya AI = Rp 0 untuk peserta**; peserta bebas memilih untuk mencoba AI di luar kelas atau tetap pure coding.
+   - **Sesi 5 (Live Demo Mentor + Praktek AI Web *Free Tier*):** Mentor mendemokan secara live cara memberi konteks PRD/tiket + rules ke AI, lalu seluruh peserta melakukan **mini-latihan prompt & audit diff bersama** menggunakan **AI web *free tier*** (ChatGPT, Gemini, atau Claude gratis — tanpa ribet install extension/paywall) memakai **6-Point AI Code Audit Checklist**. Pada PR Sesi 5, peserta wajib mempraktekkan sendiri generate & audit minimal **1 test baru** beserta catatan temuan audit di deskripsi PR.
 
 ---
 
@@ -113,15 +116,17 @@ Mentor melakukan review ringan **5–8 menit per PR**, fokus pada **3 hal inti**
 
 Seluruh materi bersifat **self-contained** — tidak ada tugas pra-baca wajib dari platform lain. Handout 1 halaman dibagikan mentor per sesi sebagai rujukan praktis (dokumentasi resmi `playwright.dev` hanya opsional untuk pendalaman mandiri):
 
-| Sesi | Core Component yang Dikuasai | Handout / Cheat-Sheet 1 Halaman dari Mentor | Target Output Repo Peserta |
+| Sesi | Core Component yang Dikuasai | Handout SSoT (`docs/workshops/handouts/`) & Video | Target Output Repo Peserta |
 | :--- | :--- | :--- | :--- |
-| **Sesi 0** | Onboarding & Tooling | Panduan Setup Node 22+ / VS Code / Git + Peta Ringkas Space Booking SUT v2.0 _(diawali Strip Visual 7-Step Workflow 2-Zona)_ + **[Handout JS/TS Basics](./handout-js-ts-basics.md)** _(opsional latihan di `/id/practice` TWE)_ | Repo publik kosong + commit `README.md` pertama (`git push` lolos) |
-| **Sesi 1** | `#1 Runner` · `#2 Driver (Intro)` · `#5 UI Mode` | **Peta Terpadu: 7-Step Workflow × 5 Core Components** & Anatomi File `npm init playwright@latest` | Project Playwright dari nol (`chromium` saja) + test login valid/gagal |
-| **Sesi 2** | `#2 Driver (Locators & Auto-Wait)` · `#3 Assertions` | Cheat-Sheet Semantic Locator Priority, Strict Mode & Web-First Assertions | Flow Web Booking Drawer (positive + negative voucher/form) |
-| **Sesi 3** | Struktur Framework · `#5 Trace Viewer` | Panduan Just-Enough JS/TS, Helper vs POM Minimalis, Triage Trace Viewer & **Decision Card Step 6** _(Test vs Data/Env vs App Bug)_ | Refactor `helpers/` + `pages/` + PR GitHub pertama |
-| **Sesi 4** | `#2 Driver (API)` · `#1 Multi-Project` · `#3 API Assertions` | Cheat-Sheet HTTP/REST, Status Codes (`401/403/404/409/422`) + **Video 3 mnt / Screenshot Setup CI & GitHub Secrets** | Project `api` + `.env` + 5 skenario API + workflow CI terpasang |
-| **Sesi 5** | `#4 Fixtures & Isolasi` · `#1 & #5 CI Artifacts` · **AI Audit** | Diagram Isolasi Browser vs Backend State + **6-Point AI Code Audit Checklist** | 1 Hybrid E2E + custom fixture `memberApi` (`dispose()`) + CI hijau |
-| **Sesi 6** | Sintesis 5 Core Components (Demo Day) | Form Self-Check 5 Core Components & Roadmap Lanjutan Mandiri | Repo portofolio lengkap + CI hijau + Lightning Demo selesai |
+| **Sesi 0** | Onboarding & Tooling | **[Handout Sesi 0](./handouts/sesi-0.md)** (Setup 1 Halaman + Pre-Cache Chromium + Peta SUT + Strip 7-Step) · **[JS/TS Basics](./handout-js-ts-basics.md)** · **Video Setup ~5 mnt** (YouTube Unlisted) | Repo publik kosong + commit `README.md` pertama (`git push` lolos) + Chromium ter-cache |
+| **Sesi 1** | `#1 Runner` · `#2 Driver (Intro)` · `#5 UI Mode` | **[Handout Sesi 1](./handouts/sesi-1.md)** (Peta Terpadu 7-Step × 5 Core Components & Anatomi `npm init playwright@latest`) | Project Playwright dari nol (`chromium` saja) + test login valid/gagal |
+| **Sesi 2** | `#2 Driver (Locators & Auto-Wait)` · `#3 Assertions` | **[Handout Sesi 2](./handouts/sesi-2.md)** (Semantic Locator Priority, Strict Mode & Web-First Assertions) | Flow Web Booking Drawer (positive + negative voucher/form) |
+| **Sesi 3** | Struktur Framework · `#5 Trace Viewer` | **[Handout Sesi 3](./handouts/sesi-3.md)** (Helper vs POM Minimalis, Trace Viewer & Decision Card Step 6) | Refactor `helpers/` + `pages/` + PR GitHub pertama |
+| **Sesi 4** | `#2 Driver (API)` · `#1 Multi-Project` · `#3 API Assertions` | **[Handout Sesi 4](./handouts/sesi-4.md)** (HTTP/REST, Status Matrix, Template YAML CI 3 Secrets) · **Video Pasang CI ~3 mnt** (YouTube Unlisted) | Project `api` + `.env` + 5 skenario API + workflow CI (3 Secrets) terpasang |
+| **Sesi 5** | `#4 Fixtures & Isolasi` · `#1 & #5 CI Artifacts` · **AI Audit** | **[Handout Sesi 5](./handouts/sesi-5.md)** (Isolasi Browser vs Backend, Fixture `memberApi`, Prompt + 6-Point AI Audit Checklist) | Final Submission (1 pintu): Hybrid E2E + `memberApi` (`dispose()`) + 1 test AI *free tier* teraudit + CI hijau + Self-Check |
+| **Sesi 6** | Sintesis 5 Core Components (Demo Day) | **[Handout Sesi 6](./handouts/sesi-6.md)** (Panduan Lightning Demo 7 mnt, Rubrik Kelulusan & Roadmap Mandiri) | Repo portofolio lengkap + CI hijau + Lightning Demo selesai |
+
+> **Paket Pendukung Mentor:** [Mentor Runbook & Cue-Sheet](./mentor-runbook.md) · [Deck Mini 8 Diagram Inti](./core-diagrams/index.html) · [Skrip & Shot-List 2 Video Wajib](./video-scripts.md)
 
 ---
 
@@ -137,11 +142,12 @@ Seluruh materi bersifat **self-contained** — tidak ada tugas pra-baca wajib da
   - Cara membaca dokumentasi engineering: PRD, aturan bisnis, _API Contract_, dan _Acceptance Criteria_.
 - **Praktek (~20–30 mnt):**
   - Drop-in troubleshooting bagi peserta yang masih menemui kendala Readiness Gate (Node.js 22+, VS Code, Git, `git push` ke GitHub).
+  - **Verifikasi Terminal & Pre-Cache Browser Chromium (5 mnt):** Pastikan pengguna Windows tidak terblokir PowerShell `ExecutionPolicy` (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` atau pakai Git Bash), lalu jalankan **`npx playwright@latest install chromium`** di luar folder project. Binary Chromium (~150–250 MB) akan tersimpan di cache OS sehingga saat `npm init playwright@latest` di Sesi 1 tidak perlu menunggu download massal.
   - Tur 15 menit mengenal **Space Booking SUT v2.0** (`https://labs.testingwithekki.com`): 5 halaman Web UI, Swagger `/docs`, 2 role (`MEMBER` dan `APPROVER`), serta konsep isolasi data `X-Sandbox-Id`.
   - **Micro-exercise Step 1 → Step 2 (3–5 menit, di akhir tur SUT):** Pilih 1 aturan bisnis nyata dari PRD (misal login valid vs `401`, atau threshold approval `>= Rp 500.000`), lalu rumuskan bersama 2 baris skenario uji singkat di chat sebagai jembatan langsung ke Sesi 1.
   - Cek konektivitas `GET /health` dan akses halaman `/login` serta `/spaces`.
-- **Bekal Opsional di Akhir Sesi 0:** Bagikan **[Handout JS/TS Basics Survival Guide](./handout-js-ts-basics.md)** sebagai contekan ringan. Bagi peserta yang baru mulai ngoding, **dianjurkan (bersifat opsional, bukan syarat wajib)** mencoba beberapa latihan interaktif JS/TS di [`testingwithekki.com/id/practice`](https://testingwithekki.com/id/practice) sebelum Sesi 1 dan Sesi 3.
-- **Catatan Penting:** Peserta **belum** menjalankan `npm init playwright@latest` di Sesi 0 — semua mulai bersama dari folder kosong di Sesi 1 agar mendengar langsung penjelasan setiap file.
+- **Bekal Opsional di Akhir Sesi 0:** Bagikan **[Handout JS/TS Basics Survival Guide](./handout-js-ts-basics.md)** sebagai contekan ringan (plus **Video Setup ~5 mnt** di YouTube Unlisted). Bagi peserta yang baru mulai ngoding, **dianjurkan (bersifat opsional, bukan syarat wajib)** mencoba beberapa latihan interaktif JS/TS di [`testingwithekki.com/id/practice`](https://testingwithekki.com/id/practice) sebelum Sesi 1 dan Sesi 3.
+- **Catatan Penting:** Peserta **belum** menjalankan `npm init playwright@latest` di Sesi 0 — hanya pre-cache binary Chromium saja. Semua mulai inisialisasi file project bersama dari folder kosong di Sesi 1 agar mendengar langsung penjelasan setiap file.
 
 ---
 
@@ -155,7 +161,7 @@ Seluruh materi bersifat **self-contained** — tidak ada tugas pra-baca wajib da
   2. **Alur Test Pertama (Ringkas):** `Spec → Test Runner → Browser → Page` _(detail `BrowserContext` ditunda ke Sesi 5 saat membahas isolasi; perbandingan Playwright vs Selenium cukup 1 kalimat atau dipindah ke Q&A)_.
   3. **Sintaks JS/TS Minimum yang Langsung Muncul:** Rujuk cepat ke **[Handout JS/TS Basics](./handout-js-ts-basics.md)** untuk `const`, `{ page }`, arrow function `() => {}`, dan `async` / `await`.
 - **Praktek (`We Do` · ~25 mnt):**
-  - Semua peserta menjalankan `npm init playwright@latest` lalu `npx playwright install chromium` di repo pribadi masing-masing.
+  - Semua peserta menjalankan `npm init playwright@latest` (pilih TypeScript, folder `tests`, **jangan** download ulang browser atau cukup jalankan `npx playwright install chromium` yang langsung memakai cache Sesi 0 — selesai <1 menit!) di repo pribadi masing-masing.
   - Bersihkan test contoh bawaan, set `baseURL: 'https://labs.testingwithekki.com'`, **`workers: 1`**, **dan langsung tambahkan 1 baris `extraHTTPHeaders: { 'X-Sandbox-Id': 'batch1-<nama>' }`** di `playwright.config.ts` _(jelaskan 1 kalimat: "`X-Sandbox-Id` adalah ruang latihan pribadi di server supaya 10 peserta tidak saling tabrakan, dan `workers: 1` mencegah beberapa test file milik sendiri saling menimpa di 1 static sandbox — pola paralel multi-worker dengan dynamic `sandboxId` dibuka di Sesi 5")_.
   - Tulis test Web pertama: login sebagai `MEMBER` (`member1@twe.test`) → verifikasi redirect ke `/spaces` & filter kota pada katalog 12 ruang.
   - Jalankan via **UI Mode** (`npx playwright test --ui`) untuk mengamati timeline aksi, DOM snapshot, dan status eksekusi live.
@@ -235,17 +241,17 @@ Seluruh materi bersifat **self-contained** — tidak ada tugas pra-baca wajib da
 - **Teaching Moment (Error Demo):** Kirim token rusak / payload invalid → bedah respon seragam `{ message, errors }` dan bandingkan langsung kecepatan eksekusi API vs Web UI.
 - **Mini Challenge (`You Do` · ~18 mnt):** Tulis 2 negative/security cases nyata: **`422`** (tanggal masa lalu atau voucher invalid) dan **`403`** (RBAC: `APPROVER` mencoba `POST /bookings` **atau** IDOR: `member2` mencoba `GET /bookings/:id` milik `member1`).
 - **Output Live:** Suite `--project=api` berjalan cepat & hijau lengkap dengan `.env` dan Auth Chaining.
-- **PR Sesi 4 (Trik A · 30–35 mnt):**
+- **PR Sesi 4 (Trik A Disempurnakan · 30–35 mnt · Deadline H-2 Malam):**
   1. Lengkapi minimal **5 skenario API** (positive + negative/RBAC/IDOR) di `tests/api/`.
-  2. **Pasang GitHub Actions CI dari template panduan mentor** (`.github/workflows/playwright.yml` + GitHub Secrets) — **dilengkapi video pendek 3 menit (rekam layar mentor) / panduan screenshot langkah-demi-langkah** agar peserta tidak stuck saat setup Secrets mandiri sebelum Sesi 5 dimulai.
+  2. **Pasang GitHub Actions CI dari template YAML siap pakai** (`.github/workflows/playwright.yml`) dengan **cukup 3 GitHub Secrets** (`BASE_URL`, `SANDBOX_ID`, `MEMBER1_PASSWORD`; kredensial akun seed publik lainnya sudah memiliki fallback default aman di YAML) — **dilengkapi Video Panduan ~3 menit (YouTube Unlisted)** agar tingkat keberhasilan setup CI mandiri sebelum Sesi 5 tinggi.
 
 ---
 
-### Sesi 5 — Fixtures & Test Isolation, Hybrid E2E, CI Trace & Live Demo AI Audit _(90 menit (+10 mnt buffer opsional) · Checkpoint: `sesi-5` · Trik A)_
+### Sesi 5 — Fixtures & Test Isolation, Hybrid E2E, CI Trace & Praktek AI Audit _(90–105 menit · Checkpoint: `sesi-5` · Trik A Re-balanced)_
 
-- **Core Components:** `#4 Fixtures & Test Lifecycle`, `#1 & #5 (CI & Trace Artifacts)`, + **AI Review Mindset**.
-- **Goal:** Peserta menguasai custom fixtures & isolasi state agar test paralel tidak flaky, membangun 1 alur Hybrid E2E lintas role, membaca Trace artifact dari CI, dan mengasah kemampuan mengaudit kode hasil AI.
-- **Breakdown Waktu (Trik A):**
+- **Core Components:** `#4 Fixtures & Test Lifecycle`, `#1 & #5 (CI & Trace Artifacts)`, + **AI-Assisted Workflow & Code Audit**.
+- **Goal:** Peserta menguasai custom fixtures & isolasi state agar test tidak flaky, membangun 1 alur Hybrid E2E lintas role, membaca Trace artifact dari CI, dan mempraktekkan prompt + audit kode hasil AI memakai **AI web *free tier***.
+- **Breakdown Waktu (Re-balanced · 90–105 menit):**
   - **`00–05` — Recap & Cek Cepat Status CI (5 mnt):** Quick poll status hijau/merah GitHub Actions dari PR Sesi 4 + spotlight 1 temuan PR.
   - **`05–20` — Teori Component #4: Fixtures, Lifecycle & Isolasi Anti-Flaky (15 mnt · `I Do`):**
     1. Beda `beforeEach` hook _(yang sudah dipakai sejak Sesi 2 untuk `POST /testing/reset`)_ vs `test.extend()` — alur eksplisit **`setup → await use(value) → teardown (ctx.dispose())`**.
@@ -253,32 +259,34 @@ Seluruh materi bersifat **self-contained** — tidak ada tugas pra-baca wajib da
     3. **Teori Hybrid E2E:** Mengapa _API seeding (<100ms) + Web UI verification_ menghasilkan test suite yang jauh lebih cepat, fokus, dan stabil.
   - **`20–45` — Praktek 2 Tahap (`We Do` · 25 mnt — Ramah Pemula):**
     1. **Tahap 1 (~10–12 mnt) — Hybrid E2E Pakai `{ page, request }` Bawaan:** Tanpa sintaks custom fixture dulu, langsung bangun 1 alur Hybrid E2E: `request.post('/testing/reset')` → login & seed booking bernilai tinggi (`>= Rp 500.000` → status `PENDING_APPROVAL`) lewat `request.post('/bookings')` → login `APPROVER` di Web UI `/approvals` → klik **Approve** → verifikasi toast `CONFIRMED`, status via API, dan notifikasi `BOOKING_APPROVED`.
-    2. **Tahap 2 (~13–15 mnt) — Refactor ke 1 Custom Fixture Sederhana (`memberApi`):** Tunjukkan masalah duplikasi login/reset di tiap file test → ekstrak **1 fixture `memberApi`** di `fixtures/auth.fixture.ts` dengan alur `POST /testing/reset` → login Bearer → `await use(ctx)` → cleanup wajib **`await ctx.dispose()`**. **Peringatan Playwright penting:** **`playwright.request.newContext()` TIDAK mewarisi `use.extraHTTPHeaders` dari `playwright.config.ts`** — `memberApi` **wajib** meneruskan `'X-Sandbox-Id': process.env.SANDBOX_ID` secara eksplisit di dalam `newContext()` (kalau lupa, API akan seed ke sandbox `"default"` sementara browser `{ page }` membaca `'batch1-<nama>'`, sehingga tabel `/approvals` tampak kosong!). _(Pola lanjutan multi-worker `sandboxId` dinamis dijelaskan secara konseptual dan tersedia di Reference Repo sebagai pembanding.)_
+    2. **Tahap 2 (~13–15 mnt) — Refactor ke 1 Custom Fixture Sederhana (`memberApi`):** Tunjukkan masalah duplikasi login/reset di tiap file test → ekstrak **1 fixture `memberApi`** di `fixtures/auth.fixture.ts` dengan alur `POST /testing/reset` → login Bearer → `await use(ctx)` → cleanup wajib **`await ctx.dispose()`**. **Peringatan Playwright penting:** **`playwright.request.newContext()` TIDAK mewarisi `use.extraHTTPHeaders` dari `playwright.config.ts`** — `memberApi` **wajib** meneruskan `'X-Sandbox-Id': process.env.SANDBOX_ID` secara eksplisit di dalam `newContext()` (kalau lupa, API akan seed ke sandbox `"default"` sementara browser `{ page }` membaca `'batch1-<nama>'`, sehingga tabel `/approvals` tampak kosong!). _(Pola lanjutan multi-worker `sandboxId` dinamis tersedia di branch `bonus/multi-worker-ddt` pada Reference Repo.)_
   - **`45–50` — Short Break + Quick Unblock (5 mnt).**
-  - **`50–63` — Bedah GitHub Actions CI & Trace Artifact (13 mnt):**
-    - Review workflow `.github/workflows/playwright.yml` hasil PR Sesi 4 (`api` + `chromium`, Secrets, upload HTML Report & Trace on failure).
+  - **`50–60` — Demo Ringkas GitHub Actions CI & Trace Artifact (10 mnt):**
+    - Review singkat `.github/workflows/playwright.yml` (3 Secrets, `api` + `chromium`, upload HTML Report & Trace on failure).
     - **Demo 1 CI failure yang disengaja (loop `4 CI → 5 Trace → 6 Fix`):** download artifact Trace dari GitHub Actions, lalu buka di lokal dengan `npx playwright show-trace`.
-  - **`63–85` — Live Demo Mentor (Rp 0 untuk Peserta): AI-Assisted QA Workflow & Audit Diff + Q&A Karier (22 mnt):**
+  - **`60–85` — Live Demo Mentor + Mini-Latihan AI Web *Free Tier* & 6-Point Audit (25 mnt):**
     - **Callback 1 menit ke diagram 7-Step Workflow:** AI hanya mempercepat **Step 3 (ngetik kode)**; QA tetap memegang kendali penuh atas **Step 1–2** (konteks PRD & skenario) serta **Step 5–7** (debug Trace, triage bug, & audit _Trustworthy Green_).
-    - Mentor share screen memakai AI dengan memberi konteks PRD/tiket + rules automation → men-generate tambahan test cases.
-    - **Ajak ke-10 peserta mengaudit Git diff hasil AI bersama-sama** memakai **6-Point AI Code Audit Checklist** (Bagian 5).
-    - Mini Q&A realistis tentang prospek karier QA di era AI dan skill yang paling dicari.
-  - **`85–90` — Buffer & Briefing PR Final (5 mnt):** Ruang napas untuk Q&A tambahan / unblock ringan & konfirmasi syarat submit H-1 Sesi 6.
-- **Output Live:** 1 alur Hybrid E2E multi-role dengan custom fixture & isolasi sandbox berjalan hijau, bedah Trace CI langsung, dan pengalaman mengaudit diff AI bersama.
-- **PR Final (Submit H-1 Sesi 6):** Finalisasi repo portofolio (**Web + POM + API + 1 Hybrid E2E + GitHub Actions CI hijau**) + lengkapi form _self-check_ 5 Core Components.
+    - Mentor share screen mendemokan prompt terstruktur (konteks PRD/API contract + rules automation) → mengaudit output AI bersama memakai **6-Point AI Code Audit Checklist** (Bagian 5).
+    - **Mini-Latihan Bersama (10 mnt):** Peserta membuka **AI web *free tier*** pilihan masing-masing (ChatGPT, Gemini, atau Claude gratis — tanpa install extension/paywall), mencoba template prompt dari Handout Sesi 5 untuk 1 skenario singkat, dan menyebutkan minimal 1 temuan audit di chat/mic.
+  - **`85–100` — Q&A Karier QA & Briefing Final Submission (10–15 mnt):** Diskusi realistis karier QA di era AI + konfirmasi 1 pintu Final Submission H-1 Demo Day di portal Sesi 5.
+- **Output Live:** 1 alur Hybrid E2E multi-role dengan custom fixture & isolasi sandbox berjalan hijau, bedah Trace CI langsung, dan pengalaman prompt + audit kode AI *free tier* bersama.
+- **PR Sesi 5 = Final Submission (1 Pintu · Submit H-1 Sesi 6 di Portal Sesi 5):**
+  1. Finalisasi repo portofolio (**Web + POM Minimalis + 5 Skenario API + 1 Hybrid E2E `memberApi` (`dispose()`) + GitHub Actions CI hijau**).
+  2. **Praktek AI *Free Tier* Wajib:** Generate minimal **1 test baru** (misal negative voucher/cancel/reject/wallet) memakai AI web *free tier*, audit & perbaiki kodenya dengan **6-Point AI Code Audit Checklist**, lalu tulis **catatan temuan audit singkat** (apa yang salah dari output awal AI & apa yang kamu perbaiki) di deskripsi PR / catatan submission.
+  3. Lengkapi **Link CI Hijau** dan **Self-Check 5 Core Components** pada form Sesi 5.
 
 ---
 
-### Sesi 6 — Final Project Demo Day & Lightning Code Review _(90–105 menit · 10 Peserta · Checkpoint: `sesi-6`)_
+### Sesi 6 — Final Project Demo Day & Lightning Code Review _(90–105 menit · 10 Peserta · Tanpa Form Submit Terpisah)_
 
-- **Prasyarat H-1:** Peserta wajib mengirimkan link repository GitHub + link run GitHub Actions berstatus **hijau**.
-- **Format Default (1 Sesi ~90 menit — Lightning Demo):**
-  - **10 Peserta × 7 menit (70 menit):**
-    - `3 menit:` Demo cepat struktur repo (dibangun dari nol), alur Web + API + Hybrid E2E, dan bukti GitHub Actions CI + HTML Report hijau.
+- **Prasyarat H-1:** Peserta wajib sudah mengirim **Final Submission di halaman portal Sesi 5** (link repo GitHub, link run GitHub Actions **hijau**, dan Self-Check 5 Core Components).
+- **Format Terkunci — 1 Sesi Anti-Molor (Mentor-Hosted Screen-Share):**
+  - **Trik Anti-Molor:** **Mentor yang melakukan *share screen*** membuka link repo GitHub & GitHub Actions CI milik tiap peserta (yang sudah dikumpulkan H-1) — menghilangkan ~15–20 menit *dead air* perpindahan *share screen*. Peserta tinggal *unmute* dan memandu penjelasan.
+  - **10 Peserta × 7 menit (70 menit bersih):**
+    - `3 menit:` Walkthrough cepat struktur repo (dibangun dari nol), alur Web + API + Hybrid E2E, 1 temuan audit AI *free tier*, dan bukti GitHub Actions CI + HTML Report hijau.
     - `3 menit:` _Comprehension check_ — 2 pertanyaan langsung dari mentor seputar **5 Core Components** pada kode peserta sendiri (misal peran `dispose()`, beda web-first vs passive assertion, atau isolasi `X-Sandbox-Id`).
     - `1 menit:` Feedback spesifik & apresiasi dari mentor.
-  - **15–20 menit Closing:** Slide refleksi 1 menit (**perjalanan tuntas 7-Step Workflow: dari Zona 1 manual ke penguasaan end-to-end Langkah 1 → 7**), ringkasan perjalanan 6 minggu, roadmap eksplorasi mandiri (`page.route()` network mocking, JSON DDT voucher, Wallet Ledger `/wallet/transactions`), serta preview seri berikutnya **Ngulik Maestro (Mobile Automation)** _(Coming Soon — pendaftaran terpisah)_ menggunakan backend SUT yang sama.
-- **Alternatif Santai (opsional jika disepakati grup):** Dibagi **2 kloter × 5 peserta (@60 menit)** agar tiap peserta mendapat ruang diskusi & code review lebih panjang.
+  - **15–20 menit Closing:** Refleksi perjalanan tuntas **7-Step Workflow** (dari Zona 1 manual ke penguasaan end-to-end Langkah 1 → 7), roadmap eksplorasi mandiri (`page.route()` network mocking, JSON DDT voucher, Wallet Ledger `/wallet/transactions` — contoh tersedia di branch `bonus/multi-worker-ddt`), serta preview seri berikutnya **Ngulik Maestro (Mobile Automation)** _(Coming Soon — pendaftaran terpisah)_ menggunakan backend SUT yang sama.
 
 ---
 
@@ -300,10 +308,11 @@ Digunakan pada segmen **Live Demo AI Audit di Sesi 5** dan sebagai pegangan hari
 Peserta dinyatakan lulus Batch 1 dan memiliki portofolio QA automation yang kredibel apabila memenuhi 4 kriteria objektif berikut:
 
 1. **Struktur Repo dari Scratch & Kebersihan Git:** Project Playwright TypeScript dibangun dari nol (`tests/web/`, `tests/api/`, `pages/`, `helpers/`, `fixtures/`, `playwright.config.ts`), menggunakan `.env` + `.env.example`, dan **nol secret/token bocor ke Git**.
-2. **Cakupan Test Suite Fundamental (Web + API + Hybrid):**
+2. **Cakupan Test Suite Fundamental (Web + API + Hybrid + AI Audit):**
    - **Web UI + POM Minimalis:** Minimal 2 alur Web UI Member (positive + negative) dengan semantic locators, Strict Mode bersih, tanpa `waitForTimeout`, dan assertion eksplisit di `.spec.ts`.
    - **API Suite:** Minimal 5 skenario API (auth chaining + positive + negative/security: `401`, `403` RBAC/IDOR, `409`, `422`).
    - **Hybrid E2E Multi-Role:** Minimal 1 alur Hybrid E2E memakai custom fixture `memberApi` dengan cleanup `ctx.dispose()`, isolasi `X-Sandbox-Id`, dan `POST /testing/reset` untuk seed booking `>= Rp 500.000` via API → Approve di Web UI → verifikasi state & notifikasi.
+   - **AI *Free Tier* Audit Evidence:** Minimal 1 test baru yang di-generate memakai AI web *free tier*, diaudit & diperbaiki sesuai **6-Point AI Code Audit Checklist**, lengkap dengan catatan singkat temuan audit di deskripsi PR / submission Sesi 5.
 3. **CI, HTML Report & Trace Hijau:** Workflow GitHub Actions aktif menjalankan project `api` dan `chromium`, berstatus **hijau**, serta mengunggah artifact Playwright HTML Report (dan Trace saat gagal).
 4. **Pemahaman Nyata 5 Core Components:** Saat _comprehension check_ di Sesi 6, peserta mampu menjelaskan sendiri cara kerja Runner, Driver, Assertions, Fixtures, dan Debugger di dalam repository miliknya.
 

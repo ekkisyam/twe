@@ -488,6 +488,7 @@ function SessionDetailPage() {
           <SessionSubmissionPanel
             cohortSlug={cohort.slug}
             sessionSlug={session.slug}
+            sessionNumber={session.sessionNumber}
             assignmentTitle={session.assignmentTitle}
             assignmentMarkdown={session.assignmentMarkdown}
             requiresCiUrl={session.requiresCiUrl}

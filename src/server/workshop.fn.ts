@@ -62,10 +62,7 @@ export const submitWorkshopApplication = createServerFn({ method: 'POST' })
           };
         }
 
-        const waiverReason =
-          input.depositPreference === 'WAIVER_REQUESTED'
-            ? input.depositWaiverReason.trim()
-            : null;
+        const waiverReason = input.depositWaiverReason.trim() || null;
 
         const [created] = await db
           .insert(workshopApplications)

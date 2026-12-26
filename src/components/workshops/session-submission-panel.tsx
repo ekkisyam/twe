@@ -41,6 +41,7 @@ interface ExistingSubmission {
 interface SessionSubmissionPanelProps {
   cohortSlug: string;
   sessionSlug: string;
+  sessionNumber?: number;
   assignmentTitle: string | null;
   assignmentMarkdown: string | null;
   requiresCiUrl: boolean;
@@ -65,6 +66,7 @@ function getStatusBadgeClass(status: WorkshopSubmissionStatus): string {
 export function SessionSubmissionPanel({
   cohortSlug,
   sessionSlug,
+  sessionNumber = 1,
   assignmentTitle,
   assignmentMarkdown,
   requiresCiUrl,
@@ -93,6 +95,7 @@ export function SessionSubmissionPanel({
     existingSubmission?.selfCheckJson ?? {},
   );
 
+  const showPrChecklist = sessionNumber > 0;
   const canSubmit =
     enrollmentStatus === 'ACTIVE' || enrollmentStatus === 'GRADUATED';
 
@@ -263,46 +266,48 @@ export function SessionSubmissionPanel({
             </div>
           )}
 
-          <div className="space-y-2 rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] p-4">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--graphite)]">
-              PR Checklist 3 Baris
-            </p>
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--graphite)]">
-              <input
-                type="checkbox"
-                checked={checkGreen}
-                onChange={(e) => setCheckGreen(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[var(--brand-orange-deep)]"
-              />
-              <span>
-                Semua test yang ditambahkan/diubah sudah hijau di lokal.
-              </span>
-            </label>
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--graphite)]">
-              <input
-                type="checkbox"
-                checked={checkNoWaits}
-                onChange={(e) => setCheckNoWaits(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[var(--brand-orange-deep)]"
-              />
-              <span>
-                Tidak ada <code>waitForTimeout</code> atau selector XPath/CSS
-                rapuh tanpa alasan jelas.
-              </span>
-            </label>
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--graphite)]">
-              <input
-                type="checkbox"
-                checked={checkNoSecrets}
-                onChange={(e) => setCheckNoSecrets(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[var(--brand-orange-deep)]"
-              />
-              <span>
-                Tidak ada secret/kredensial (<code>.env</code>, token JWT,
-                password asli) ikut ter-commit.
-              </span>
-            </label>
-          </div>
+          {showPrChecklist && (
+            <div className="space-y-2 rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] p-4">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--graphite)]">
+                PR Checklist 3 Baris
+              </p>
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--graphite)]">
+                <input
+                  type="checkbox"
+                  checked={checkGreen}
+                  onChange={(e) => setCheckGreen(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[var(--brand-orange-deep)]"
+                />
+                <span>
+                  Semua test yang ditambahkan/diubah sudah hijau di lokal.
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--graphite)]">
+                <input
+                  type="checkbox"
+                  checked={checkNoWaits}
+                  onChange={(e) => setCheckNoWaits(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[var(--brand-orange-deep)]"
+                />
+                <span>
+                  Tidak ada <code>waitForTimeout</code> atau selector XPath/CSS
+                  rapuh tanpa alasan jelas.
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--graphite)]">
+                <input
+                  type="checkbox"
+                  checked={checkNoSecrets}
+                  onChange={(e) => setCheckNoSecrets(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[var(--brand-orange-deep)]"
+                />
+                <span>
+                  Tidak ada secret/kredensial (<code>.env</code>, token JWT,
+                  password asli) ikut ter-commit.
+                </span>
+              </label>
+            </div>
+          )}
 
           {requiresSelfCheck && (
             <div className="space-y-4 rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] p-4">

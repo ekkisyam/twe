@@ -4,7 +4,8 @@ import fs from 'node:fs';
 
 dotenv.config();
 
-const BASE_URL = process.env.BASE_URL ?? 'http://127.0.0.1:4000';
+const BASE_URL = process.env.BASE_URL ?? 'https://labs.testingwithekki.com';
+const SANDBOX_ID = process.env.SANDBOX_ID ?? 'starter-lokal';
 const SYSTEM_CHROME = '/usr/bin/google-chrome';
 
 export default defineConfig({
@@ -16,6 +17,9 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: BASE_URL,
+    extraHTTPHeaders: {
+      'X-Sandbox-Id': SANDBOX_ID,
+    },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     ...(process.env.PLAYWRIGHT_USE_SYSTEM_CHROME === 'true' && fs.existsSync(SYSTEM_CHROME)
@@ -26,11 +30,6 @@ export default defineConfig({
     {
       name: 'api',
       testMatch: /tests\/api\/.*\.spec\.ts/,
-      use: {
-        extraHTTPHeaders: {
-          Accept: 'application/json',
-        },
-      },
     },
     {
       name: 'chromium',

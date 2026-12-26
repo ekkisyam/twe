@@ -46,19 +46,22 @@ export function SandboxSetupCard({
 
   const envSnippet = `BASE_URL=${effectiveSut}
 SANDBOX_ID=${effectiveSandbox}
-MEMBER_EMAIL=member1@twe.test
-MEMBER_PASSWORD=Password123!
+MEMBER1_EMAIL=member1@twe.test
+MEMBER1_PASSWORD=Password123!
+MEMBER2_EMAIL=member2@twe.test
+MEMBER2_PASSWORD=Password123!
 APPROVER_EMAIL=approver@twe.test
 APPROVER_PASSWORD=Password123!`;
 
-  const configSnippet = `import { defineConfig } from '@playwright/test';
+  const configSnippet = `import 'dotenv/config';
+import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   workers: 1,
   use: {
-    baseURL: '${effectiveSut}',
+    baseURL: process.env.BASE_URL ?? '${effectiveSut}',
     extraHTTPHeaders: {
-      'X-Sandbox-Id': process.env.SANDBOX_ID || '${effectiveSandbox}',
+      'X-Sandbox-Id': process.env.SANDBOX_ID ?? '${effectiveSandbox}',
     },
   },
 });`;

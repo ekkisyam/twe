@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deck Mini 8 Diagram Inti | Ngulik Playwright Batch 1</title>
+    <style>
+      :root {
+        --canvas: #faf8f4;
+        --paper: #ffffff;
+        --ink: #171918;
+        --muted: #525753;
+        --border: #e3dfd7;
+        --orange: #c84b24;
+        --orange-soft: #fdf1eb;
+        --green: #166e56;
+        --green-soft: #e8f6f1;
+        --amber: #9b6b14;
+        --amber-soft: #fef7e6;
+        --red: #b4322a;
+        --red-soft: #fdeeed;
+        --dark: #171918;
+        --dark-text: #f3f2ed;
+        --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+        z-index: 100;
+        background: var(--orange);
+        color: #fff;
+        padding: 0.5rem 0.9rem;
+        border-radius: 6px;
+        text-decoration: none;
+      }
+
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        background: rgba(250, 248, 244, 0.95);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(8px);
+      }
+
+      .toolbar-brand {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--orange);
+        font-weight: 600;
+      }
+
+      .toolbar-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .btn {
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        min-height: 36px;
+        padding: 0.35rem 0.85rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--paper);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .btn:hover {
+        border-color: var(--orange);
+        color: var(--orange);
+      }
+      .btn-primary {
+        background: var(--orange);
+        border-color: var(--orange);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: #a53a19;
+        color: #fff;
+      }
+      .btn:focus-visible {
+        outline: 3px solid var(--orange);
+        outline-offset: 2px;
+      }
+
+      .counter {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--muted);
+        min-width: 4.5rem;
+        text-align: center;
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 1.5rem auto 3rem;
+        padding: 0 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+      }
+
+      .slide {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2.25rem 2.5rem;
+        min-height: 610px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 2px 10px rgba(23, 25, 24, 0.04);
+      }
+
+      body.present-mode main {
+        margin: 0.75rem auto;
+      }
+      body.present-mode .slide {
+        display: none;
+        min-height: calc(100vh - 96px);
+      }
+      body.present-mode .slide.is-active {
+        display: flex;
+      }
+
+      .slide-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--orange);
+      }
+
+      .session-pill {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        background: var(--orange-soft);
+        color: var(--orange);
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        font-weight: 600;
+      }
+
+      h1,
+      h2 {
+        margin: 0 0 0.5rem;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+      h1 {
+        font-size: clamp(1.75rem, 3vw, 2.35rem);
+      }
+      h2 {
+        font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+      }
+      .subtitle {
+        margin: 0 0 1.4rem;
+        color: var(--muted);
+        font-size: 1rem;
+        max-width: 78ch;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.1rem;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .grid-5 {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      @media (max-width: 820px) {
+        .grid-2,
+        .grid-3,
+        .grid-5 {
+          grid-template-columns: 1fr;
+        }
+        .slide {
+          padding: 1.5rem;
+          min-height: auto;
+        }
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem 1.1rem;
+        background: var(--canvas);
+      }
+      .card.accent-orange {
+        border-color: rgba(200, 75, 36, 0.35);
+        background: var(--orange-soft);
+      }
+      .card.accent-green {
+        border-color: rgba(22, 110, 86, 0.35);
+        background: var(--green-soft);
+      }
+      .card.accent-amber {
+        border-color: rgba(155, 107, 20, 0.35);
+        background: var(--amber-soft);
+      }
+      .card.accent-red {
+        border-color: rgba(180, 50, 42, 0.35);
+        background: var(--red-soft);
+      }
+      .card h3 {
+        margin: 0 0 0.4rem;
+        font-size: 1rem;
+      }
+      .card p,
+      .card li {
+        font-size: 0.9rem;
+        margin: 0.25rem 0;
+        color: var(--ink);
+      }
+
+      .code-box {
+        background: var(--dark);
+        color: var(--dark-text);
+        border-radius: 10px;
+        padding: 0.9rem 1.1rem;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.55;
+        overflow-x: auto;
+        white-space: pre;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.86em;
+        background: rgba(23, 25, 24, 0.07);
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+      }
+      .code-box code {
+        background: transparent;
+        padding: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.55rem 0.7rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        background: var(--canvas);
+      }
+
+      .diagram-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .slide-foot {
+        margin-top: 1.4rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.15rem 0.45rem;
+        border-radius: 5px;
+      }
+      .b-orange {
+        background: var(--orange);
+        color: #fff;
+      }
+      .b-green {
+        background: var(--green);
+        color: #fff;
+      }
+      .b-red {
+        background: var(--red);
+        color: #fff;
+      }
+      .b-amber {
+        background: var(--amber);
+        color: #fff;
+      }
+
+      @media print {
+        @page {
+          size: 16in 9in;
+          margin: 0.35in;
+        }
+        body {
+          background: #fff;
+        }
+        .toolbar,
+        .skip-link {
+          display: none !important;
+        }
+        main {
+          margin: 0;
+          padding: 0;
+          max-width: none;
+          gap: 0;
+        }
+        .slide,
+        body.present-mode .slide {
+          display: flex !important;
+          page-break-after: always;
+          break-after: page;
+          min-height: 8.2in;
+          box-shadow: none;
+          border: 1px solid var(--border);
+        }
+        .slide:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#deck" class="skip-link">Lewati ke daftar slide</a>
+
+    <header class="toolbar">
+      <div class="toolbar-brand">Ngulik Playwright Batch 1 · 8 Diagram Inti</div>
+      <nav aria-label="Navigasi slide" class="toolbar-controls">
+        <button type="button" class="btn" id="btn-mode" aria-pressed="false">
+          Mode Presentasi
+        </button>
+        <button type="button" class="btn" id="btn-prev" aria-label="Slide sebelumnya">
+          ← Sebelumnya
+        </button>
+        <span class="counter" id="slide-counter" aria-live="polite">1 / 8</span>
+        <button type="button" class="btn" id="btn-next" aria-label="Slide berikutnya">
+          Berikutnya →
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-print">
+          Cetak / Simpan PDF
+        </button>
+      </nav>
+    </header>
+
+    <main id="deck">
+      <!-- SLIDE 1 -->
+      <section class="slide is-active" aria-labelledby="s1-title">
+        <div>
+          <div class="slide-head">
+            <span class="eyebrow">Diagram 01 · Orientasi</span>
+            <span class="session-pill">Sesi 0 &amp; Sesi 6</span>
+          </div>
+          <h1 id="s1-title">7-Step Testing Workflow: Jembatan Manual QA ke Playwright</h1>
+          <p class="subtitle">
+            Kamu tidak mulai dari nol. <strong>Zona 1</strong> adalah modal utamamu dari Manual QA;
+            6 minggu ini kita menerjemahkannya ke <strong>Zona 2</strong> memakai Playwright.
+          </p>
+
+          <svg
+            class="diagram-svg"
+            viewBox="0 0 1040 310"
+            role="img"
+            aria-labelledby="svg-s1-title"
+          >
+            <title id="svg-s1-title">
+              Diagram 7-Step Testing Workflow dibagi menjadi Zona 1 (Requirement Analysis dan Writing
+              Tests) dan Zona 2 (Create, Execute, Debug, Fix, dan Passed Tests)
+            </title>
+            <!-- Zona 1 -->
+            <rect
+              x="12"
+              y="18"
+              width="315"
+              height="270"
+              rx="14"
+              fill="#e8f6f1"
+              stroke="#166e56"
+              stroke-width="2"
+            />
+            <text x="30" y="48" font-size="13" font-weight="700" fill="#166e56" font-family="monospace">
+              ZONA 1 · MODAL MANUAL QA
+            </text>
+            <rect x="30" y="72" width="128" height="118" rx="10" fill="#ffffff" stroke="#166e56" stroke-width="1.5" />
+            <text x="44" y="100" font-size="13" font-weight="700" fill="#166e56">1. Requirement</text>
+            <text x="44" y="118" font-size="13" font-weight="700" fill="#166e56">Analysis</text>
+            <text x="44" y="144" font-size="11" fill="#525753">PRD, aturan bisnis,</text>
+            <text x="44" y="160" font-size="11" fill="#525753">Swagger /docs</text>
+
+            <text x="166" y="135" font-size="20" font-weight="700" fill="#166e56">→</text>
+
+            <rect x="186" y="72" width="124" height="118" rx="10" fill="#ffffff" stroke="#166e56" stroke-width="1.5" />
+            <text x="200" y="100" font-size="13" font-weight="700" fill="#166e56">2. Writing</text>
+            <text x="200" y="118" font-size="13" font-weight="700" fill="#166e56">Tests</text>
+            <text x="200" y="144" font-size="11" fill="#525753">Skenario +/-,</text>
+            <text x="200" y="160" font-size="11" fill="#525753">RBAC/IDOR, edge</text>
+
+            <text x="30" y="240" font-size="12" fill="#166e56" font-weight="600">
+              AI tidak bisa menggantikan pemahaman
+            </text>
+            <text x="30" y="258" font-size="12" fill="#166e56" font-weight="600">
+              bisnis &amp; skenario uji milikmu!
+            </text>
+
+            <!-- Connector -->
+            <text x="337" y="136" font-size="24" font-weight="700" fill="#c84b24">→</text>
+
+            <!-- Zona 2 -->
+            <rect
+              x="368"
+              y="18"
+              width="660"
+              height="270"
+              rx="14"
+              fill="#fdf1eb"
+              stroke="#c84b24"
+              stroke-width="2"
+            />
+            <text x="388" y="48" font-size="13" font-weight="700" fill="#c84b24" font-family="monospace">
+              ZONA 2 · TRANSLASI KE PLAYWRIGHT (6 MINGGU INI)
+            </text>
+
+            <rect x="388" y="68" width="175" height="90" rx="10" fill="#ffffff" stroke="#c84b24" stroke-width="1.5" />
+            <text x="402" y="94" font-size="13" font-weight="700" fill="#171918">3. Create Test</text>
+            <text x="402" y="116" font-size="11" fill="#525753">#2 Driver · #3 Assertions</text>
+            <text x="402" y="133" font-size="11" fill="#525753">#4 Fixtures · helpers/pages</text>
+
+            <text x="572" y="118" font-size="20" font-weight="700" fill="#c84b24">→</text>
+
+            <rect x="596" y="68" width="175" height="90" rx="10" fill="#ffffff" stroke="#c84b24" stroke-width="1.5" />
+            <text x="610" y="94" font-size="13" font-weight="700" fill="#171918">4. Execute Tests</text>
+            <text x="610" y="116" font-size="11" fill="#525753">#1 Test Runner</text>
+            <text x="610" y="133" font-size="11" fill="#525753">--ui · --project=api · CI</text>
+
+            <text x="780" y="118" font-size="20" font-weight="700" fill="#c84b24">→</text>
+
+            <rect x="804" y="68" width="204" height="90" rx="10" fill="#ffffff" stroke="#c84b24" stroke-width="1.5" />
+            <text x="818" y="94" font-size="13" font-weight="700" fill="#171918">5. Debug Failing</text>
+            <text x="818" y="116" font-size="11" fill="#525753">#5 Debugger &amp; Trace Viewer</text>
+            <text x="818" y="133" font-size="11" fill="#525753">DOM · Network · CI Artifact</text>
+
+            <!-- Bottom row Zona 2 -->
+            <rect x="804" y="182" width="204" height="86" rx="10" fill="#fef7e6" stroke="#9b6b14" stroke-width="1.5" />
+            <text x="818" y="208" font-size="13" font-weight="700" fill="#9b6b14">6. Fix Failing Tests</text>
+            <text x="818" y="229" font-size="11" fill="#171918">Triage: Test Bug · Data Bug</text>
+            <text x="818" y="246" font-size="11" fill="#b4322a" font-weight="700">atau Log App Bug!</text>
+
+            <text x="900" y="176" font-size="18" font-weight="700" fill="#9b6b14">↓</text>
+            <text x="774" y="230" font-size="20" font-weight="700" fill="#166e56">←</text>
+
+            <rect x="388" y="182" width="376" height="86" rx="10" fill="#e8f6f1" stroke="#166e56" stroke-width="2" />
+            <text x="404" y="208" font-size="14" font-weight="700" fill="#166e56">7. Passed Tests (Trustworthy Green)</text>
+            <text x="404" y="230" font-size="11.5" fill="#171918">
+              Re-run ke Step 4 → Hijau Jujur: Business Assertion + Repeatable + CI Hijau
+            </text>
+            <text x="404" y="249" font-size="11" fill="#525753">
+              Bukan sekadar cek HTTP 200 atau pakai waitForTimeout()!
+            </text>
+          </svg>
+        </div>
+        <footer class="slide-foot">
+          <span>testingwithekki.com · Ngulik Playwright Batch 1</span>
+          <span>Slide 1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide" aria-labelledby="s2-title">
+        <div>
+          <div class="slide-head">
+            <span class="eyebrow">Diagram 02 · Benang Merah 6 Sesi</span>
+            <span class="session-pill">Sesi 1 &amp; Sesi 6</span>
+          </div>
+          <h2 id="s2-title">5 Core Components Anatomi Framework Automation</h2>
+          <p class="subtitle">
+            Setiap tool modern (Playwright, Cypress, Maestro) tersusun dari 5 mesin inti yang sama.
+            Kuasai "Apa &amp; Kenapa"-nya, bukan sekadar hafal sintaks.
+          </p>
+
+          <div class="grid-5">
+            <div class="card accent-orange">
+              <span class="badge b-orange">#1</span>
+              <h3>Test Runner</h3>
+              <p><strong>Manajer orkestrasi</strong> &amp; kebijakan eksekusi.</p>
+              <p><code>playwright.config.ts</code>, <code>projects</code>, <code>workers</code>, reporters.</p>
+              <p><em>Sesi 1, 4, 5</em></p>
+            </div>
+            <div class="card">
+              <span class="badge b-orange">#2</span>
+              <h3>Driver / Engine</h3>
+              <p><strong>Tangan &amp; mata</strong> ke browser dan HTTP.</p>
+              <p><code>Page</code>, <code>Locator</code>, Auto-Wait, <code>APIRequestContext</code>.</p>
+              <p><em>Sesi 1, 2, 4</em></p>
+            </div>
+            <div class="card accent-green">
+              <span class="badge b-green">#3</span>
+              <h3>Assertions</h3>
+              <p><strong>Hakim</strong> pembuktian aturan bisnis.</p>
+              <p>Web-first auto-retry <code>await expect(loc)</code> &amp; validasi JSON.</p>
+              <p><em>Sesi 2, 4</em></p>
+            </div>
+            <div class="card accent-amber">
+              <span class="badge b-amber">#4</span>
+              <h3>Fixtures</h3>
+              <p><strong>Penyiap panggung</strong> &amp; pembersih state.</p>
+              <p><code>test.extend()</code>: <code>setup → use() → dispose()</code>.</p>
+              <p><em>Sesi 5</em></p>
+            </div>
+            <div class="card">
+              <span class="badge b-orange">#5</span>
+              <h3>Debugger</h3>
+              <p><strong>Black box</strong> investigasi kegagalan.</p>
+              <p>UI Mode (<code>--ui</code>), Trace Viewer, CI Artifacts.</p>
+              <p><em>Sesi 1, 3, 5</em></p>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot">
+          <span>5 Core Components = Mesin Playwright untuk Langkah 3–7</span>
+          <span>Slide 2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide" aria-labelledby="s3-title">
+        <div>
+          <div class="slide-head">
+            <span class="eyebrow">Diagram 03 · Built from Scratch</span>
+            <span class="session-pill">Sesi 1</span>
+          </div>
+          <h2 id="s3-title">Anatomi Project <code>npm init playwright@latest</code></h2>
+          <p class="subtitle">
+            Kita mulai dari folder kosong (dengan Chromium sudah di-cache di Sesi 0) agar kamu tahu
+            alasan keberadaan setiap file.
+          </p>
+
+          <div class="grid-2">
+            <div class="code-box">ngulik-playwright-&lt;nama&gt;/
+├── package.json            ← daftar dependensi &amp; scripts
+├── package-lock.json       ← kunci versi biar lokal = CI
+├── playwright.config.ts    ← pusat kendali #1 Test Runner
+├── tests/
+│   ├── web/                ← skenario Chromium (Sesi 1–3, 5)
+│   └── api/                ← skenario REST API (Sesi 4)
+├── helpers/                ← fungsi reusable (Sesi 3)
+├── pages/                  ← POM minimalis (Sesi 3)
+├── fixtures/               ← custom fixture memberApi (Sesi 5)
+├── .env.example            ← template aman (masuk Git)
+└── .gitignore              ← blokir .env, report, node_modules</div>
+            <div style="display: flex; flex-direction: column; gap: 0.85rem">
+              <div class="card accent-orange">
+                <h3>Kenapa Chromium Dulu?</h3>
+                <p>3× lebih cepat, output bersih, nol drama download Firefox/WebKit saat belajar fundamental.</p>
+              </div>
+              <div class="card accent-green">
+                <h3>Isolasi Sejak Hari Pertama</h3>
+                <p>
+                  <code>workers: 1</code> + header <code>X-Sandbox-Id: batch1-&lt;nama&gt;</code>
+                  memastikan 10 peserta tidak pernah tabrakan data di server SUT yang sama.
+                </p>
+              </div>
+              <div class="card">
+                <h3>Alur 1 Test Berjalan</h3>
+                <p><code>.spec.ts</code> → <strong>Runner</strong> → <strong>Browser &amp; Page</strong> → <strong>Expect</strong> → <strong>UI Mode</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot">
+          <span>Paham tiap file = bebas takut saat setup proyek baru di kantor</span>
+          <span>Slide 3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 4 -->
+      <section class="slide" aria-labelledby="s4-title">
+        <div>
+          <div class="slide-head">
+            <span class="eyebrow">Diagram 04 · Driver &amp; Assertions</span>
+            <span class="session-pill">Sesi 2</span>
+          </div>
+          <h2 id="s4-title">Hierarki Semantic Locator &amp; Strict Mode</h2>
+          <p class="subtitle">
+            Strict Mode sengaja menggagalkan locator ambigu agar test tidak diam-diam mengklik tombol
+            yang salah. Jangan akali dengan <code>.first()</code>!
+          </p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Prioritas Locator Tahan Redesign</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Urutan</th>
+                    <th scope="col">API Playwright</th>
+                    <th scope="col">Target</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1</strong></td>
+                    <td><code>getByRole()</code></td>
+                    <td>Button, link, heading, dialog, row, alert</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2</strong></td>
+                    <td><code>getByLabel()</code></td>
+                    <td>Input form ber-<code>&lt;label&gt;</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>3</strong></td>
+                    <td><code>getByText()</code></td>
+                    <td>Teks status / badge statis unik</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4</strong></td>
+                    <td><code>.filter({ hasText })</code></td>
+                    <td>Scoping kartu/baris identik</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.8rem">
+              <div class="card accent-red">
+                <h3>2 Strict Mode Nyata di SUT v2.0</h3>
+                <p><strong>1.</strong> <code>getByLabel('Password')</code> bentrok dengan <code>Tampilkan password</code> → pakai <code>{ exact: true }</code>.</p>
+                <p><strong>2.</strong> 6 tombol <code>Pesan Ruang</code> → pakai <code>getByRole('article').filter({ hasText: 'Ruang Merdeka' })</code> lalu scope ke <code>getByRole('dialog')</code>.</p>
+              </div>
+              <div class="card accent-green">
+                <h3>Web-First Auto-Retry vs Passive</h3>
+                <div class="code-box">// BENAR (auto-retry, anti-flaky)
+await expect(drawer.getByRole('status')).toContainText('CONFIRMED');
+
+// SALAH (cek 1× saja, rawan flaky!)
+expect(await drawer.getByRole('status').isVisible()).toBe(true);</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot">
+          <span>6 Cek Actionability Playwright → Nol waitForTimeout()!</span>
+          <span>Slide 4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 5 -->
+      <section class="slide" aria-labelledby="s5-title">
+        <div>
+          <div class="slide-head">
+            <span class="eyebrow">Diagram 05 · Maintainability &amp; Triage</span>
+            <span class="session-pill">Sesi 3</span>
+          </div>
+          <h2 id="s5-title">Helper vs POM Minimalis &amp; Decision Card Step 6</h2>
+          <p class="subtitle">
+            Rapikan kode bertahap (Helper Function dulu, baru <code>class</code> POM) — dan saat Trace
+            Viewer menunjukkan error, selalu bedakan 3 akar masalah ini.
+          </p>
+
+          <div class="grid-2" style="margin-bottom: 1rem">
+            <div class="card">
+              <h3>Helper Function (<code>helpers/</code>)</h3>
+              <p>Cocok untuk utilitas murni &amp; aksi 1 langkah: <code>daysFromNow(7)</code>, <code>loginAs(page, ...)</code>. Tidak semua harus dipaksa jadi <code>class</code>!</p>
+            </div>
+            <div class="card accent-orange">
+              <h3>Aturan Emas POM Minimalis (<code>pages/</code>)</h3>
+              <p><strong>Page Object</strong> memegang locator &amp; aksi.<br /><strong>File <code>.spec.ts</code></strong> memegang <em>test intent</em> &amp; <code>expect()</code> bisnis.</p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <span class="badge b-orange">1. TEST BUG</span>
+              <h3>Kode Test Keliru</h3>
+              <p>Typo locator, lupa <code>await</code>, ekspektasi salah tulis.</p>
+              <p><strong>Aksi:</strong> Perbaiki kode test.</p>
+            </div>
+            <div class="card accent-amber">
+              <span class="badge b-amber">2. DATA / ENV BUG</span>
+              <h3>State atau Config Kotor</h3>
+              <p>Bentrok <code>409</code>, tanggal hardcode basi (<code>422</code>), <code>.env</code> salah.</p>
+              <p><strong>Aksi:</strong> Reset sandbox &amp; pakai <code>daysFromNow()</code>.</p>
+            </div>
+            <div class="card accent-red">
+              <span class="badge b-red">3. APP BUG</span>
+              <h3>Produk Melanggar PRD</h3>
+              <p>Payload Network sudah benar, tapi hitung diskon/status dari server salah.</p>
+              <p><strong>Aksi:</strong> JANGAN ubah <code>expect()</code>! Lapor ke Dev + lampirkan <code>trace.zip</code>.</p>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot">
+          <span>Trace Viewer = Action Log + Before/After DOM + Network + Console</span>
+          <span>Slide 5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 6 -->
+      <section class="slide" aria-labelledby="s6-title">
+        <div>
+          <div class="slide-head">
+            <span class="eyebrow">Diagram 06 · API Layer &amp; Security</span>
+            <span class="session-pill">Sesi 4</span>
+          </div>
+          <h2 id="s6-title">Test Pyramid, JWT Chaining &amp; Status Code Matrix</h2>
+          <p class="subtitle">
+            Uji validasi, RBAC, IDOR, dan aturan hitung di layer API (&lt;100ms), lalu kunci proyek
+            <code>api</code> &amp; <code>chromium</code> di CI dengan cukup 3 GitHub Secrets.
+          </p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Matriks Negative &amp; Security API</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Code</th>
+                    <th scope="col">Arti</th>
+                    <th scope="col">Contoh SUT v2.0</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>401</strong></td>
+                    <td>AuthN gagal</td>
+                    <td>Tanpa token / password salah</td>
+                  </tr>
+                  <tr>
+                    <td><strong>403</strong></td>
+                    <td>RBAC &amp; IDOR</td>
+                    <td><code>APPROVER</code> POST booking / <code>member2</code> intip <code>member1</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>404</strong></td>
+                    <td>Not Found</td>
+                    <td><code>/spaces/tidak-ada</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>409</strong></td>
+                    <td>Conflict</td>
+                    <td>Double-booking slot bersinggungan</td>
+                  </tr>
+                  <tr>
+                    <td><strong>422</strong></td>
+                    <td>Validation</td>
+                    <td>Tanggal lampau / <code>EXPIRED10</code> / reject kosong</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.85rem">
+              <div class="card accent-green">
+                <h3>JWT Auth Chaining</h3>
+                <p><code>POST /auth/login</code> → ambil <code>{ token }</code> → kirim header <code>Authorization: Bearer &lt;token&gt;</code> ke <code>POST /bookings</code> → validasi <code>totalAmount</code> &amp; <code>status</code>!</p>
+              </div>
+              <div class="card accent-red">
+                <h3>Jebakan <code>extraHTTPHeaders</code> Project <code>api</code></h3>
+                <p>Jangan definisikan <code>extraHTTPHeaders</code> baru di dalam project <code>api</code> — Playwright akan <strong>menimpa (overwrite)</strong> <code>X-Sandbox-Id</code> dari top-level!</p>
+              </div>
+              <div class="card accent-orange">
+                <h3>CI Sesi 4 — Cukup 3 GitHub Secrets</h3>
+                <p><code>BASE_URL</code> · <code>SANDBOX_ID</code> · <code>MEMBER1_PASSWORD</code></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot">
+          <span>Step 7 Anti-Hijau Palsu: assert aturan bisnis di JSON body, bukan status 200 saja</span>
+          <span>Slide 6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 7 -->
+      <section class="slide" aria-labelledby="s7-title">
+        <div>
+          <div class="slide-head">
+            <span class="eyebrow">Diagram 07 · Fixtures &amp; Isolasi</span>
+            <span class="session-pill">Sesi 5</span>
+          </div>
+          <h2 id="s7-title">Isolasi Browser vs Backend State &amp; Siklus Custom Fixture</h2>
+          <p class="subtitle">
+            <code>BrowserContext</code> hanya membersihkan cookies/localStorage — isolasi database
+            dijaga oleh <code>X-Sandbox-Id</code> + <code>POST /testing/reset</code> + <code>ctx.dispose()</code>.
+          </p>
+
+          <svg
+            class="diagram-svg"
+            viewBox="0 0 1040 240"
+            role="img"
+            aria-labelledby="svg-s7-title"
+          >
+            <title id="svg-s7-title">
+              Diagram sinkronisasi X-Sandbox-Id antara custom fixture memberApi dan Browser Chromium
+              menuju Space Booking SUT, diikuti siklus setup, use, dan dispose
+            </title>
+            <rect x="14" y="16" width="310" height="110" rx="12" fill="#fef7e6" stroke="#9b6b14" stroke-width="2" />
+            <text x="30" y="42" font-size="13" font-weight="700" fill="#9b6b14">Custom Fixture: memberApi</text>
+            <text x="30" y="64" font-size="11.5" fill="#171918">1. SETUP: newContext({ 'X-Sandbox-Id' })</text>
+            <text x="30" y="82" font-size="11.5" fill="#171918">   → POST /testing/reset → login JWT</text>
+            <text x="30" y="100" font-size="11.5" fill="#166e56" font-weight="700">2. USE: await use(memberCtx)  →  3. dispose()</text>
+
+            <rect x="14" y="142" width="310" height="82" rx="12" fill="#e8f6f1" stroke="#166e56" stroke-width="2" />
+            <text x="30" y="168" font-size="13" font-weight="700" fill="#166e56">Browser Chromium ({ page })</text>
+            <text x="30" y="190" font-size="11.5" fill="#171918">Isolasi cookies/localStorage saja</text>
+            <text x="30" y="208" font-size="11.5" fill="#171918">Kirim X-Sandbox-Id dari playwright.config.ts</text>
+
+            <line x1="324" y1="70" x2="430" y2="108" stroke="#c84b24" stroke-width="2.5" />
+            <line x1="324" y1="180" x2="430" y2="132" stroke="#166e56" stroke-width="2.5" />
+
+            <rect x="434" y="54" width="246" height="128" rx="14" fill="#fdf1eb" stroke="#c84b24" stroke-width="2" />
+            <text x="452" y="84" font-size="13" font-weight="700" fill="#c84b24">Header Sama = Data Sinkron!</text>
+            <text x="452" y="108" font-size="12" font-family="monospace" fill="#171918">X-Sandbox-Id: batch1-budi</text>
+            <text x="452" y="132" font-size="11.5" fill="#525753">Server menyuntikkan</text>
+            <text x="452" y="150" font-size="11" font-family="monospace" fill="#171918">&lt;meta name="twe-sandbox-id"&gt;</text>
+
+            <text x="692" y="124" font-size="22" font-weight="700" fill="#c84b24">→</text>
+
+            <rect x="726" y="42" width="296" height="154" rx="14" fill="#171918" />
+            <text x="746" y="72" font-size="13.5" font-weight="700" fill="#7ce3c1">Space Booking SUT v2.0</text>
+            <text x="746" y="98" font-size="12" fill="#f3f2ed">• Seed booking &gt;= Rp 500rb (&lt;100ms)</text>
+            <text x="746" y="120" font-size="12" fill="#f3f2ed">• APPROVER klik Approve di /approvals</text>
+            <text x="746" y="142" font-size="12" fill="#f3f2ed">• Cross-check API status + Notifikasi</text>
+            <text x="746" y="172" font-size="11" fill="#e7ba73" font-family="monospace">⚠ newContext() WAJIB isi X-Sandbox-Id!</text>
+          </svg>
+        </div>
+        <footer class="slide-foot">
+          <span>Hybrid E2E = Cepat (&lt;100ms setup) + Fokus pada nilai bisnis di UI</span>
+          <span>Slide 7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 8 -->
+      <section class="slide" aria-labelledby="s8-title">
+        <div>
+          <div class="slide-head">
+            <span class="eyebrow">Diagram 08 · AI Code Audit</span>
+            <span class="session-pill">Sesi 5</span>
+          </div>
+          <h2 id="s8-title">6-Point AI Code Audit Checklist (AI Web Free Tier)</h2>
+          <p class="subtitle">
+            AI mempercepat <strong>Step 3 (ngetik draf)</strong>. QA tetap memegang kendali penuh
+            atas <strong>Step 1–2</strong> (konteks PRD) dan <strong>Step 5–7</strong> (debug &amp; audit).
+          </p>
+
+          <div class="grid-3">
+            <div class="card accent-red">
+              <span class="badge b-red">01</span>
+              <h3>Zero Hard-Coded Waits</h3>
+              <p>Nol <code>waitForTimeout()</code> atau sleep manual — wajib auto-wait &amp; web-first assertion.</p>
+            </div>
+            <div class="card">
+              <span class="badge b-orange">02</span>
+              <h3>Semantic Locators First</h3>
+              <p>Prioritaskan <code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code> — buang XPath/CSS class rapuh.</p>
+            </div>
+            <div class="card accent-amber">
+              <span class="badge b-amber">03</span>
+              <h3>No Blind <code>.first()</code></h3>
+              <p>Persempit target lewat <code>.filter({ hasText })</code>, <code>dialog</code>, atau <code>row</code> — bukan menyembunyikan Strict Mode.</p>
+            </div>
+            <div class="card accent-green">
+              <span class="badge b-green">04</span>
+              <h3>Business Assertions</h3>
+              <p>Bukan hijau palsu cek HTTP <code>200</code> — validasi <code>totalAmount</code>, <code>status</code>, pesan error, dan efek samping.</p>
+            </div>
+            <div class="card">
+              <span class="badge b-orange">05</span>
+              <h3>Isolation &amp; Cleanup</h3>
+              <p>Terisolasi lewat <code>X-Sandbox-Id</code> + <code>/testing/reset</code>, dan fixture wajib <code>await ctx.dispose()</code>.</p>
+            </div>
+            <div class="card accent-orange">
+              <span class="badge b-orange">06</span>
+              <h3>Zero Secrets &amp; Dynamic Dates</h3>
+              <p>Kredensial lewat <code>process.env</code> (<code>.env</code> aman di <code>.gitignore</code>) + tanggal via <code>daysFromNow()</code>.</p>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot">
+          <span>Wajib dipakai sebelum commit PR Sesi 5 (AI Web Free Tier Audit)</span>
+          <span>Slide 8 / 8</span>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('slide-counter');
+      const modeBtn = document.getElementById('btn-mode');
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      const printBtn = document.getElementById('btn-print');
+
+      let current = 0;
+
+      function updateView(scrollIntoView = false) {
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle('is-active', idx === current);
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        if (scrollIntoView && !document.body.classList.contains('present-mode')) {
+          slides[current].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function go(delta) {
+        current = Math.max(0, Math.min(slides.length - 1, current + delta));
+        updateView(true);
+      }
+
+      modeBtn.addEventListener('click', () => {
+        const active = document.body.classList.toggle('present-mode');
+        modeBtn.setAttribute('aria-pressed', String(active));
+        modeBtn.textContent = active ? 'Mode Daftar' : 'Mode Presentasi';
+        updateView(false);
+      });
+
+      prevBtn.addEventListener('click', () => go(-1));
+      nextBtn.addEventListener('click', () => go(1));
+      printBtn.addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+          go(1);
+        } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+          go(-1);
+        } else if (event.key === 'Home') {
+          current = 0;
+          updateView(true);
+        } else if (event.key === 'End') {
+          current = slides.length - 1;
+          updateView(true);
+        }
+      });
+
+      updateView(false);
+    </script>
+  </body>
+</html>

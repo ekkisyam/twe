@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
 import type { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,6 @@ import {
   WorkshopApplicationSchema,
   type WorkshopApplicationStatus,
   type WorkshopCodingExperience,
-  type WorkshopDepositPreference,
   type WorkshopQaExperience,
 } from '@/lib/workshop-application';
 import {
@@ -53,15 +52,7 @@ export interface WorkshopApplicationCopy {
   }[];
   motivationLabel: string;
   motivationPlaceholder: string;
-  depositLabel: string;
-  willingLabel: string;
-  willingNote: string;
-  waiverLabel: string;
-  waiverNote: string;
-  waiverReasonLabel: string;
-  waiverReasonPlaceholder: string;
   commitsScheduleLabel: string;
-  commitsAiSubLabel: string;
   submit: string;
   submitting: string;
   helper: string;
@@ -72,9 +63,7 @@ export interface WorkshopApplicationCopy {
     qaExperience: string;
     codingExperience: string;
     motivation: string;
-    depositWaiverReason: string;
     commitsSchedule: string;
-    commitsAiSub: string;
   };
   successTitle: string;
   successMessage: string;
@@ -100,9 +89,7 @@ interface FieldErrors {
   qaExperience?: string | undefined;
   codingExperience?: string | undefined;
   motivation?: string | undefined;
-  depositWaiverReason?: string | undefined;
   commitsSchedule?: string | undefined;
-  commitsAiSub?: string | undefined;
 }
 
 type SubmissionState =
@@ -144,16 +131,22 @@ export function WorkshopApplicationForm({
   testId = 'workshop-application-form',
   className,
 }: WorkshopApplicationFormProps) {
+  const headingId = useId();
   const nameId = useId();
   const emailId = useId();
   const contactId = useId();
   const qaExpId = useId();
   const codingExpId = useId();
   const motivationId = useId();
-  const depositRadioName = useId();
-  const waiverReasonId = useId();
   const scheduleId = useId();
-  const aiSubId = useId();
+
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const contactRef = useRef<HTMLInputElement>(null);
+  const qaExpRef = useRef<HTMLSelectElement>(null);
+  const codingExpRef = useRef<HTMLSelectElement>(null);
+  const motivationRef = useRef<HTMLTextAreaElement>(null);
+  const scheduleRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -161,11 +154,7 @@ export function WorkshopApplicationForm({
   const [qaExperience, setQaExperience] = useState('');
   const [codingExperience, setCodingExperience] = useState('');
   const [motivation, setMotivation] = useState('');
-  const [depositPreference, setDepositPreference] =
-    useState<WorkshopDepositPreference>('WILLING');
-  const [depositWaiverReason, setDepositWaiverReason] = useState('');
   const [commitsSchedule, setCommitsSchedule] = useState(false);
-  const [commitsAiSub, setCommitsAiSub] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [state, setState] = useState<SubmissionState>({ status: 'idle' });
 
@@ -177,6 +166,24 @@ export function WorkshopApplicationForm({
         ? copy.rateLimitError
         : copy.errorMessage
       : null;
+
+  function focusFirstInvalid(errors: FieldErrors) {
+    if (errors.name) {
+      nameRef.current?.focus();
+    } else if (errors.email) {
+      emailRef.current?.focus();
+    } else if (errors.contactHandle) {
+      contactRef.current?.focus();
+    } else if (errors.qaExperience) {
+      qaExpRef.current?.focus();
+    } else if (errors.codingExperience) {
+      codingExpRef.current?.focus();
+    } else if (errors.motivation) {
+      motivationRef.current?.focus();
+    } else if (errors.commitsSchedule) {
+      scheduleRef.current?.focus();
+    }
+  }
 
   function clearFieldError(field: keyof FieldErrors) {
     setFieldErrors((prev) => {
@@ -193,12 +200,8 @@ export function WorkshopApplicationForm({
           return { ...prev, codingExperience: undefined };
         case 'motivation':
           return { ...prev, motivation: undefined };
-        case 'depositWaiverReason':
-          return { ...prev, depositWaiverReason: undefined };
         case 'commitsSchedule':
           return { ...prev, commitsSchedule: undefined };
-        case 'commitsAiSub':
-          return { ...prev, commitsAiSub: undefined };
       }
     });
   }
@@ -210,10 +213,7 @@ export function WorkshopApplicationForm({
     setQaExperience('');
     setCodingExperience('');
     setMotivation('');
-    setDepositPreference('WILLING');
-    setDepositWaiverReason('');
     setCommitsSchedule(false);
-    setCommitsAiSub(false);
     setFieldErrors({});
     setState({ status: 'idle' });
   }
@@ -242,10 +242,10 @@ export function WorkshopApplicationForm({
         ? codingExperience
         : 'none',
       motivation,
-      depositPreference,
-      depositWaiverReason,
+      depositPreference: 'WAIVER_REQUESTED' as const,
+      depositWaiverReason: '',
       commitsSchedule: commitsSchedule as true,
-      commitsAiSub: commitsAiSub as true,
+      commitsAiSub: false,
     };
 
     const parsed = WorkshopApplicationSchema.safeParse(candidatePayload);
@@ -260,23 +260,18 @@ export function WorkshopApplicationForm({
           nextErrors.contactHandle = copy.errors.contactHandle;
         } else if (key === 'motivation' && !nextErrors.motivation) {
           nextErrors.motivation = copy.errors.motivation;
-        } else if (
-          key === 'depositWaiverReason' &&
-          !nextErrors.depositWaiverReason
-        ) {
-          nextErrors.depositWaiverReason = copy.errors.depositWaiverReason;
         } else if (key === 'commitsSchedule' && !nextErrors.commitsSchedule) {
           nextErrors.commitsSchedule = copy.errors.commitsSchedule;
-        } else if (key === 'commitsAiSub' && !nextErrors.commitsAiSub) {
-          nextErrors.commitsAiSub = copy.errors.commitsAiSub;
         }
       }
       setFieldErrors(nextErrors);
+      focusFirstInvalid(nextErrors);
       return;
     }
 
     if (nextErrors.qaExperience || nextErrors.codingExperience) {
       setFieldErrors(nextErrors);
+      focusFirstInvalid(nextErrors);
       return;
     }
 
@@ -320,7 +315,10 @@ export function WorkshopApplicationForm({
       )}
     >
       <div className="mb-5">
-        <h3 className="text-xl font-semibold tracking-[-0.025em] text-[var(--graphite)]">
+        <h3
+          id={headingId}
+          className="text-xl font-semibold tracking-[-0.025em] text-[var(--graphite)]"
+        >
           {copy.formTitle}
         </h3>
         <p className="mt-1.5 text-sm leading-6 text-[var(--muted-graphite)]">
@@ -367,6 +365,7 @@ export function WorkshopApplicationForm({
         </div>
       ) : (
         <form
+          aria-labelledby={headingId}
           onSubmit={(e) => {
             void handleSubmit(e);
           }}
@@ -377,8 +376,12 @@ export function WorkshopApplicationForm({
             <div className="min-w-0 space-y-1.5">
               <Label htmlFor={nameId}>{copy.nameLabel}</Label>
               <Input
+                ref={nameRef}
                 id={nameId}
+                name="name"
                 type="text"
+                autoComplete="name"
+                required
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -387,20 +390,31 @@ export function WorkshopApplicationForm({
                 placeholder={copy.namePlaceholder}
                 disabled={isSubmitting}
                 aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={
+                  fieldErrors.name ? `${nameId}-error` : undefined
+                }
                 className="border-[var(--soft-border)] bg-[var(--paper-surface)] text-[var(--graphite)]"
               />
               {fieldErrors.name && (
-                <p className="text-xs text-[#c74b42]">{fieldErrors.name}</p>
+                <p id={`${nameId}-error`} className="text-xs text-[#c74b42]">
+                  {fieldErrors.name}
+                </p>
               )}
             </div>
 
             <div className="min-w-0 space-y-1.5">
               <Label htmlFor={emailId}>{copy.emailLabel}</Label>
               <Input
+                ref={emailRef}
                 id={emailId}
+                name="email"
                 type="email"
                 inputMode="email"
                 autoComplete="email"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -409,10 +423,15 @@ export function WorkshopApplicationForm({
                 placeholder={copy.emailPlaceholder}
                 disabled={isSubmitting}
                 aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={
+                  fieldErrors.email ? `${emailId}-error` : undefined
+                }
                 className="border-[var(--soft-border)] bg-[var(--paper-surface)] text-[var(--graphite)]"
               />
               {fieldErrors.email && (
-                <p className="text-xs text-[#c74b42]">{fieldErrors.email}</p>
+                <p id={`${emailId}-error`} className="text-xs text-[#c74b42]">
+                  {fieldErrors.email}
+                </p>
               )}
             </div>
           </div>
@@ -420,8 +439,14 @@ export function WorkshopApplicationForm({
           <div className="min-w-0 space-y-1.5">
             <Label htmlFor={contactId}>{copy.contactLabel}</Label>
             <Input
+              ref={contactRef}
               id={contactId}
+              name="contactHandle"
               type="text"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
               value={contactHandle}
               onChange={(e) => {
                 setContactHandle(e.target.value);
@@ -430,10 +455,13 @@ export function WorkshopApplicationForm({
               placeholder={copy.contactPlaceholder}
               disabled={isSubmitting}
               aria-invalid={Boolean(fieldErrors.contactHandle)}
+              aria-describedby={
+                fieldErrors.contactHandle ? `${contactId}-error` : undefined
+              }
               className="border-[var(--soft-border)] bg-[var(--paper-surface)] text-[var(--graphite)]"
             />
             {fieldErrors.contactHandle && (
-              <p className="text-xs text-[#c74b42]">
+              <p id={`${contactId}-error`} className="text-xs text-[#c74b42]">
                 {fieldErrors.contactHandle}
               </p>
             )}
@@ -443,7 +471,10 @@ export function WorkshopApplicationForm({
             <div className="min-w-0 space-y-1.5">
               <Label htmlFor={qaExpId}>{copy.qaExperienceLabel}</Label>
               <select
+                ref={qaExpRef}
                 id={qaExpId}
+                name="qaExperience"
+                required
                 value={qaExperience}
                 onChange={(e) => {
                   setQaExperience(e.target.value);
@@ -451,6 +482,9 @@ export function WorkshopApplicationForm({
                 }}
                 disabled={isSubmitting}
                 aria-invalid={Boolean(fieldErrors.qaExperience)}
+                aria-describedby={
+                  fieldErrors.qaExperience ? `${qaExpId}-error` : undefined
+                }
                 className="h-11 w-full min-w-0 rounded-lg border border-[var(--soft-border)] bg-[var(--paper-surface)] px-3 text-base text-[var(--graphite)] shadow-none outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm"
               >
                 <option value="">{copy.qaExperiencePlaceholder}</option>
@@ -461,7 +495,7 @@ export function WorkshopApplicationForm({
                 ))}
               </select>
               {fieldErrors.qaExperience && (
-                <p className="text-xs text-[#c74b42]">
+                <p id={`${qaExpId}-error`} className="text-xs text-[#c74b42]">
                   {fieldErrors.qaExperience}
                 </p>
               )}
@@ -470,7 +504,10 @@ export function WorkshopApplicationForm({
             <div className="min-w-0 space-y-1.5">
               <Label htmlFor={codingExpId}>{copy.codingExperienceLabel}</Label>
               <select
+                ref={codingExpRef}
                 id={codingExpId}
+                name="codingExperience"
+                required
                 value={codingExperience}
                 onChange={(e) => {
                   setCodingExperience(e.target.value);
@@ -480,6 +517,11 @@ export function WorkshopApplicationForm({
                 }}
                 disabled={isSubmitting}
                 aria-invalid={Boolean(fieldErrors.codingExperience)}
+                aria-describedby={
+                  fieldErrors.codingExperience
+                    ? `${codingExpId}-error`
+                    : undefined
+                }
                 className="h-11 w-full min-w-0 rounded-lg border border-[var(--soft-border)] bg-[var(--paper-surface)] px-3 text-base text-[var(--graphite)] shadow-none outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm"
               >
                 <option value="">{copy.codingExperiencePlaceholder}</option>
@@ -490,7 +532,10 @@ export function WorkshopApplicationForm({
                 ))}
               </select>
               {fieldErrors.codingExperience && (
-                <p className="text-xs text-[#c74b42]">
+                <p
+                  id={`${codingExpId}-error`}
+                  className="text-xs text-[#c74b42]"
+                >
                   {fieldErrors.codingExperience}
                 </p>
               )}
@@ -500,8 +545,11 @@ export function WorkshopApplicationForm({
           <div className="min-w-0 space-y-1.5">
             <Label htmlFor={motivationId}>{copy.motivationLabel}</Label>
             <Textarea
+              ref={motivationRef}
               id={motivationId}
+              name="motivation"
               rows={3}
+              required
               value={motivation}
               onChange={(e) => {
                 setMotivation(e.target.value);
@@ -510,157 +558,57 @@ export function WorkshopApplicationForm({
               placeholder={copy.motivationPlaceholder}
               disabled={isSubmitting}
               aria-invalid={Boolean(fieldErrors.motivation)}
+              aria-describedby={
+                fieldErrors.motivation ? `${motivationId}-error` : undefined
+              }
               className="border-[var(--soft-border)] bg-[var(--paper-surface)] text-[var(--graphite)]"
             />
             {fieldErrors.motivation && (
-              <p className="text-xs text-[#c74b42]">{fieldErrors.motivation}</p>
+              <p
+                id={`${motivationId}-error`}
+                className="text-xs text-[#c74b42]"
+              >
+                {fieldErrors.motivation}
+              </p>
             )}
           </div>
 
-          <fieldset className="space-y-2.5">
-            <legend className="text-sm font-medium text-[var(--graphite)]">
-              {copy.depositLabel}
-            </legend>
-            <div className="grid gap-2.5">
-              <label
-                className={cn(
-                  'flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors',
-                  depositPreference === 'WILLING'
-                    ? 'border-[var(--brand-orange)] bg-[var(--paper-surface)]'
-                    : 'border-[var(--soft-border)] bg-[var(--paper-surface)]/70',
-                )}
-              >
-                <input
-                  type="radio"
-                  name={depositRadioName}
-                  value="WILLING"
-                  checked={depositPreference === 'WILLING'}
-                  onChange={() => {
-                    setDepositPreference('WILLING');
-                    clearFieldError('depositWaiverReason');
-                  }}
-                  disabled={isSubmitting}
-                  className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand-orange-deep)]"
-                />
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium text-[var(--graphite)]">
-                    {copy.willingLabel}
-                  </span>
-                  <span className="mt-0.5 block text-xs leading-5 text-[var(--muted-graphite)]">
-                    {copy.willingNote}
-                  </span>
-                </span>
-              </label>
-
-              <label
-                className={cn(
-                  'flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors',
-                  depositPreference === 'WAIVER_REQUESTED'
-                    ? 'border-[var(--brand-orange)] bg-[var(--paper-surface)]'
-                    : 'border-[var(--soft-border)] bg-[var(--paper-surface)]/70',
-                )}
-              >
-                <input
-                  type="radio"
-                  name={depositRadioName}
-                  value="WAIVER_REQUESTED"
-                  checked={depositPreference === 'WAIVER_REQUESTED'}
-                  onChange={() => setDepositPreference('WAIVER_REQUESTED')}
-                  disabled={isSubmitting}
-                  className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand-orange-deep)]"
-                />
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium text-[var(--graphite)]">
-                    {copy.waiverLabel}
-                  </span>
-                  <span className="mt-0.5 block text-xs leading-5 text-[var(--muted-graphite)]">
-                    {copy.waiverNote}
-                  </span>
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
-          {depositPreference === 'WAIVER_REQUESTED' && (
-            <div className="min-w-0 space-y-1.5 rounded-lg border border-[var(--brand-orange)]/25 bg-[var(--orange-tint)]/35 p-3.5">
-              <Label htmlFor={waiverReasonId}>{copy.waiverReasonLabel}</Label>
-              <Textarea
-                id={waiverReasonId}
-                rows={3}
-                value={depositWaiverReason}
+          <div className="pt-1">
+            <label
+              htmlFor={scheduleId}
+              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-[var(--soft-border)] bg-[var(--paper-surface)] p-3 text-sm leading-6 text-[var(--graphite)]"
+            >
+              <input
+                ref={scheduleRef}
+                id={scheduleId}
+                name="commitsSchedule"
+                type="checkbox"
+                checked={commitsSchedule}
                 onChange={(e) => {
-                  setDepositWaiverReason(e.target.value);
-                  if (fieldErrors.depositWaiverReason) {
-                    clearFieldError('depositWaiverReason');
+                  setCommitsSchedule(e.target.checked);
+                  if (fieldErrors.commitsSchedule) {
+                    clearFieldError('commitsSchedule');
                   }
                 }}
-                placeholder={copy.waiverReasonPlaceholder}
                 disabled={isSubmitting}
-                aria-invalid={Boolean(fieldErrors.depositWaiverReason)}
-                className="border-[var(--soft-border)] bg-[var(--paper-surface)] text-[var(--graphite)]"
+                aria-invalid={Boolean(fieldErrors.commitsSchedule)}
+                aria-describedby={
+                  fieldErrors.commitsSchedule
+                    ? `${scheduleId}-error`
+                    : undefined
+                }
+                className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand-orange-deep)]"
               />
-              {fieldErrors.depositWaiverReason && (
-                <p className="text-xs text-[#c74b42]">
-                  {fieldErrors.depositWaiverReason}
-                </p>
-              )}
-            </div>
-          )}
-
-          <div className="space-y-2.5 pt-1">
-            <div>
-              <label
-                htmlFor={scheduleId}
-                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-[var(--soft-border)] bg-[var(--paper-surface)] p-3 text-sm leading-6 text-[var(--graphite)]"
+              <span>{copy.commitsScheduleLabel}</span>
+            </label>
+            {fieldErrors.commitsSchedule && (
+              <p
+                id={`${scheduleId}-error`}
+                className="mt-1 text-xs text-[#c74b42]"
               >
-                <input
-                  id={scheduleId}
-                  type="checkbox"
-                  checked={commitsSchedule}
-                  onChange={(e) => {
-                    setCommitsSchedule(e.target.checked);
-                    if (fieldErrors.commitsSchedule) {
-                      clearFieldError('commitsSchedule');
-                    }
-                  }}
-                  disabled={isSubmitting}
-                  className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand-orange-deep)]"
-                />
-                <span>{copy.commitsScheduleLabel}</span>
-              </label>
-              {fieldErrors.commitsSchedule && (
-                <p className="mt-1 text-xs text-[#c74b42]">
-                  {fieldErrors.commitsSchedule}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor={aiSubId}
-                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-[var(--soft-border)] bg-[var(--paper-surface)] p-3 text-sm leading-6 text-[var(--graphite)]"
-              >
-                <input
-                  id={aiSubId}
-                  type="checkbox"
-                  checked={commitsAiSub}
-                  onChange={(e) => {
-                    setCommitsAiSub(e.target.checked);
-                    if (fieldErrors.commitsAiSub) {
-                      clearFieldError('commitsAiSub');
-                    }
-                  }}
-                  disabled={isSubmitting}
-                  className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand-orange-deep)]"
-                />
-                <span>{copy.commitsAiSubLabel}</span>
-              </label>
-              {fieldErrors.commitsAiSub && (
-                <p className="mt-1 text-xs text-[#c74b42]">
-                  {fieldErrors.commitsAiSub}
-                </p>
-              )}
-            </div>
+                {fieldErrors.commitsSchedule}
+              </p>
+            )}
           </div>
 
           {formBannerError && (

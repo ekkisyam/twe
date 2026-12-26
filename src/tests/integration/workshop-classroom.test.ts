@@ -48,7 +48,7 @@ async function insertUser(input: {
 describe('Invite-only multi-cohort workshop classroom (local D1)', () => {
   beforeEach(truncateTables);
 
-  test('seeds Batch 1 idempotently with Sesi 0 published and Sesi 1..6 locked', async () => {
+  test('seeds Batch 1 idempotently with Sesi 0 published, Sesi 5 final submission + self-check, and syncContent upsert preserving status', async () => {
     const first = await seedNgulikPlaywrightBatch1();
     expect(first.createdCohort).toBe(true);
     expect(first.createdSessions).toBe(7);
@@ -57,16 +57,54 @@ describe('Invite-only multi-cohort workshop classroom (local D1)', () => {
     const second = await seedNgulikPlaywrightBatch1();
     expect(second.createdCohort).toBe(false);
     expect(second.createdSessions).toBe(0);
+    expect(second.updatedSessions).toBe(0);
     expect(second.createdResources).toBe(0);
     expect(second.cohortId).toBe(first.cohortId);
 
     const detail = await getAdminCohortDetailData('ngulik-playwright-batch-1');
     expect(detail).not.toBeNull();
+    expect(detail?.cohort.referenceRepoUrl).toBe(
+      'https://github.com/ekkisyam/ngulik-playwright-reference',
+    );
     expect(detail?.sessions.length).toBe(7);
     expect(detail?.sessions[0]?.slug).toBe('sesi-0');
     expect(detail?.sessions[0]?.status).toBe('PUBLISHED');
     expect(detail?.sessions[1]?.status).toBe('LOCKED');
-    expect(detail?.sessions[6]?.requiresSelfCheck).toBe(true);
+    expect(detail?.sessions[4]?.practiceSlugs).toEqual([
+      'async-boss',
+      'pw-api-request-recovery',
+    ]);
+    expect(detail?.sessions[5]?.slug).toBe('sesi-5');
+    expect(detail?.sessions[5]?.requiresCiUrl).toBe(true);
+    expect(detail?.sessions[5]?.requiresSelfCheck).toBe(true);
+    expect(detail?.sessions[6]?.slug).toBe('sesi-6');
+    expect(detail?.sessions[6]?.assignmentEnabled).toBe(false);
+
+    // Publish Sesi 1 with a custom meeting URL, then run syncContent: true ->
+    // handouts are synced without clobbering status or meetingUrl.
+    const sesi1 = detail?.sessions[1];
+    if (!sesi1) return;
+    await db
+      .update(workshopSessions)
+      .set({
+        status: 'PUBLISHED',
+        meetingUrl: 'https://meet.google.com/abc-defg-hij',
+        contentMarkdown: 'OLD STALE CONTENT',
+      })
+      .where(eq(workshopSessions.id, sesi1.id));
+
+    const synced = await seedNgulikPlaywrightBatch1({ syncContent: true });
+    expect(synced.updatedCohort).toBe(true);
+    expect(synced.updatedSessions).toBe(7);
+
+    const afterSync = await getAdminCohortDetailData(
+      'ngulik-playwright-batch-1',
+    );
+    const syncedSesi1 = afterSync?.sessions.find((s) => s.slug === 'sesi-1');
+    expect(syncedSesi1?.status).toBe('PUBLISHED');
+    expect(syncedSesi1?.meetingUrl).toBe('https://meet.google.com/abc-defg-hij');
+    expect(syncedSesi1?.contentMarkdown).not.toBe('OLD STALE CONTENT');
+    expect(syncedSesi1?.contentMarkdown).toContain('5 Core Components');
   });
 
   test('enforces invite-only access, lazy email linking, revocation, and admin preview', async () => {
