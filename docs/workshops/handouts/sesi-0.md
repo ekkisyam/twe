@@ -1,8 +1,9 @@
 ## Selamat Datang di Ngulik Playwright — Batch 1
 
-Selamat datang di **Ngulik Playwright** (*Fundamental-First, Built from Scratch*)! Di Sesi 0 ini kita menyiapkan lingkungan kerja teknis, melakukan *pre-cache* browser Chromium, mengenal **Space Booking SUT v2.0**, dan membangun jembatan dari keahlian QA Manual harianmu ke Playwright.
+Selamat datang di **Ngulik Playwright** (*Fundamental-First, Built from Scratch*)! Estimasi **Readiness Gate wajib: ~15 menit** (4 langkah setup di bawah). Bagian **Contekan JS/TS** ada di tab terpisah & bersifat **opsional** — boleh dibaca santai nanti sebelum Sesi 1.
 
-> **Penting:** **Belum perlu menjalankan `npm init playwright@latest` sebelum Sesi 1.** Kita hanya melakukan *pre-cache* binary Chromium di Sesi 0, lalu memulai inisialisasi project Playwright bersama-sama dari folder kosong di Sesi 1 supaya setiap file (`package.json`, `playwright.config.ts`, `.gitignore`) dipahami dari nol.
+> [!IMPORTANT]
+> **Belum perlu menjalankan `npm init playwright@latest` sebelum Sesi 1.** Kita hanya melakukan *pre-cache* binary Chromium di Sesi 0, lalu memulai inisialisasi project Playwright bersama-sama dari folder kosong di Sesi 1 supaya setiap file (`package.json`, `playwright.config.ts`, `.gitignore`) dipahami dari nol.
 
 ---
 
@@ -10,12 +11,15 @@ Selamat datang di **Ngulik Playwright** (*Fundamental-First, Built from Scratch*
 
 Kamu tidak mulai dari nol. **7 Langkah** adalah alur kerja harian QA dari hulu ke hilir; **5 Core Components** adalah 5 mesin di dalam Playwright yang menjalankan Langkah 3 sampai 7:
 
+> [!TIP]
+> **Belum familiar dengan istilah teknis di Zona 2?** Santai saja — itu peta jalan 6 minggu ke depan dan semuanya akan kita bedah pelan-pelan dari nol!
+
 - **Zona 1 — Modal Utamamu dari Manual QA:**
-  1. **Requirement analysis** — baca PRD, aturan bisnis (`>= Rp 500.000`, voucher, RBAC/IDOR), dan Swagger `/docs`.
+  1. **Requirement analysis** — baca **PRD** (dokumen aturan bisnis seperti `>= Rp 500.000`, voucher, hak akses antar role) dan **Swagger `/docs`** (halaman daftar endpoint API aplikasi latihan).
   2. **Writing tests** — rumuskan skenario positive, negative, boundary, dan security sebelum menulis 1 baris kode pun.
 - **Zona 2 — Translasi ke Playwright (6 Minggu Ini):**
   3. **Create automation test** — `#2 Driver`, `#3 Assertions`, `#4 Fixtures` (+ `helpers/`, `pages/`).
-  4. **Execute tests** — `#1 Test Runner` (UI Mode, multi-project, GitHub Actions CI).
+  4. **Execute tests** — `#1 Test Runner` (UI Mode, multi-project, dan **CI** = *Continuous Integration*, komputer otomatis gratis di GitHub yang menjalankan test saat kode di-push).
   5. **Debug failing tests** — `#5 Debugger & Observability` (UI Mode, Trace Viewer, CI Artifacts).
   6. **Fix failing tests** — Triage akar masalah: *Test Bug* · *Data/Env Bug* · atau *App Bug*.
   7. **Passed tests** — *Trustworthy Green* (assertion bisnis valid + repeatable + CI hijau).
@@ -30,15 +34,20 @@ Pastikan 3 alat inti berikut terpasang di laptopmu:
 
 1. **Node.js 22+ (LTS):** Unduh dari [nodejs.org](https://nodejs.org) (pilih versi LTS 22+).
 2. **VS Code:** Unduh dari [code.visualstudio.com](https://code.visualstudio.com).
-3. **Git + Akun GitHub:** Unduh Git dari [git-scm.com](https://git-scm.com) (pengguna Windows otomatis mendapat **Git Bash**), dan pastikan punya akun [github.com](https://github.com).
+3. **Git + Akun GitHub:** Unduh Git dari [git-scm.com](https://git-scm.com) (saat install di Windows cukup klik **Next** terus dengan pengaturan bawaan; pengguna Windows otomatis mendapat **Git Bash**), dan pastikan punya akun [github.com](https://github.com).
 
-Verifikasi di terminal VS Code (`Ctrl + \`` / `Cmd + \``):
+Buka terminal di VS Code lewat menu atas **Terminal → New Terminal** (atau tekan `Ctrl + \`` di Windows maupun macOS — tombol backtick `` ` `` ada di sebelah kiri angka `1`), lalu verifikasi:
 
 ```bash
 node -v        # wajib v22.x atau lebih baru
 npm -v         # minimal 10.x
 git --version  # git version 2.x
 ```
+
+> [!NOTE]
+> **Catatan Windows & macOS:**
+> - **Windows:** Jika muncul error `'node' is not recognized...` atau `'git' is not recognized...`, **tutup total VS Code lalu buka kembali** supaya VS Code membaca instalasi baru.
+> - **macOS:** Jika `git --version` memunculkan popup *Install Command Line Developer Tools*, klik **Install** dan tunggu selesai (~5–15 menit).
 
 ### Langkah 2 — Khusus Pengguna Windows (Cek PowerShell `ExecutionPolicy`)
 
@@ -48,48 +57,57 @@ Jika menjalankan `npm -v` atau `npx` di PowerShell Windows memunculkan error mer
   ```powershell
   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
   ```
+  *(Jika muncul konfirmasi `[Y] Yes / [N] No`, ketik **`Y`** lalu tekan Enter.)*
 - **Opsi B:** Ganti default terminal di VS Code ke **Git Bash** (klik panah di sebelah tombol `+` pada panel Terminal → pilih `Git Bash`).
 
 ### Langkah 3 — Pre-Cache Browser Chromium (Wajib Sebelum Sesi 1!)
 
-Jalankan perintah berikut **di luar folder project** (bebas dari folder mana saja) agar binary Chromium (~150–250 MB) sudah tersimpan di cache OS laptopmu sebelum Sesi 1 dimulai:
+Jalankan perintah berikut langsung di terminal VS Code (bebas dari folder mana saja) agar binary Chromium (~150–250 MB) sudah tersimpan di cache OS laptopmu sebelum Sesi 1 dimulai:
 
 ```bash
 npx playwright@latest install chromium
 ```
 
-> **Kenapa dilakukan di Sesi 0?** Supaya saat 10 peserta menjalankan `npm init playwright@latest` secara bersamaan di Sesi 1, tidak ada yang habis waktu menunggu download browser. Cukup `chromium` dulu (tidak perlu download Firefox/WebKit).
+> [!TIP]
+> **Tips:** Jika terminal bertanya `Ok to proceed? (y)`, ketik **`y`** lalu tekan Enter dan tunggu download selesai (~1–3 menit). Cukup `chromium` dulu (tidak perlu Firefox/WebKit).
 
 ### Langkah 4 — Buat Repo GitHub Pertama & `git push`
 
-1. Login ke GitHub → klik **New Repository** → beri nama `ngulik-playwright-<nama>` (contoh: `ngulik-playwright-budi`), pilih **Public**, jangan centang *Initialize with README* dulu (biar belajar dari nol).
-2. Di laptopmu, jalankan perintah berikut (ganti nama, email, dan `<username>`):
+1. Login ke GitHub → klik **New Repository** → beri nama **`space-booking-playwright-e2e`** *(nama yang langsung jelas saat dibuka HR/Hiring Manager di GitHub portofoliomu!)*, pilih **Public**, dan **jangan centang *Add README*** (kita buat sendiri biar belajar dari nol).
+2. Di terminal VS Code, jalankan perintah berikut:
 
 ```bash
 git config --global user.name "Nama Lengkapmu"
 git config --global user.email "email-github@contoh.com"
 
-mkdir ngulik-playwright-budi
-cd ngulik-playwright-budi
+mkdir space-booking-playwright-e2e
+cd space-booking-playwright-e2e
 git init -b main
 ```
 
-3. Buat file `README.md` berisi perkenalan singkat (nama, peran QA saat ini, dan 1 target utamamu di Batch 1), lalu commit & push:
+3. **Buka folder tersebut di VS Code:** klik menu **File → Open Folder...** → pilih folder `space-booking-playwright-e2e` yang baru dibuat.
+4. Di panel kiri VS Code (Explorer), klik ikon **New File** → beri nama persis **`README.md`** *(pastikan tidak tersimpan sebagai `README.md.txt`!)* → isi perkenalan singkat (nama, peran QA saat ini, 1 target utamamu di Batch 1), **hasil `node -v`**, dan baris **`Chromium pre-cache: DONE`**. Simpan dengan `Ctrl + S` / `Cmd + S`.
+5. Buka terminal lagi di VS Code (**Terminal → New Terminal**), lalu commit & push (hapus tanda `<` dan `>` saat mengganti `<username>`):
 
 ```bash
 git add README.md
-git commit -m "chore: init repo ngulik playwright batch 1"
-git remote add origin https://github.com/<username>/ngulik-playwright-<nama>.git
+git commit -m "chore: init repo space-booking-playwright-e2e"
+git remote add origin https://github.com/<username>/space-booking-playwright-e2e.git
 git push -u origin main
 ```
 
-4. Kirim link repository tersebut pada form **Readiness Gate** di bagian bawah halaman ini.
+> [!IMPORTANT]
+> **Login GitHub saat `git push` Pertama (Wajib Tahu!):**
+> - **Windows:** Saat popup **Git Credential Manager** muncul (cek taskbar jika tertutup di belakang VS Code), klik **Sign in with your browser** → klik **Authorize**.
+> - **macOS (atau jika diminta Username/Password di terminal):** GitHub sudah **tidak menerima password akun biasa** di terminal. Cara termudah: klik ikon profil akun di pojok kiri bawah VS Code → pilih **Sign in with GitHub** → lalu jalankan `git push -u origin main` lagi (atau klik tombol **Publish Branch** di tab Source Control VS Code).
+
+6. Refresh halaman repo di GitHub untuk memastikan `README.md` sudah tampil, lalu kirim **link repository tersebut** pada form **Readiness Gate** di bagian bawah halaman ini.
 
 ---
 
 ## Peta Ringkas: Space Booking SUT v2.0
 
-Seluruh latihan live dan proyek akhir memakai aplikasi full-stack **TWE Space** (*same-origin* Web UI + REST API + Swagger Docs):
+Seluruh latihan live dan proyek akhir memakai aplikasi full-stack **TWE Space** (*same-origin* = Web UI, REST API, dan Swagger berada di 1 domain yang sama):
 
 - **Web UI & Base URL:** `https://labs.testingwithekki.com`
 - **Swagger API Contract:** `https://labs.testingwithekki.com/docs`
@@ -107,13 +125,16 @@ Seluruh latihan live dan proyek akhir memakai aplikasi full-stack **TWE Space** 
 
 1. `/login` & `/register` — form autentikasi + toggle `Tampilkan password`.
 2. `/spaces` — katalog **12 ruang** di 4 kota (`Jakarta`, `Bandung`, `Yogyakarta`, `Surabaya`), paginasi 6 item/halaman, filter & Slide-Over Booking Drawer.
-3. `/spaces/:id` — detail ruang, breadcrumb, dan **Slot Availability Checker**.
+3. `/spaces/:id` — detail ruang (`:id` adalah penanda ID ruang, contoh `/spaces/space-jkt-merdeka`), breadcrumb, dan **Slot Availability Checker**.
 4. `/bookings` — daftar booking saya, 5 status filter tabs, modal detail/cancel, panel notifikasi, dan panel **Riwayat Saldo**.
 5. `/approvals` — dashboard khusus `APPROVER` lengkap dengan pencarian pengajuan & modal Reject.
 
-> **Isolasi Data Pribadi:** Cek `X-Sandbox-Id` pribadimu di kartu **Setup Pribadi** pada halaman utama Cohort (misal `batch1-budi`). Setiap request dengan header tersebut mendapatkan database ruang latihan terpisah yang bisa di-reset instan (<100ms) lewat `POST /testing/reset`.
+> [!NOTE]
+> **Isolasi Data Pribadi:** Cek `X-Sandbox-Id` pribadimu di kartu **Setup Pribadi** pada halaman utama Cohort (misal `batch1-budi`). Saat membuka `https://labs.testingwithekki.com` manual di Chrome biasa, kamu memakai ruang demo bersama (`default`). Begitu test dijalankan lewat **Playwright**, `extraHTTPHeaders` di `playwright.config.ts` otomatis menyisipkan `X-Sandbox-Id` ke **baik browser Chromium (Web UI) maupun API** — sehingga datamu 100% terpisah dan bisa di-reset instan (<100ms) lewat `POST /testing/reset`.
 
 ---
+
+<!-- OPTIONAL_TAB: Contekan JS/TS (Opsional) -->
 
 ## JS/TS Basics Survival Guide untuk QA
 
@@ -156,13 +177,14 @@ test('login berhasil', async ({ page }) => {
   await page.goto('/login');
 });
 
-const body = await loginRes.json();
+const body = { token: 'eyJ...', role: 'MEMBER' };
 const { token } = body; // sama dengan: const token = body.token;
 ```
 
 ### 4. Function & Arrow Function (`() => {}`)
 
 ```ts
+// Tidak perlu hafal rumus tanggal ini — cukup tahu fungsinya menghasilkan 'YYYY-MM-DD'
 function daysFromNow(days: number): string {
   const target = new Date();
   target.setDate(target.getDate() + days);
@@ -174,6 +196,11 @@ test('katalog ruang tampil', async ({ page }) => {
   await page.goto(`/spaces?date=${bookingDate}`);
 });
 ```
+
+> [!TIP]
+> **Bonus Mini — Backtick (`` `...` ``), `Date.now()`, dan Pola Teks / RegEx (`/.../`):**
+> - **Backtick `` `...` ``** (tombol di kiri angka `1`) bisa menyisipkan variabel lewat `${...}`, contoh: `` `Bearer ${token}` `` atau `` `member+${Date.now()}@twe.test` `` (`Date.now()` menghasilkan angka unik milidetik). Hati-hati: petik biasa `'...'` **tidak** bisa menyisipkan variabel!
+> - **RegEx `/.../`** mencocokkan pola teks secara fleksibel: `/\/spaces$/` berarti URL berakhir dengan `/spaces`; huruf `i` di `/kedaluwarsa/i` berarti tidak peduli huruf besar/kecil.
 
 ### 5. `async` / `await` (Paling Penting di Playwright!)
 
@@ -216,7 +243,7 @@ interface BookingPayload {
 
 Anggap TypeScript sebagai **pemeriksa ejaan otomatis** di VS Code agar typo nama field atau argumen langsung ketahuan sebelum test dijalankan.
 
-### Ringkasan Cepat "Baca 1 Baris Test Playwright"
+### Ringkasan Cepat "Membaca 1 Blok Test Playwright"
 
 ```ts
 import { test, expect } from '@playwright/test';
@@ -224,6 +251,8 @@ import { test, expect } from '@playwright/test';
 test('member bisa login', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('Email').fill('member1@twe.test');
+  await page.getByLabel('Password', { exact: true }).fill('Password123!');
+  await page.getByRole('button', { name: 'Masuk' }).click();
   await expect(page).toHaveURL(/\/spaces$/);
 });
 ```
@@ -233,3 +262,20 @@ test('member bisa login', async ({ page }) => {
 - `async ({ page }) => { ... }` → arrow function menerima tab browser (`page`).
 - `await page...` → perintah ke **#2 Driver**.
 - `await expect(...)` → web-first auto-retrying **#3 Assertions**.
+
+---
+
+## Latihan Interaktif Opsional di TestingWithEkki (`/id/practice`)
+
+> [!NOTE]
+> **100% opsional** (pemanasan mandiri di browser tanpa install apa pun, bukan syarat wajib kelas):
+
+| Topik | Challenge & Link Langsung | Paling Membantu Untuk |
+| :--- | :--- | :--- |
+| **Variabel & Tipe Data** | [`js-variables-types`](/id/practice/js-variables-types) | Sesi 1 (`const` vs `let`, `string`/`number`/`boolean`) |
+| **Object (Test Data JSON)** | [`js-objects-for-tests`](/id/practice/js-objects-for-tests) | Sesi 1 & 4 (payload `POST /bookings`, response JSON) |
+| **Array (Daftar Data)** | [`js-arrays-test-data`](/id/practice/js-arrays-test-data) | Sesi 4 (validasi list `body.items`) |
+| **Function & Tipe Fungsi** | [`js-functions-basics`](/id/practice/js-functions-basics) · [`ts-function-types`](/id/practice/ts-function-types) | Sesi 1 & 3 (callback `test()`, helper function) |
+| **Destructuring** | [`js-destructuring`](/id/practice/js-destructuring) | Sesi 1 & 4 (`{ page }`, `const { token } = body`) |
+| **`async` / `await`** | [`async-await-basics`](/id/practice/async-await-basics) | Sesi 1–5 (anti lupa `await` & race condition) |
+| **Dasar TypeScript & `interface`** | [`ts-type-annotations`](/id/practice/ts-type-annotations) · [`ts-interfaces-basics`](/id/practice/ts-interfaces-basics) | Sesi 3 & 4 (autocomplete & kontrak payload API) |

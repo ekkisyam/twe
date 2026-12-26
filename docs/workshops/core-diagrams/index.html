@@ -574,6 +574,17 @@
               <p><em>Sesi 1, 3, 5</em></p>
             </div>
           </div>
+          <div class="card" style="margin-top: 0.9rem; background: #faf9f6">
+            <p style="font-size: 0.85rem; margin: 0">
+              <strong>Peta 7-Step × 5 Core Components:</strong>
+              Step 1–2 (Manual QA: PRD &amp; Skenario) →
+              Step 3 Create (<code>#2 Driver</code> + <code>#3 Assertions</code> + <code>#4 Fixtures</code>) →
+              Step 4 Execute (<code>#1 Runner</code>) →
+              Step 5 Debug (<code>#5 Debugger</code>) →
+              Step 6 Fix (Triage) →
+              Step 7 Passed (<code>#1</code> + <code>#3</code>).
+            </p>
+          </div>
         </div>
         <footer class="slide-foot">
           <span>5 Core Components = Mesin Playwright untuk Langkah 3–7</span>
@@ -588,25 +599,26 @@
             <span class="eyebrow">Diagram 03 · Built from Scratch</span>
             <span class="session-pill">Sesi 1</span>
           </div>
-          <h2 id="s3-title">Anatomi Project <code>npm init playwright@latest</code></h2>
+          <h2 id="s3-title">Peta Folder dari Sesi 1 sampai Portofolio Akhir Sesi 5</h2>
           <p class="subtitle">
-            Kita mulai dari folder kosong (dengan Chromium sudah di-cache di Sesi 0) agar kamu tahu
-            alasan keberadaan setiap file.
+            Kita mulai dari folder kosong (dengan Chromium sudah di-cache di Sesi 0). Folder bertanda
+            <em>(Sesi 3–5)</em> ditambahkan bertahap — wajar jika belum muncul di Sesi 1!
           </p>
 
           <div class="grid-2">
-            <div class="code-box">ngulik-playwright-&lt;nama&gt;/
-├── package.json            ← daftar dependensi &amp; scripts
-├── package-lock.json       ← kunci versi biar lokal = CI
-├── playwright.config.ts    ← pusat kendali #1 Test Runner
-├── tests/
-│   ├── web/                ← skenario Chromium (Sesi 1–3, 5)
-│   └── api/                ← skenario REST API (Sesi 4)
-├── helpers/                ← fungsi reusable (Sesi 3)
-├── pages/                  ← POM minimalis (Sesi 3)
-├── fixtures/               ← custom fixture memberApi (Sesi 5)
-├── .env.example            ← template aman (masuk Git)
-└── .gitignore              ← blokir .env, report, node_modules</div>
+            <div class="code-box">space-booking-playwright-e2e/
+├── package.json            ← [Sesi 1] daftar dependensi &amp; scripts
+├── package-lock.json       ← [Sesi 1] kunci versi biar lokal = CI
+├── playwright.config.ts    ← [Sesi 1] pusat kendali #1 Test Runner
+├── tests/                  ← [Sesi 1] folder skenario awal
+│   ├── web/                ← [Sesi 3] skenario Chromium (pindahan)
+│   └── api/                ← [Sesi 4] skenario REST API
+├── helpers/                ← [Sesi 3] fungsi reusable
+├── pages/                  ← [Sesi 3] POM minimalis
+├── fixtures/               ← [Sesi 5] custom fixture memberApi
+├── .env.example            ← [Sesi 4] template aman (masuk Git)
+└── .gitignore              ← [Sesi 1] blokir report &amp; node_modules
+                              (tambah .env manual di Sesi 4!)</div>
             <div style="display: flex; flex-direction: column; gap: 0.85rem">
               <div class="card accent-orange">
                 <h3>Kenapa Chromium Dulu?</h3>
@@ -665,7 +677,7 @@
                   <tr>
                     <td><strong>2</strong></td>
                     <td><code>getByLabel()</code></td>
-                    <td>Input form ber-<code>&lt;label&gt;</code></td>
+                    <td>Input form berlabel (Email, Tanggal, dll.)</td>
                   </tr>
                   <tr>
                     <td><strong>3</strong></td>
@@ -695,6 +707,13 @@ await expect(drawer.getByRole('status')).toContainText('CONFIRMED');
 expect(await drawer.getByRole('status').isVisible()).toBe(true);</div>
               </div>
             </div>
+          </div>
+          <div class="card" style="margin-top: 0.85rem; background: #faf9f6">
+            <p style="font-size: 0.82rem; margin: 0">
+              <strong>6 Cek Actionability Otomatis (sebelum klik/isi):</strong>
+              1) Terpasang (<em>attached</em>) · 2) Terlihat (<em>visible</em>) · 3) Stabil/tak bergerak (<em>stable</em>) ·
+              4) Tak tertutup popup (<em>receives events</em>) · 5) Aktif (<em>enabled</em>) · 6) Bisa diketik (<em>editable</em>).
+            </p>
           </div>
         </div>
         <footer class="slide-foot">
@@ -781,7 +800,7 @@ expect(await drawer.getByRole('status').isVisible()).toBe(true);</div>
                 <tbody>
                   <tr>
                     <td><strong>401</strong></td>
-                    <td>AuthN gagal</td>
+                    <td>Belum/Gagal Login (AuthN)</td>
                     <td>Tanpa token / password salah</td>
                   </tr>
                   <tr>
@@ -817,8 +836,11 @@ expect(await drawer.getByRole('status').isVisible()).toBe(true);</div>
                 <p>Jangan definisikan <code>extraHTTPHeaders</code> baru di dalam project <code>api</code> — Playwright akan <strong>menimpa (overwrite)</strong> <code>X-Sandbox-Id</code> dari top-level!</p>
               </div>
               <div class="card accent-orange">
-                <h3>CI Sesi 4 — Cukup 3 GitHub Secrets</h3>
-                <p><code>BASE_URL</code> · <code>SANDBOX_ID</code> · <code>MEMBER1_PASSWORD</code></p>
+                <h3>Test Pyramid &amp; CI (3 GitHub Secrets)</h3>
+                <p style="font-size: 0.8rem; margin-bottom: 0.35rem">
+                  ▲ <strong>Web UI</strong> (sedikit · alur kritis) &nbsp;/&nbsp; <strong>███ API Base</strong> (banyak · &lt;100ms)
+                </p>
+                <p>Secrets: <code>BASE_URL</code> · <code>SANDBOX_ID</code> · <code>MEMBER1_PASSWORD</code></p>
               </div>
             </div>
           </div>

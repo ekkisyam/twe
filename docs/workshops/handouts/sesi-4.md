@@ -9,6 +9,29 @@ Setelah sesi ini selesai, kamu mampu:
 
 ---
 
+## Checklist Pra-Sesi 3 Menit (Wajib Sebelum Sesi 4 Dimulai!)
+
+1. Pastikan PR Sesi 3 sudah di-merge ke `main`, lalu jalankan: `git checkout main && git pull origin main && git checkout -b feat/api-and-ci`.
+2. Install paket `dotenv` (`-D` artinya dipasang sebagai alat bantu development/testing di `package.json`):
+   ```bash
+   npm install -D dotenv
+   ```
+3. **Buat `.env` dan `.env.example` langsung di VS Code** (klik kanan area kosong panel kiri Explorer → **New File** → ketik persis `.env`). Jangan lewat Windows Explorer/Notepad!
+4. **WAJIB:** Buka file **`.gitignore`** di VS Code dan **tambahkan 1 baris baru di paling bawah**: `.env`, lalu simpan. Cek `git status` — pastikan hanya `.env.example` yang muncul, sedangkan `.env` **tidak** tampil!
+
+---
+
+## Kamus Cepat API & CI (Khusus yang Baru Pertama Sentuh API)
+
+- **REST API:** Jalur komunikasi data langsung ke server tanpa membuka browser (<100ms per test).
+- **`GET` vs `POST`:** `GET` untuk membaca/mengambil data; `POST` untuk mengirim/membuat data baru.
+- **`headers` vs `data` (Payload JSON):** `headers` ibarat amplop/kartu identitas (`X-Sandbox-Id`, `Authorization`); `data` adalah isi surat berformat JSON `{ key: value }`.
+- **JWT & `Authorization: Bearer <token>`:** Login ibarat menukar KTP di resepsionis untuk mendapat kartu akses (`token`), lalu kartu itu wajib ditunjukkan lewat header `Bearer <token>` di request berikutnya.
+- **AuthN vs AuthZ (`401` vs `403`):** *Authentication* (`401`) = kamu siapa / sudah login belum? *Authorization* (`403`) = kamu boleh gak? (**RBAC** = beda peran Member vs Approver; **IDOR** = beda pemilik data).
+- **GitHub Actions CI:** Laptop otomatis gratis milik GitHub yang menjalankan seluruh test kamu setiap kali `git push` atau buka PR.
+
+---
+
 ## Test Pyramid & Anti-Hijau Palsu (Step 7)
 
 Tidak semua aturan bisnis perlu diuji lewat klik browser yang lambat:
@@ -16,19 +39,16 @@ Tidak semua aturan bisnis perlu diuji lewat klik browser yang lambat:
 - **Uji di Layer API (`--project=api`):** Validasi input (`422`), aturan diskon/voucher, anti double-booking (`409`), batas role RBAC & IDOR (`403`), token invalid (`401`), dan filter/paginasi katalog. Eksekusi puluhan skenario selesai dalam **< 2 detik**!
 - **Uji di Layer Web UI (`--project=chromium`):** Alur kritis user lintas halaman, interaksi form/drawer/modal, pesan feedback visual (`role="status"` / `role="alert"`), dan integrasi frontend ↔ backend.
 
+> [!IMPORTANT]
 > **Anti-Hijau Palsu:** Jangan pernah berhenti di `expect(res.status()).toBe(201)` saja! Selalu validasi aturan bisnis di body JSON (`totalAmount`, `status`, `bookingCode`, `discount`, atau pesan error spesifik) supaya status **Passed** benar-benar jujur membuktikan perilaku sistem.
 
 ---
 
 ## Setup `.env`, `dotenv` & Runner Multi-Project
 
-Install `dotenv`:
+*(Jika sudah menjalankan Checklist Pra-Sesi di atas, kamu bisa langsung salin isi `.env` & perbarui `playwright.config.ts`.)*
 
-```bash
-npm install -D dotenv
-```
-
-Buat file **`.env`** di root repo (pastikan `.env` terdaftar di **`.gitignore`** agar **tidak pernah** ter-commit!) dan **`.env.example`** (aman di-commit sebagai template):
+Isi file **`.env`** di root repo (**pastikan `.env` sudah ditambahkan ke `.gitignore` agar tidak pernah ter-commit!**) dan buat **`.env.example`** dengan isi template tanpa secret asli (aman di-commit):
 
 ```env
 # .env (JANGAN di-commit ke Git!)
@@ -48,13 +68,15 @@ Perbarui **`playwright.config.ts`** menjadi 2 project terpisah (`api` & `chromiu
 import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
 
-const BASE_URL = process.env.BASE_URL ?? 'https://labs.testingwithekki.com';
-const SANDBOX_ID = process.env.SANDBOX_ID ?? 'batch1-lokal';
+// Operator '||' = pakai nilai cadangan jika env kosong ("") atau belum diset
+const BASE_URL = process.env.BASE_URL || 'https://labs.testingwithekki.com';
+const SANDBOX_ID = process.env.SANDBOX_ID || 'batch1-lokal';
 
 export default defineConfig({
   testDir: './tests',
+  forbidOnly: Boolean(process.env.CI), // cegah test.only() lolos ke CI
   workers: 1,
-  retries: process.env.CI ? 1 : 0,
+  retries: process.env.CI ? 1 : 0, // jika di CI retry 1×, jika di lokal 0×
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: BASE_URL,
@@ -67,17 +89,18 @@ export default defineConfig({
   projects: [
     {
       name: 'api',
-      testMatch: /tests\/api\/.*\.spec\.ts/,
+      testMatch: /tests\/api\/.*\.spec\.ts/, // cocokkan semua *.spec.ts di folder tests/api/
     },
     {
       name: 'chromium',
-      testMatch: /tests\/web\/.*\.spec\.ts/,
+      testMatch: /tests\/web\/.*\.spec\.ts/, // cocokkan semua *.spec.ts di folder tests/web/
       use: { ...devices['Desktop Chrome'] },
     },
   ],
 });
 ```
 
+> [!WARNING]
 > **PERINGATAN PLAYWRIGHT PENTING (`extraHTTPHeaders`):**
 > **Jangan** menambahkan blok `use: { extraHTTPHeaders: { Accept: 'application/json' } }` di dalam project `api`! Di Playwright, `extraHTTPHeaders` di level project **menimpa (*overwrite*)** top-level `use.extraHTTPHeaders` (bukan *merge*), sehingga header `X-Sandbox-Id` hilang diam-diam dan 10 peserta akan saling tabrakan di sandbox `"default"`. Space Booking SUT v2.0 sudah otomatis mengembalikan JSON untuk `APIRequestContext` tanpa perlu override header `Accept`.
 
@@ -104,18 +127,18 @@ Seluruh respon error dari SUT v2.0 memakai struktur konsisten `{ message: string
 
 ---
 
-## Contoh Kode Utuh: `tests/api/bookings-api.spec.ts`
+## Contoh Kode `We Do`: `tests/api/bookings-api.spec.ts`
 
 ```ts
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import { daysFromNow } from '../../helpers/date.helper';
 
-const MEMBER1_EMAIL = process.env.MEMBER1_EMAIL ?? 'member1@twe.test';
-const MEMBER1_PASSWORD = process.env.MEMBER1_PASSWORD ?? 'Password123!';
-const MEMBER2_EMAIL = process.env.MEMBER2_EMAIL ?? 'member2@twe.test';
-const MEMBER2_PASSWORD = process.env.MEMBER2_PASSWORD ?? 'Password123!';
-const APPROVER_EMAIL = process.env.APPROVER_EMAIL ?? 'approver@twe.test';
-const APPROVER_PASSWORD = process.env.APPROVER_PASSWORD ?? 'Password123!';
+const MEMBER1_EMAIL = process.env.MEMBER1_EMAIL || 'member1@twe.test';
+const MEMBER1_PASSWORD = process.env.MEMBER1_PASSWORD || 'Password123!';
+const MEMBER2_EMAIL = process.env.MEMBER2_EMAIL || 'member2@twe.test';
+const MEMBER2_PASSWORD = process.env.MEMBER2_PASSWORD || 'Password123!';
+const APPROVER_EMAIL = process.env.APPROVER_EMAIL || 'approver@twe.test';
+const APPROVER_PASSWORD = process.env.APPROVER_PASSWORD || 'Password123!';
 
 async function loginToken(request: APIRequestContext, email: string, password: string): Promise<string> {
   const res = await request.post('/auth/login', { data: { email, password } });
@@ -136,6 +159,7 @@ test.describe('Space Booking REST API Suite', () => {
 
     const body = (await res.json()) as { items: Array<{ city: string; capacity: number }> };
     expect(body.items.length).toBeGreaterThan(0);
+    // for...of = periksa setiap ruang di dalam array body.items satu per satu
     for (const space of body.items) {
       expect(space.city).toBe('Jakarta');
       expect(space.capacity).toBeGreaterThanOrEqual(6);
@@ -146,7 +170,7 @@ test.describe('Space Booking REST API Suite', () => {
     const token = await loginToken(request, MEMBER1_EMAIL, MEMBER1_PASSWORD);
 
     const createRes = await request.post('/bookings', {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${token}` }, // wajib pakai backtick!
       data: {
         spaceId: 'space-jkt-merdeka', // Rp 150.000/jam × 2 jam = Rp 300.000
         date: daysFromNow(7),
@@ -167,105 +191,36 @@ test.describe('Space Booking REST API Suite', () => {
     expect(booking.status).toBe('CONFIRMED'); // < Rp 500.000 langsung CONFIRMED
   });
 
-  test('3. Negative 401 — akses GET /bookings tanpa token ditolak', async ({ request }) => {
-    const res = await request.get('/bookings');
-    expect(res.status()).toBe(401);
-    const body = await res.json();
-    expect(body.message).toBeTruthy();
-  });
-
-  test('4. Negative 409 — double-booking slot bersinggungan ditolak', async ({ request }) => {
-    const token = await loginToken(request, MEMBER1_EMAIL, MEMBER1_PASSWORD);
-    const bookingDate = daysFromNow(8);
-
-    const first = await request.post('/bookings', {
-      headers: { Authorization: `Bearer ${token}` },
-      data: {
-        spaceId: 'space-jkt-merdeka',
-        date: bookingDate,
-        startTime: '10:00',
-        endTime: '12:00',
-        attendees: 3,
-      },
-    });
-    expect(first.status()).toBe(201);
-
-    const clash = await request.post('/bookings', {
-      headers: { Authorization: `Bearer ${token}` },
-      data: {
-        spaceId: 'space-jkt-merdeka',
-        date: bookingDate,
-        startTime: '11:00',
-        endTime: '13:00',
-        attendees: 3,
-      },
-    });
-    expect(clash.status()).toBe(409);
-  });
-
-  test('5. Negative 422 — booking tanggal masa lalu ditolak', async ({ request }) => {
-    const token = await loginToken(request, MEMBER1_EMAIL, MEMBER1_PASSWORD);
-
-    const res = await request.post('/bookings', {
-      headers: { Authorization: `Bearer ${token}` },
-      data: {
-        spaceId: 'space-jkt-merdeka',
-        date: '2020-01-10',
-        startTime: '09:00',
-        endTime: '11:00',
-        attendees: 2,
-      },
-    });
-    expect(res.status()).toBe(422);
-    const body = await res.json();
-    expect(body.errors?.date).toBeTruthy();
-  });
-
-  test('6. Security 403 — RBAC (APPROVER buat booking) & IDOR (member2 intip member1)', async ({ request }) => {
-    const member1Token = await loginToken(request, MEMBER1_EMAIL, MEMBER1_PASSWORD);
-    const member2Token = await loginToken(request, MEMBER2_EMAIL, MEMBER2_PASSWORD);
-    const approverToken = await loginToken(request, APPROVER_EMAIL, APPROVER_PASSWORD);
-
-    // RBAC: APPROVER tidak boleh POST /bookings
-    const rbacRes = await request.post('/bookings', {
-      headers: { Authorization: `Bearer ${approverToken}` },
-      data: {
-        spaceId: 'space-jkt-merdeka',
-        date: daysFromNow(9),
-        startTime: '09:00',
-        endTime: '10:00',
-        attendees: 2,
-      },
-    });
-    expect(rbacRes.status()).toBe(403);
-
-    // IDOR: member1 buat booking → member2 tidak boleh akses detailnya
-    const created = await request.post('/bookings', {
-      headers: { Authorization: `Bearer ${member1Token}` },
-      data: {
-        spaceId: 'space-jkt-merdeka',
-        date: daysFromNow(9),
-        startTime: '13:00',
-        endTime: '14:00',
-        attendees: 2,
-      },
-    });
-    expect(created.status()).toBe(201);
-    const { id } = (await created.json()) as { id: string };
-
-    const idorRes = await request.get(`/bookings/${id}`, {
-      headers: { Authorization: `Bearer ${member2Token}` },
-    });
-    expect(idorRes.status()).toBe(403);
+  // Latihan You Do (15 mnt) — bangun sendiri tanpa copy-paste kunci!
+  test('3. Negative 422 — booking tanggal masa lalu ditolak', async ({ request }) => {
+    // TODO 1: login sebagai MEMBER1 untuk dapat token
+    // TODO 2: POST /bookings dengan date: '2020-01-10'
+    // TODO 3: assert status 422 dan body.errors?.date bernilai truthy ('?.' = akses aman jika errors kosong)
   });
 });
 ```
+
+### Tabel Spesifikasi Skenario PR Sesi 4 (Bangun Sendiri di `tests/api/bookings-api.spec.ts`)
+
+| # | Track | Endpoint & Input | Expected Status | Business Assertion Wajib |
+| :-: | :--- | :--- | :---: | :--- |
+| **3** | Core (`You Do`) | `POST /bookings` dengan `date: '2020-01-10'` | **`422`** | `body.errors?.date` ada (truthy) |
+| **4** | Core (PR) | `GET /bookings` **tanpa** header `Authorization` | **`401`** | `body.message` tidak kosong |
+| **5** | Core (PR) | 2× `POST /bookings` di `space-jkt-merdeka`, tanggal sama, jam bersinggungan (`10:00–12:00` & `11:00–13:00`) | **`409`** | Request ke-1 = `201`, request ke-2 = `409` |
+| **6** | Stretch (PR) | **RBAC:** `APPROVER` coba `POST /bookings` | **`403`** | `res.status()` = `403` |
+| **7** | Stretch (PR) | **IDOR:** `member1` buat booking → `member2` coba `GET /bookings/:id` milik `member1` | **`403`** | `res.status()` = `403` |
+
+> [!TIP]
+> **Rescue Protocol 60 Detik (Kalau Stuck >2 Menit Saat Live):**
+> Buka [`checkpoint/sesi-4/tests/api/bookings-api.spec.ts`](https://github.com/ekkisyam/ngulik-playwright-reference/blob/checkpoint/sesi-4/tests/api/bookings-api.spec.ts) → klik **Copy raw file** → tempel ke file lokalmu → lanjut ikut kelas! *(Buka kunci jawaban PR hanya setelah mencoba sendiri dulu ya.)*
 
 ---
 
 ## Template Siap Pakai: GitHub Actions CI (Cukup 3 Secrets!)
 
-Simpan file ini persis di **`.github/workflows/playwright.yml`**:
+> [!IMPORTANT]
+> **[Salin-Tempel Persis — Jangan Ubah Indentasi Spasi!]**
+> Di VS Code, buat folder **`.github`** *(wajib pakai titik di depan!)* → sub-folder **`workflows`** → file **`playwright.yml`**.
 
 ```yaml
 name: Ngulik Playwright CI (API + Chromium)
@@ -325,19 +280,29 @@ jobs:
           retention-days: 7
 ```
 
-### Cara Memasang 3 GitHub Secrets (Ikuti juga Video 3 Menit di Atas)
+> [!NOTE]
+> **Kenapa `MEMBER2_PASSWORD` & `APPROVER_PASSWORD` ditulis di YAML?** Karena keduanya adalah akun demo publik SUT agar setup Batch 1 cukup **3 Secrets** saja dulu. **Di proyek kantor sungguhan, semua password & token wajib disimpan di GitHub Secrets!**
 
-1. Buka repo GitHub-mu → tab **Settings** → menu kiri **Secrets and variables** → **Actions**.
-2. Klik **New repository secret** dan tambahkan **3 secret saja**:
+### Urutan Wajib Memasang 3 GitHub Secrets (Ikuti Juga Video 3 Menit)
+
+1. **Pasang 3 Secrets DULU** (sebelum `git push`!): buka repo GitHub-mu → tab **Settings** → menu kiri **Secrets and variables** → **Actions** → klik **New repository secret** 3 kali:
    - `BASE_URL` = `https://labs.testingwithekki.com`
    - `SANDBOX_ID` = `batch1-<nama>` *(gunakan `X-Sandbox-Id` milikmu!)*
    - `MEMBER1_PASSWORD` = `Password123!`
-3. Commit & push `.github/workflows/playwright.yml` → buka tab **Actions** → pastikan workflow berjalan dan berstatus **hijau (centang)**!
+2. **Pastikan `package-lock.json` ikut ter-commit** dan **`.env` tidak muncul** di `git status`.
+3. **Baru `git push`** `.github/workflows/playwright.yml` → buka tab **Actions** → klik run yang bercentang **hijau** → salin URL dari address bar browser untuk dikumpulkan! *(Kalau terlanjur push sebelum pasang secrets: buka run gagal → klik **Re-run all jobs**.)*
+
+> [!IMPORTANT]
+> **3 Penyebab CI Merah Paling Sering (Meski di Laptop Hijau!):**
+> 1. **Case-sensitive filename di Ubuntu Linux:** `import { LoginPage } from '../../pages/loginPage'` jalan di Windows/macOS, tapi **gagal** di Ubuntu CI karena nama filenya `LoginPage.ts` (huruf `L` besar).
+> 2. **`package-lock.json` belum di-commit:** perintah `npm ci` langsung gagal.
+> 3. **Typo nama 1 dari 3 GitHub Secrets:** cek ulang ejaan `BASE_URL`, `SANDBOX_ID`, `MEMBER1_PASSWORD` (huruf besar semua + underscore).
 
 ---
 
-## Panduan PR Sesi 4 (30–35 menit · Deadline H-2 Malam)
+## Panduan PR Sesi 4 (120–180 menit · Deadline H-2 Malam)
 
 1. Lengkapi minimal **5 skenario API** di `tests/api/` (mencakup positive auth chaining + negative/security `401`, `403` RBAC/IDOR, `409`, dan `422`).
-2. Pasang `.github/workflows/playwright.yml` + 3 GitHub Secrets di atas sampai tab **Actions** berstatus **hijau**.
-3. Pastikan file `.env` tidak ikut ter-commit (hanya `.env.example`), lalu kumpulkan **link PR** dan **link run GitHub Actions CI hijau** di form bawah!
+2. *(Disarankan agar konsisten dengan Audit #6)* Ganti kredensial hardcode di `tests/web/` (`'member1@twe.test'` / `'Password123!'`) dengan `process.env.MEMBER1_EMAIL || 'member1@twe.test'` dan `process.env.MEMBER1_PASSWORD || 'Password123!'`.
+3. Pasang `.github/workflows/playwright.yml` + 3 GitHub Secrets di atas sampai tab **Actions** berstatus **hijau**.
+4. Pastikan file `.env` tidak ikut ter-commit (hanya `.env.example`), lalu kumpulkan **link PR** dan **link run GitHub Actions CI hijau** di form bawah!

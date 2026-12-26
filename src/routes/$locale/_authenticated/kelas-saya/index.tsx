@@ -1,4 +1,10 @@
-import { createFileRoute, Link, useParams } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  rootRouteId,
+  useParams,
+} from '@tanstack/react-router';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -24,6 +30,11 @@ import {
 import { getMyWorkshopCohorts } from '@/server/workshop-classroom.fn';
 
 export const Route = createFileRoute('/$locale/_authenticated/kelas-saya/')({
+  beforeLoad: ({ params }) => {
+    if (params.locale !== 'id') {
+      notFound({ throw: true, routeId: rootRouteId });
+    }
+  },
   component: MyClassesPage,
   head: ({ params }) => {
     const locale = params.locale || 'id';

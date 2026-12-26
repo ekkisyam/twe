@@ -153,7 +153,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://github.com/mihaamiharu"
+                  href="https://github.com/ekkisyam"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={externalLinkClass}

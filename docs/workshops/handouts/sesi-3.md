@@ -19,6 +19,7 @@ Tidak semua kode reusable harus dipaksa menjadi `class`! Mulailah dari yang pali
 
 ### Aturan Emas POM Minimalis
 
+> [!IMPORTANT]
 > **Page Object memegang locator & aksi (`goto`, `fill`, `click`). File `.spec.ts` memegang *test intent* & assertion bisnis (`expect(...)`).**
 
 Kenapa assertion tidak disembunyikan di dalam Page Object? Karena ketika test gagal, pembaca file `.spec.ts` harus langsung melihat **aturan bisnis apa yang sebenarnya sedang dibuktikan** tanpa perlu melompat-lompat membuka banyak file!
@@ -28,7 +29,7 @@ Kenapa assertion tidak disembunyikan di dalam Page Object? Karena ketika test ga
 ## Struktur Folder Target Sesi 3
 
 ```text
-ngulik-playwright-<nama>/
+space-booking-playwright-e2e/
 ├── helpers/
 │   ├── auth.helper.ts       # helper function loginAs()
 │   └── date.helper.ts       # helper function daysFromNow()
@@ -70,10 +71,20 @@ export async function loginAs(page: Page, email: string, password: string): Prom
 }
 ```
 
-### 2. Page Object Minimalis — `pages/LoginPage.ts` & `pages/BookingDrawer.ts`
+### 2. Page Object Minimalis — `pages/LoginPage.ts` (`We Do`) & `pages/BookingDrawer.ts` (`You Do` / PR)
+
+> [!TIP]
+> **Kamus Mini Sintaks `class` POM (Cukup Pahami 5 Kata Ini):**
+> - **`class LoginPage`** = cetakan yang mengelompokkan semua locator & aksi untuk 1 halaman.
+> - **`constructor(private readonly page: Page)`** = pintu masuk untuk menitipkan tab browser (`page`) saat cetakan dipakai.
+> - **`this.page` / `this.emailInput`** = kata tunjuk *"milik halaman ini sendiri"*.
+> - **`new LoginPage(page)`** = membuat 1 salinan siap pakai dari cetakan tersebut di dalam test.
+> - **`: Promise<void>`** = penanda fungsi `async` ini cuma melakukan aksi (tidak mengembalikan data).
+>
+> **Cara Memindahkan Folder di VS Code:** Buat folder `helpers`, `pages`, dan sub-folder `tests/web`, lalu *drag* file `.spec.ts` ke dalam `tests/web/`. Tanda **`../../`** di `import` artinya **"naik 2 tingkat folder"** (dari `tests/web/` → `tests/` → root repo) sebelum masuk ke `helpers/` atau `pages/`.
 
 ```ts
-// pages/LoginPage.ts
+// pages/LoginPage.ts (Dibangun bareng saat We Do live)
 import type { Locator, Page } from '@playwright/test';
 
 export class LoginPage {
@@ -102,7 +113,7 @@ export class LoginPage {
 ```
 
 ```ts
-// pages/BookingDrawer.ts
+// pages/BookingDrawer.ts (Lanjutkan saat You Do / PR Sesi 3)
 import type { Locator, Page } from '@playwright/test';
 
 export interface BookingFormInput {
@@ -142,7 +153,7 @@ export class BookingDrawer {
       await this.dialog.getByLabel('Keperluan Meeting').fill(input.purpose);
     }
     if (input.voucherCode) {
-      await this.dialog.getByLabel('Kode Voucher').fill(input.voucherCode);
+      await this.applyVoucher(input.voucherCode);
     }
     await this.dialog.getByRole('button', { name: 'Buat Booking' }).click();
   }
@@ -150,6 +161,10 @@ export class BookingDrawer {
   async applyVoucher(code: string): Promise<void> {
     await this.dialog.getByLabel('Kode Voucher').fill(code);
     await this.dialog.getByRole('button', { name: 'Terapkan' }).click();
+  }
+
+  async goToMyBookings(): Promise<void> {
+    await this.dialog.getByRole('button', { name: 'Lihat Booking Saya' }).click();
   }
 }
 ```
@@ -203,6 +218,9 @@ npx playwright test --trace on
 npx playwright show-report
 ```
 
+> [!TIP]
+> **Cara Membuka Trace Viewer:** Di halaman HTML Report yang terbuka di browser, **klik nama skenario test** → gulir ke bawah ke bagian **Traces** → **klik thumbnail/ikon trace**. Tekan **`Ctrl + C`** di terminal kalau sudah selesai!
+
 Buka 4 panel bukti di dalam **Trace Viewer**: **Action Log**, **Before/After DOM Snapshot**, **Network Tab** (status HTTP & JSON payload/response), dan **Console**. Lalu tentukan keputusan di **Step 6 (Fix Failing Tests)**:
 
 | Jenis Akar Masalah | Tanda Bukti di Trace Viewer | Tindakan QA yang Benar |
@@ -214,6 +232,12 @@ Buka 4 panel bukti di dalam **Trace Viewer**: **Action Log**, **Before/After DOM
 ---
 
 ## Alur Git Branch & Pull Request Pertama
+
+> [!NOTE]
+> **Analogi Singkat Git Branch & PR:**
+> - **`main`** = cabang utama yang selalu bersih & hijau.
+> - **`branch`** = ruang kerja terpisah supaya aman bereksperimen tanpa merusak `main`.
+> - **`Pull Request (PR)`** = formulir pengajuan untuk menggabungkan *branch* ke `main` sambil direview mentor.
 
 ```bash
 # 1. Buat branch fitur baru dari main
@@ -233,10 +257,23 @@ Buka repo GitHub-mu → klik tombol **Compare & pull request** → sertakan **PR
 2. **Tidak ada `waitForTimeout`** maupun selector XPath/CSS rapuh tanpa alasan jelas.
 3. **Tidak ada secret/kredensial** (`.env`, password asli, atau token JWT) ikut ter-commit.
 
+> [!TIP]
+> **Rescue Protocol 60 Detik (Kalau Stuck >2 Menit Saat Live):**
+> Buka file contoh di [`checkpoint/sesi-3`](https://github.com/ekkisyam/ngulik-playwright-reference/tree/checkpoint/sesi-3) (misal `pages/LoginPage.ts` atau `helpers/date.helper.ts`) → klik **Copy raw file** → tempel ke repo pribadimu → lanjut ikut kelas!
+
 ---
 
-## Panduan PR Sesi 3 (25–30 menit · Deadline H-2 Malam)
+## Panduan PR Sesi 3 (90–150 menit · Deadline H-2 Malam)
 
-1. Pindahkan seluruh test Web Sesi 1–2 ke folder `tests/web/` dan refactor memakai `helpers/` + `pages/` (assertion tetap eksplisit di `.spec.ts`).
+1. Pindahkan seluruh test Web Sesi 1–2 ke folder `tests/web/` dan refactor memakai `helpers/` + `pages/` (ekstrak `BookingDrawer.ts` jika belum selesai saat live; assertion tetap eksplisit di `.spec.ts`).
 2. Tambahkan minimal 1 method/Page Object kecil tambahan (misal `BookingsPage` untuk cek kartu booking & cancel).
 3. Buka Pull Request di GitHub dari branch `feat/pom-refactor` ke `main`, isi PR Checklist 3 Baris, lalu kirim link PR-nya di bawah!
+
+> [!IMPORTANT]
+> **Siklus Pasca-PR (WAJIB Dilakukan Sebelum Sesi 4 Dimulai!):**
+> Setelah PR Sesi 3 direview/selesai, klik tombol **Merge pull request** di GitHub, lalu jalankan 3 perintah ini di laptopmu agar Sesi 4 dimulai dari `main` yang sudah bersih:
+> ```bash
+> git checkout main
+> git pull origin main
+> git checkout -b feat/api-and-ci
+> ```

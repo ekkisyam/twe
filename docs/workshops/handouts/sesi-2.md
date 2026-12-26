@@ -20,6 +20,16 @@ Selalu mulai dari perspektif **bagaimana user & screen reader melihat halaman**,
 | **4** | Container Scoping | Mempersempit elemen berulang pada kartu, dialog, atau baris tabel. | `page.getByRole('article').filter({ hasText: 'Ruang Merdeka' })` |
 | **Hindari** | XPath / CSS class rapuh | `.btn-primary-2 > div:nth-child(3)` mudah pecah saat redesign. | **Jangan dipakai di kelas ini!** |
 
+### Cara Mencari Semantic Locator Sendiri (Bukan Menebak!)
+
+- **DOM** adalah kerangka kode HTML di balik layar (`<div>`, `<span>`, class CSS).
+- **Accessibility Tree** adalah peta peran elemen yang benar-benar dibaca user & *screen reader* (misalnya *"ini tombol Pesan Ruang"*, *"ini dialog"*, *"ini pesan status"*).
+
+Untuk mencari locator terbaik tanpa menebak-nebak:
+1. Jalankan **`npx playwright test --ui`**.
+2. Klik ikon **Pick Locator** (ikon kursor kotak di pojok kiri atas jendela preview).
+3. Arahkan mouse ke tombol/input di aplikasi latihan → Playwright otomatis menampilkan rekomendasi locator `getByRole(...)` atau `getByLabel(...)` yang bisa langsung kamu salin!
+
 ---
 
 ## Strict Mode: Pelindung QA & 2 Contoh Nyata di SUT v2.0
@@ -59,7 +69,7 @@ const drawer = page.getByRole('dialog');
 
 ## Auto-Waiting & Web-First vs Passive Assertions
 
-Sebelum mengklik atau mengisi input, Driver Playwright otomatis melakukan **6 cek Actionability** (*attached, visible, stable, receives events, enabled, editable*). Karena itu kamu **tidak butuh `page.waitForTimeout(3000)`**.
+Sebelum mengklik atau mengisi input, Driver Playwright otomatis melakukan **6 cek Actionability** (*elemen sudah terpasang di halaman, terlihat, tidak sedang bergerak/animasi, tidak tertutup popup lain, aktif/tidak disabled, dan bisa diketik* — istilah teknisnya: *attached, visible, stable, receives events, enabled, editable*). Karena itu kamu **tidak butuh `page.waitForTimeout(3000)`**.
 
 Demikian pula pada **#3 Assertions**, selalu gunakan **Web-First Auto-Retrying Assertions** (dengan `await expect(locator)...`), bukan **Passive Assertions** yang cuma mengecek satu kali di milidetik tersebut:
 
@@ -79,9 +89,10 @@ expect(await drawer.getByRole('status').isVisible()).toBe(true);
 Supaya test booking tidak terkena `409 Conflict` (double-booking slot yang sama) atau kehabisan saldo Rp 1.000.000 saat kamu menekan *Run* berulang kali di UI Mode, pasang 3 baris `beforeEach` berikut:
 
 ```ts
+// Hook beforeEach otomatis dijalankan sebelum SETIAP blok test(...) dimulai
 test.beforeEach(async ({ request }) => {
   const res = await request.post('/testing/reset');
-  expect(res.ok()).toBeTruthy();
+  expect(res.ok()).toBeTruthy(); // toBeTruthy() memastikan nilainya true (HTTP 2xx)
 });
 ```
 
@@ -89,11 +100,12 @@ test.beforeEach(async ({ request }) => {
 
 ---
 
-## Contoh Kode Utuh: `tests/booking.spec.ts`
+## Contoh Kode `We Do`: `tests/booking.spec.ts`
 
 ```ts
 import { test, expect } from '@playwright/test';
 
+// Helper kecil: menghasilkan tanggal 'YYYY-MM-DD' sebanyak `days` hari dari hari ini
 function daysFromNow(days: number): string {
   const target = new Date();
   target.setDate(target.getDate() + days);
@@ -146,45 +158,38 @@ test.describe('Alur Web Booking Ruang — Member', () => {
     await expect(bookingCard).toContainText('Sprint Planning Tim QA');
   });
 
+  // Latihan You Do (15 mnt) — lengkapi sendiri tanpa melihat kunci!
   test('voucher EXPIRED10 ditolak di Booking Drawer dengan pesan error', async ({ page }) => {
-    await page.goto('/login');
-    await page.getByLabel('Email').fill('member1@twe.test');
-    await page.getByLabel('Password', { exact: true }).fill('Password123!');
-    await page.getByRole('button', { name: 'Masuk' }).click();
-    await expect(page).toHaveURL(/\/spaces$/);
-
-    await page
-      .getByRole('article')
-      .filter({ hasText: 'Ruang Merdeka' })
-      .getByRole('button', { name: 'Pesan Ruang' })
-      .click();
-
-    const drawer = page.getByRole('dialog');
-    await drawer.getByLabel('Kode Voucher').fill('EXPIRED10');
-    await drawer.getByRole('button', { name: 'Terapkan' }).click();
-
-    await expect(drawer.getByRole('alert')).toContainText(/kedaluwarsa/i);
+    // TODO 1: login sebagai member1@twe.test dan pastikan masuk /spaces
+    // TODO 2: klik 'Pesan Ruang' khusus di kartu 'Ruang Merdeka' (pakai .filter({ hasText }))
+    // TODO 3: scope ke drawer = page.getByRole('dialog')
+    // TODO 4: isi 'Kode Voucher' dengan 'EXPIRED10', lalu klik tombol 'Terapkan'
+    // TODO 5: assert drawer.getByRole('alert') mengandung kata /kedaluwarsa/i
   });
 });
 ```
+
+> [!TIP]
+> **Rescue Protocol 60 Detik (Kalau Stuck >2 Menit Saat Live):**
+> Buka [`checkpoint/sesi-2/tests/booking.spec.ts`](https://github.com/ekkisyam/ngulik-playwright-reference/blob/checkpoint/sesi-2/tests/booking.spec.ts) → klik **Copy raw file** → tempel ke file lokalmu di repo pribadi → lanjut ikut kelas! *(Kunci jawaban `You Do` ada di branch `checkpoint/sesi-2` — buka hanya setelah mencoba sendiri dulu ya.)*
 
 ---
 
 ## Jebakan Umum Sesi 2 (*Common Pitfalls*)
 
-1. **Mengganti Strict Mode error dengan `.first()`:** Jangan pernah memalsukan Step 6 dengan `.first()` jika elemennya memang harus dipilih berdasarkan konteks teks/kontainer.
+1. **Mengganti Strict Mode error dengan `.first()`:** Jangan pernah memalsukan **Step 6 (Fix Failing Tests)** dengan `.first()` jika elemennya memang harus dipilih berdasarkan konteks teks/kontainer.
 2. **Hardcode tanggal masa lalu (misal `'2026-01-10'`):** Test akan lulus minggu ini, lalu gagal `422` bulan depan (*Data Bug*). Selalu gunakan helper dinamis seperti `daysFromNow(7)`.
 3. **Menaruh `waitForTimeout(2000)` karena toast belum muncul:** Gunakan `await expect(page.getByRole('status')).toContainText(...)` — lebih cepat dan tidak pernah flaky.
 
 ---
 
-## Panduan PR Ringan Sesi 2 (25 menit · Deadline H-2 Malam)
+## Panduan Tugas Ringan Sesi 2 (45–60 menit · Deadline H-2 Malam)
 
-Tambahkan minimal **1 flow Web UI baru** tanpa `waitForTimeout()` dan tanpa `.first()` membabi buta:
+Tambahkan minimal **1 flow Web UI baru** di dalam **`tests/booking.spec.ts`** (atau buat file baru **`tests/space-detail.spec.ts`**) tanpa `waitForTimeout()` dan tanpa `.first()` membabi buta:
 
-- **Pilihan A — Halaman Detail Ruang (`/spaces/:id`) + Slot Checker:**
-  - Klik `Lihat Detail` pada kartu `Ruang Merdeka` → pastikan breadcrumb (`getByRole('navigation', { name: 'Breadcrumb' })`) menampilkan `Ruang Merdeka` → klik tombol `Cek Besok` dan pastikan informasi ketersediaan slot tampil.
-- **Pilihan B — Pembatalan Booking di `/bookings`:**
+- **Core Track — Pilihan A (Halaman Detail Ruang `/spaces/:id` + Slot Checker):**
+  - Klik **`getByRole('link', { name: 'Lihat Detail' })`** pada kartu `Ruang Merdeka` *(perhatikan role-nya `link`, bukan `button`!)* → pastikan breadcrumb (`getByRole('navigation', { name: 'Breadcrumb' })`) menampilkan `Ruang Merdeka` → klik tombol `Cek Besok` dan pastikan informasi ketersediaan slot tampil.
+- **Stretch Challenge — Pilihan B (Pembatalan Booking di `/bookings`):**
   - Buat 1 booking baru (atau langsung lanjut setelah buat booking), buka `/bookings`, klik tombol `Batalkan` pada kartu `Ruang Merdeka` → konfirmasi di modal (`getByRole('dialog', { name: 'Batalkan booking ini?' })`) dengan klik `Ya, Batalkan` → pastikan status berubah menjadi `CANCELLED` dan toast refund tampil di `role="status"`.
 
-Commit, `git push`, dan kumpulkan link commit/PR-nya di bawah!
+Jalankan `npx playwright test` sampai hijau di lokal → commit, `git push`, lalu kumpulkan link commit/repo GitHub-mu di bawah!

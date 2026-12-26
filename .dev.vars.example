@@ -15,6 +15,6 @@ BETTER_AUTH_SECRET="replace-with-at-least-32-random-characters"
 # DEEPSEEK_API_KEY=""
 # AI_HINT_DAILY_LIMIT="1" # Required to enable new AI calls; shared 24-hour cap.
 # GH_API_TOKEN=""
-# GH_OWNER="mihaamiharu"
+# GH_OWNER="ekkisyam"
 # GH_REPO="twe"
 # ADMIN_EMAIL=""

@@ -74,7 +74,7 @@ describe('SEO head and entity schemas', () => {
     expect(profile['isPartOf']).toEqual({ '@id': WEBSITE_ID });
     expect(person['@id']).toBe(PERSON_ID);
     expect(person['name']).toBe('Ekki Syam Sugiardi');
-    expect(person['sameAs']).toContain('https://github.com/mihaamiharu');
+    expect(person['sameAs']).toContain('https://github.com/ekkisyam');
     expect(person['sameAs']).toContain(
       'https://www.youtube.com/@TestingWithEkki',
     );

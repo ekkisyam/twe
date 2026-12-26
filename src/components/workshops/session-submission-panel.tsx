@@ -227,7 +227,11 @@ export function SessionSubmissionPanel({
         >
           <div className="space-y-1.5">
             <Label htmlFor="checkpoint-url">
-              Link Pull Request / Commit / Repo GitHub *
+              {sessionNumber === 0
+                ? 'Link Repository GitHub *'
+                : sessionNumber <= 2
+                  ? 'Link Commit / Repo GitHub *'
+                  : 'Link Pull Request / Repo GitHub *'}
             </Label>
             <Input
               id="checkpoint-url"
@@ -235,7 +239,13 @@ export function SessionSubmissionPanel({
               required
               value={submissionUrl}
               onChange={(e) => setSubmissionUrl(e.target.value)}
-              placeholder="https://github.com/username/ngulik-playwright-nama/pull/1"
+              placeholder={
+                sessionNumber === 0
+                  ? 'https://github.com/username/space-booking-playwright-e2e'
+                  : sessionNumber <= 2
+                    ? 'https://github.com/username/space-booking-playwright-e2e/commit/...'
+                    : 'https://github.com/username/space-booking-playwright-e2e/pull/1'
+              }
             />
             {existingSubmission?.submissionUrl && (
               <a
@@ -322,12 +332,15 @@ export function SessionSubmissionPanel({
               </div>
               {SELF_CHECK_COMPONENTS.map((item) => (
                 <div key={item.key} className="space-y-1">
-                  <Label htmlFor={`self-check-${item.key}`}>{item.label}</Label>
+                  <Label htmlFor={`self-check-${item.key}`}>
+                    {item.label} *
+                  </Label>
                   <p className="text-xs text-[var(--muted-graphite)]">
                     {item.prompt}
                   </p>
                   <Textarea
                     id={`self-check-${item.key}`}
+                    required
                     rows={2}
                     value={selfCheck[item.key] ?? ''}
                     onChange={(e) =>
@@ -352,7 +365,11 @@ export function SessionSubmissionPanel({
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Contoh: output ringkasan test lokal, kendala yang ditemui, atau pertanyaan saat review..."
+              placeholder={
+                sessionNumber === 5
+                  ? 'Tulis 3 path file andalan untuk Demo Day, ringkasan temuan audit AI free tier, atau kendala yang ditemui...'
+                  : 'Contoh: output ringkasan test lokal, kendala yang ditemui, atau pertanyaan saat review...'
+              }
             />
           </div>
 

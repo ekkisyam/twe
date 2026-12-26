@@ -38,6 +38,7 @@ export function SandboxSetupCard({
   const [copiedKey, setCopiedKey] = useState<'id' | 'env' | 'config' | null>(
     null,
   );
+  const [configStage, setConfigStage] = useState<'early' | 'multi'>('early');
   const [showSnippets, setShowSnippets] = useState(false);
   const [repoInput, setRepoInput] = useState(githubRepoUrl ?? '');
 
@@ -53,18 +54,65 @@ MEMBER2_PASSWORD=Password123!
 APPROVER_EMAIL=approver@twe.test
 APPROVER_PASSWORD=Password123!`;
 
-  const configSnippet = `import 'dotenv/config';
-import { defineConfig } from '@playwright/test';
+  const configSnippetEarly = `import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
+  testDir: './tests',
   workers: 1,
+  reporter: [['html', { open: 'never' }]],
   use: {
-    baseURL: process.env.BASE_URL ?? '${effectiveSut}',
+    baseURL: process.env.BASE_URL || '${effectiveSut}',
     extraHTTPHeaders: {
-      'X-Sandbox-Id': process.env.SANDBOX_ID ?? '${effectiveSandbox}',
+      'X-Sandbox-Id': process.env.SANDBOX_ID || '${effectiveSandbox}',
     },
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
   },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
 });`;
+
+  const configSnippetMulti = `import 'dotenv/config';
+import { defineConfig, devices } from '@playwright/test';
+
+const BASE_URL = process.env.BASE_URL || '${effectiveSut}';
+const SANDBOX_ID = process.env.SANDBOX_ID || '${effectiveSandbox}';
+
+export default defineConfig({
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  workers: 1,
+  reporter: [['html', { open: 'never' }]],
+  use: {
+    baseURL: BASE_URL,
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    {
+      name: 'api',
+      testMatch: /tests\\/api\\/.*\\.spec\\.ts/,
+      use: {
+        extraHTTPHeaders: { 'X-Sandbox-Id': SANDBOX_ID },
+      },
+    },
+    {
+      name: 'chromium',
+      testMatch: /tests\\/web\\/.*\\.spec\\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        extraHTTPHeaders: { 'X-Sandbox-Id': SANDBOX_ID },
+      },
+    },
+  ],
+});`;
+
+  const activeConfigSnippet =
+    configStage === 'early' ? configSnippetEarly : configSnippetMulti;
 
   const repoMutation = useMutation({
     mutationFn: async (nextRepoUrl: string) => {
@@ -191,6 +239,11 @@ export default defineConfig({
             <code className="font-mono">approver@twe.test</code> (password:{' '}
             <code className="font-mono">Password123!</code>).
           </p>
+          <p className="mt-1 text-xs text-[var(--muted-graphite)]">
+            Otomatis ter-inject ke Web UI Chromium &amp; API saat dijalankan lewat
+            Playwright; klik manual di Chrome biasa memakai sandbox demo{' '}
+            <code className="font-mono">default</code>.
+          </p>
         </div>
 
         <div className="rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] p-4">
@@ -213,7 +266,7 @@ export default defineConfig({
                 type="url"
                 value={repoInput}
                 onChange={(e) => setRepoInput(e.target.value)}
-                placeholder="https://github.com/username/ngulik-playwright-nama"
+                placeholder="https://github.com/username/space-booking-playwright-e2e"
                 className="bg-[var(--paper-surface)]"
               />
               <Button
@@ -283,16 +336,58 @@ export default defineConfig({
               <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-5">
                 {envSnippet}
               </pre>
+              <p className="border-t border-[#393c38] px-3 py-2 text-[11px] leading-5 text-[#c9c7bf]">
+                Dipakai mulai Sesi 4. Buat file{' '}
+                <code className="font-mono text-[#7ce3c1]">.env</code> langsung
+                di VS Code (bukan Notepad/Explorer) dan tambahkan{' '}
+                <code className="font-mono text-[#7ce3c1]">.env</code> ke{' '}
+                <code className="font-mono text-[#7ce3c1]">.gitignore</code>{' '}
+                sebelum <code className="font-mono">git add .</code>.
+              </p>
             </div>
 
             <div className="overflow-hidden rounded-lg border border-[#393c38] bg-[#171918] text-[#f2f1ec]">
-              <div className="flex items-center justify-between border-b border-[#393c38] px-3 py-2">
-                <span className="font-mono text-[11px] text-[#c9c7bf]">
-                  playwright.config.ts
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#393c38] px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[11px] text-[#c9c7bf]">
+                    playwright.config.ts
+                  </span>
+                  <div
+                    role="tablist"
+                    aria-label="Pilih versi konfigurasi Playwright"
+                    className="inline-flex rounded border border-[#393c38] bg-[#111312] p-0.5"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={configStage === 'early'}
+                      onClick={() => setConfigStage('early')}
+                      className={`rounded px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                        configStage === 'early'
+                          ? 'bg-[#2a2d29] text-[#7ce3c1]'
+                          : 'text-[#c9c7bf] hover:text-white'
+                      }`}
+                    >
+                      Sesi 1–3
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={configStage === 'multi'}
+                      onClick={() => setConfigStage('multi')}
+                      className={`rounded px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                        configStage === 'multi'
+                          ? 'bg-[#2a2d29] text-[#7ce3c1]'
+                          : 'text-[#c9c7bf] hover:text-white'
+                      }`}
+                    >
+                      Sesi 4+
+                    </button>
+                  </div>
+                </div>
                 <button
                   type="button"
-                  onClick={() => void copyText(configSnippet, 'config')}
+                  onClick={() => void copyText(activeConfigSnippet, 'config')}
                   className="inline-flex items-center gap-1 rounded px-2 py-1 font-mono text-[10px] text-[#7ce3c1] hover:bg-white/10"
                 >
                   {copiedKey === 'config' ? (
@@ -304,7 +399,7 @@ export default defineConfig({
                 </button>
               </div>
               <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-5">
-                {configSnippet}
+                {activeConfigSnippet}
               </pre>
             </div>
           </div>
