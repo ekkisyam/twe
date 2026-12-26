@@ -241,10 +241,10 @@ export function SessionSubmissionPanel({
               onChange={(e) => setSubmissionUrl(e.target.value)}
               placeholder={
                 sessionNumber === 0
-                  ? 'https://github.com/username/ngulik-playwright-nama'
+                  ? 'https://github.com/username/space-booking-playwright-e2e'
                   : sessionNumber <= 2
-                    ? 'https://github.com/username/ngulik-playwright-nama/commit/...'
-                    : 'https://github.com/username/ngulik-playwright-nama/pull/1'
+                    ? 'https://github.com/username/space-booking-playwright-e2e/commit/...'
+                    : 'https://github.com/username/space-booking-playwright-e2e/pull/1'
               }
             />
             {existingSubmission?.submissionUrl && (

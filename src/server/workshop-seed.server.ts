@@ -64,7 +64,7 @@ const BATCH_1_SESSIONS: readonly SeedSessionDef[] = [
     contentMarkdown: workshopHandouts['sesi-0'],
     assignmentTitle: 'Readiness Gate 48 Jam (Repo GitHub Pertama)',
     assignmentMarkdown:
-      'Buat 1 repository GitHub publik kosong bernama `ngulik-playwright-<nama>`, tambahkan file `README.md` (perkenalan singkat, hasil `node -v`, dan konfirmasi `Chromium pre-cache: DONE`), lakukan **1 commit + `git push`**, pastikan sudah menjalankan `npx playwright@latest install chromium`, lalu kirim link repository di bawah ini.',
+      'Buat 1 repository GitHub publik kosong bernama `space-booking-playwright-e2e` (nama portofolio ramah HR), tambahkan file `README.md` (perkenalan singkat, hasil `node -v`, dan konfirmasi `Chromium pre-cache: DONE`), lakukan **1 commit + `git push`**, pastikan sudah menjalankan `npx playwright@latest install chromium`, lalu kirim link repository di bawah ini.',
     assignmentEnabled: true,
     requiresCiUrl: false,
     requiresSelfCheck: false,

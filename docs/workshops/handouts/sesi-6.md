@@ -63,7 +63,7 @@ Supaya repo kamu langsung menarik saat dibuka recruiter atau di LinkedIn, tempel
 ```markdown
 # Ngulik Playwright — Web + API + Hybrid E2E
 
-![Playwright CI](https://github.com/<username>/ngulik-playwright-<nama>/actions/workflows/playwright.yml/badge.svg)
+![Playwright CI](https://github.com/<username>/space-booking-playwright-e2e/actions/workflows/playwright.yml/badge.svg)
 
 Suite automation TypeScript dibangun dari nol: Web UI + POM minimalis, REST API (401/403 RBAC & IDOR/409/422), Hybrid E2E (`memberApi`), dan AI-audited test.
 ```

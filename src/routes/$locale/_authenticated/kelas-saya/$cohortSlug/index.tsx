@@ -242,6 +242,9 @@ function CohortClassroomPage() {
                 <p className="mt-1 text-xl font-semibold tabular-nums">
                   {stats.attendedCount}
                 </p>
+                <p className="mt-0.5 text-[11px] text-[var(--muted-graphite)]">
+                  Dicatat mentor saat sesi live
+                </p>
               </div>
               <div className="rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] p-3">
                 <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted-graphite)]">

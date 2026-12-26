@@ -69,26 +69,26 @@ npx playwright@latest install chromium
 
 ### Langkah 4 — Buat Repo GitHub Pertama & `git push`
 
-1. Login ke GitHub → klik **New Repository** → beri nama `ngulik-playwright-<nama>` (contoh: `ngulik-playwright-budi`), pilih **Public**, dan **jangan centang *Add README*** (kita buat sendiri biar belajar dari nol).
-2. Di terminal VS Code, jalankan perintah berikut (**hapus tanda `<` dan `>`** saat mengganti nama/username):
+1. Login ke GitHub → klik **New Repository** → beri nama **`space-booking-playwright-e2e`** *(nama yang langsung jelas saat dibuka HR/Hiring Manager di GitHub portofoliomu!)*, pilih **Public**, dan **jangan centang *Add README*** (kita buat sendiri biar belajar dari nol).
+2. Di terminal VS Code, jalankan perintah berikut:
 
 ```bash
 git config --global user.name "Nama Lengkapmu"
 git config --global user.email "email-github@contoh.com"
 
-mkdir ngulik-playwright-budi
-cd ngulik-playwright-budi
+mkdir space-booking-playwright-e2e
+cd space-booking-playwright-e2e
 git init -b main
 ```
 
-3. **Buka folder tersebut di VS Code:** klik menu **File → Open Folder...** → pilih folder `ngulik-playwright-budi` yang baru dibuat.
+3. **Buka folder tersebut di VS Code:** klik menu **File → Open Folder...** → pilih folder `space-booking-playwright-e2e` yang baru dibuat.
 4. Di panel kiri VS Code (Explorer), klik ikon **New File** → beri nama persis **`README.md`** *(pastikan tidak tersimpan sebagai `README.md.txt`!)* → isi perkenalan singkat (nama, peran QA saat ini, 1 target utamamu di Batch 1), **hasil `node -v`**, dan baris **`Chromium pre-cache: DONE`**. Simpan dengan `Ctrl + S` / `Cmd + S`.
-5. Buka terminal lagi di VS Code (**Terminal → New Terminal**), lalu commit & push (ganti `<username>` dan `<nama>` tanpa kurung sudut):
+5. Buka terminal lagi di VS Code (**Terminal → New Terminal**), lalu commit & push (hapus tanda `<` dan `>` saat mengganti `<username>`):
 
 ```bash
 git add README.md
-git commit -m "chore: init repo ngulik playwright batch 1"
-git remote add origin https://github.com/<username>/ngulik-playwright-<nama>.git
+git commit -m "chore: init repo space-booking-playwright-e2e"
+git remote add origin https://github.com/<username>/space-booking-playwright-e2e.git
 git push -u origin main
 ```
 
@@ -124,7 +124,9 @@ Seluruh latihan live dan proyek akhir memakai aplikasi full-stack **TWE Space** 
 4. `/bookings` — daftar booking saya, 5 status filter tabs, modal detail/cancel, panel notifikasi, dan panel **Riwayat Saldo**.
 5. `/approvals` — dashboard khusus `APPROVER` lengkap dengan pencarian pengajuan & modal Reject.
 
-> **Isolasi Data Pribadi:** Cek `X-Sandbox-Id` pribadimu di kartu **Setup Pribadi** pada halaman utama Cohort (misal `batch1-budi`). Setiap request dengan header tersebut mendapatkan database ruang latihan terpisah yang bisa di-reset instan (<100ms) lewat `POST /testing/reset`.
+> **Isolasi Data Pribadi:** Cek `X-Sandbox-Id` pribadimu di kartu **Setup Pribadi** pada halaman utama Cohort (misal `batch1-budi`). Saat membuka `https://labs.testingwithekki.com` manual di Chrome biasa, kamu memakai ruang demo bersama (`default`). Begitu test dijalankan lewat **Playwright**, `extraHTTPHeaders` di `playwright.config.ts` otomatis menyisipkan `X-Sandbox-Id` ke **baik browser Chromium (Web UI) maupun API** — sehingga datamu 100% terpisah dan bisa di-reset instan (<100ms) lewat `POST /testing/reset`.
+>
+> **Absensi Kehadiran:** Absensi tidak perlu diisi manual oleh peserta — mentor mencatat kehadiranmu saat sesi live, dan statusnya otomatis tampil di kartu tiap sesi pada halaman **Ruang Kelas**.
 
 ---
 

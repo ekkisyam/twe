@@ -239,6 +239,11 @@ export default defineConfig({
             <code className="font-mono">approver@twe.test</code> (password:{' '}
             <code className="font-mono">Password123!</code>).
           </p>
+          <p className="mt-1 text-xs text-[var(--muted-graphite)]">
+            Otomatis ter-inject ke Web UI Chromium &amp; API saat dijalankan lewat
+            Playwright; klik manual di Chrome biasa memakai sandbox demo{' '}
+            <code className="font-mono">default</code>.
+          </p>
         </div>
 
         <div className="rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] p-4">
@@ -261,7 +266,7 @@ export default defineConfig({
                 type="url"
                 value={repoInput}
                 onChange={(e) => setRepoInput(e.target.value)}
-                placeholder="https://github.com/username/ngulik-playwright-nama"
+                placeholder="https://github.com/username/space-booking-playwright-e2e"
                 className="bg-[var(--paper-surface)]"
               />
               <Button

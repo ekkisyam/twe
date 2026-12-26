@@ -28,7 +28,7 @@ Kenapa assertion tidak disembunyikan di dalam Page Object? Karena ketika test ga
 ## Struktur Folder Target Sesi 3
 
 ```text
-ngulik-playwright-<nama>/
+space-booking-playwright-e2e/
 ├── helpers/
 │   ├── auth.helper.ts       # helper function loginAs()
 │   └── date.helper.ts       # helper function daysFromNow()

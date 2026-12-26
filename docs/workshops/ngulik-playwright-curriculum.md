@@ -23,7 +23,7 @@
    - **Isi Readiness Gate 48 Jam (100% Standalone — dilengkapi Video Setup ~5 mnt & Handout Sesi 0):**
      1. **Konfirmasi Jadwal:** Nyatakan siap mengikuti rangkaian kelas 6 minggu (slot weekend pagi/siang, minimal hadir **5 dari 6 sesi live**).
      2. **Setup Dasar + Pre-Cache Chromium:** Install **Node.js 22+**, **VS Code**, dan **Git**, verifikasi terminal/PowerShell (`ExecutionPolicy` di Windows), serta jalankan **pre-cache browser Chromium** (`npx playwright@latest install chromium`) di luar repo agar inisialisasi di Sesi 1 instan (<1 menit).
-     3. **Bukti `git push` Pertama:** Buat 1 repository GitHub publik kosong (`ngulik-playwright-<nama>`), tambahkan file `README.md` (perkenalan singkat & 1 target pribadi mengikuti kelas), lakukan **1 commit + `git push`**, lalu kirim link repository-nya di portal Sesi 0.
+     3. **Bukti `git push` Pertama:** Buat 1 repository GitHub publik kosong (`space-booking-playwright-e2e` — ramah HR/portofolio), tambahkan file `README.md` (perkenalan singkat & 1 target pribadi mengikuti kelas), lakukan **1 commit + `git push`**, lalu kirim link repository-nya di portal Sesi 0.
    - _Tujuan gate:_ Menyaring komitmen nyata sekaligus memastikan hambatan instalasi, autentikasi Git/GitHub, dan download Chromium sudah beres sebelum Sesi 1 dimulai.
 3. **Aturan Kehadiran & Prinsip Dewasa (Tanpa Policing Otomatis):**
    - **Hitungan Kehadiran Live:** Sesi 0 berada **di luar hitungan kehadiran wajib** (bersifat onboarding & drop-in clinic, tetap sangat dianjurkan untuk tur SUT). Syarat kelulusan & slot Demo Day adalah minimal hadir **5 dari 6 sesi live** (Sesi 1–6) + submit PR & CI hijau.

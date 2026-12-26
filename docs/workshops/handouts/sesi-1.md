@@ -26,7 +26,7 @@ Setelah sesi ini selesai, kamu mampu:
 
 ## Inisialisasi dari Nol & Anatomi File
 
-Pastikan di barisan teks terminal VS Code kamu sudah berada di dalam folder `ngulik-playwright-<nama>` yang dibuat di Sesi 0 (`File → Open Folder`), lalu jalankan:
+Pastikan di barisan teks terminal VS Code kamu sudah berada di dalam folder `space-booking-playwright-e2e` yang dibuat di Sesi 0 (`File → Open Folder`), lalu jalankan:
 
 ```bash
 npm init playwright@latest
@@ -84,7 +84,7 @@ export default defineConfig({
 ```
 
 > **Kenapa `workers: 1` dan `X-Sandbox-Id` sejak Sesi 1?**
-> - `X-Sandbox-Id` memisahkan ruang data latihanmu dari 9 peserta lain di server yang sama.
+> - `X-Sandbox-Id` memisahkan ruang data latihanmu dari 9 peserta lain di server yang sama. Saat membuka aplikasi manual di Chrome biasa, datamu masuk ke ruang demo bersama (`default`); tetapi saat test dijalankan lewat **Playwright** (`--ui` atau CLI), `extraHTTPHeaders` otomatis meng-inject header ini ke **browser Chromium (Web UI) maupun API**.
 > - `workers: 1` mencegah beberapa file test milikmu sendiri berjalan bersamaan dan saling menimpa di 1 static sandbox. Pola paralel multi-worker akan kita bedah di Sesi 5!
 
 ---
