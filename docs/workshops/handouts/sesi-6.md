@@ -2,6 +2,7 @@
 
 Selamat sudah menuntaskan perjalanan 6 minggu dari folder kosong sampai memiliki portofolio Playwright TypeScript lengkap (**Web + POM Minimalis + API + Hybrid E2E + CI Hijau + Audit Kode AI**)!
 
+> [!NOTE]
 > **Catatan Pengumpulan:** Tidak ada form pengumpulan baru di halaman Sesi 6 ini. Seluruh link repo GitHub, link run GitHub Actions CI hijau, 3 path file andalan Demo Day, bukti audit AI *free tier*, dan Self-Check 5 Core Components dikumpulkan lewat **1 pintu Final Submission di halaman Sesi 5** paling lambat **H-1 pukul 18:00 WIB** sebelum Demo Day.
 
 ---
@@ -40,6 +41,7 @@ Peserta dinyatakan **Lulus Batch 1** dan siap menjadikan repo ini sebagai portof
 4. **Pemahaman Nyata 5 Core Components:**
    - Mampu menjelaskan sendiri (dengan bahasamu sendiri, bukan hafalan!) peran Runner, Driver, Assertions, Fixtures, dan Debugger di dalam kode milikmu.
 
+> [!TIP]
 > **Jika CI Masih Merah atau Perlu Pendalaman:** Tidak perlu panik — peserta yang belum memenuhi 1–2 kriteria di hari Demo Day mendapatkan status **Pending Revisi (7 Hari)** untuk melengkapi perbaikan & mengirim 1 *voice note* penjelasan 2 menit via WA/portal.
 
 ---
@@ -72,6 +74,7 @@ Suite automation TypeScript dibangun dari nol: Web UI + POM minimalis, REST API 
 
 ## Roadmap Eksplorasi Mandiri Setelah Lulus
 
+> [!NOTE]
 > **Catatan:** Seluruh poin di bawah murni **materi bonus setelah lulus** — **tidak** diujikan di Demo Day, jadi fokus saja pada 5 pertanyaan pemanasan di atas dulu ya!
 
 Repo referensi menyediakan branch bonus **`bonus/multi-worker-ddt`** sebagai bahan belajar mandiri setelah Batch 1 selesai:

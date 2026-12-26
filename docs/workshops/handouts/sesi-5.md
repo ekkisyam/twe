@@ -27,6 +27,7 @@ Banyak test flaky karena QA mengira `BrowserContext` baru otomatis membuat datab
 - **`BrowserContext`** hanya mengisolasi **browser state** (*cookies, `localStorage`, `sessionStorage`*).
 - **Database server tetap bersama** jika tidak diberi isolasi backend! Di Space Booking SUT v2.0, isolasi backend dijaga oleh header **`X-Sandbox-Id`** + **`POST /testing/reset`** — server otomatis menyinkronkan sandbox yang sama antara browser Chromium dan API selama nilai header `X-Sandbox-Id`-nya sama.
 
+> [!WARNING]
 > **PERINGATAN PLAYWRIGHT PENTING (`newContext()`):**
 > **`playwright.request.newContext()` TIDAK mewarisi `use.extraHTTPHeaders` dari `playwright.config.ts`!**
 > Di dalam custom fixture `memberApi`, kamu **WAJIB** meneruskan header `'X-Sandbox-Id': SANDBOX_ID` secara eksplisit di dalam `newContext()`. Jika lupa, API akan men-seed booking ke sandbox `"default"` sementara browser `{ page }` membaca `'batch1-<nama>'`, sehingga tabel `/approvals` tampak kosong!
@@ -37,6 +38,7 @@ Banyak test flaky karena QA mengira `BrowserContext` baru otomatis membuat datab
 
 **Aturan Bisnis yang Diuji:** Booking `Auditorium Sudirman` (`Rp 350.000/jam × 2 jam = Rp 700.000 >= Rp 500.000`) otomatis masuk status **`PENDING_APPROVAL`** → `APPROVER` (`approver@twe.test`) membuka `/approvals` di browser → klik **Approve** → toast `CONFIRMED` muncul, status via API berubah menjadi `CONFIRMED`, dan notifikasi `BOOKING_APPROVED` terkirim ke Member.
 
+> [!NOTE]
 > **Kenapa Butuh Custom Fixture? (Perbandingan Sebelum vs Sesudah):**
 > Tanpa fixture (menggunakan `{ page, request }` bawaan), kamu harus mengulang ~15 baris *reset + login + ambil token + pasang header `Bearer`* di setiap test Hybrid:
 > ```ts
@@ -56,6 +58,7 @@ Banyak test flaky karena QA mengira `BrowserContext` baru otomatis membuat datab
 
 ### 1. Custom Fixture — `fixtures/auth.fixture.ts`
 
+> [!IMPORTANT]
 > **[Template Siap Pakai — Pahami Alurnya, Tidak Perlu Hafal Sintaksnya!]**
 > - `base.extend<WorkshopFixtures>({ ... })` artinya: *"tambahkan alat baru bernama `memberApi` ke `test` bawaan Playwright."*
 > - Ada **2 `newContext()`**: yang pertama (`setupCtx`) khusus untuk reset & login ambil token, lalu yang kedua (`memberCtx`) sudah ditempeli `Authorization: Bearer ${token}` untuk dipakai test.
@@ -148,6 +151,7 @@ export class ApprovalsPage {
 
 ### 3. Hybrid E2E Test — `tests/web/hybrid-approval.spec.ts`
 
+> [!WARNING]
 > **AWAS JEBAKAN AUTO-IMPORT VS CODE:** Perhatikan **baris 1** di bawah: `import { test, expect } from '../../fixtures/auth.fixture';` — **BUKAN** dari `'@playwright/test'`! Jika salah import, TypeScript akan error `Property 'memberApi' does not exist`.
 
 ```ts
@@ -210,6 +214,7 @@ test('Hybrid E2E: seed booking >= Rp 500rb via memberApi, approve di UI, verifik
 });
 ```
 
+> [!TIP]
 > **Rescue Protocol 60 Detik (Kalau Stuck >2 Menit Saat Live):**
 > Buka [`checkpoint/sesi-5/fixtures/auth.fixture.ts`](https://github.com/ekkisyam/ngulik-playwright-reference/blob/checkpoint/sesi-5/fixtures/auth.fixture.ts) atau [`tests/web/hybrid-approval.spec.ts`](https://github.com/ekkisyam/ngulik-playwright-reference/blob/checkpoint/sesi-5/tests/web/hybrid-approval.spec.ts) → klik **Copy raw file** → tempel ke repo pribadimu → lanjut ikut kelas!
 
@@ -232,6 +237,7 @@ Kamu mendapatkan rekaman persis (DOM Snapshot, Network, Console, Action Log) dar
 
 AI hanya mempercepat **Step 3 (menulis draf kode)**. Kamu sebagai QA tetap memegang kendali penuh atas **Step 1–2** (konteks PRD & skenario) dan **Step 5–7** (debug Trace, triage bug, dan mengaudit *Trustworthy Green*).
 
+> [!CAUTION]
 > **Guardrail Privasi #0 (WAJIB DIBACA Sebelum Pakai AI Web Gratis!):**
 > ChatGPT, Gemini, dan Claude **free tier** dapat memakai prompt untuk pelatihan model secara default. Di kelas ini **aman** karena SUT memakai data dummy publik. **Di kantor nanti: JANGAN PERNAH paste `.env`, token JWT asli, data pribadi user (PII), atau PRD rahasia perusahaan ke AI web gratis!**
 

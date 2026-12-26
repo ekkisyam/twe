@@ -1,8 +1,9 @@
 ## Selamat Datang di Ngulik Playwright — Batch 1
 
-Selamat datang di **Ngulik Playwright** (*Fundamental-First, Built from Scratch*)! Di Sesi 0 ini kita menyiapkan lingkungan kerja teknis, melakukan *pre-cache* browser Chromium, mengenal **Space Booking SUT v2.0** (**SUT** = *System Under Test*, yaitu aplikasi latihan yang kita uji), dan membangun jembatan dari keahlian QA Manual harianmu ke Playwright.
+Selamat datang di **Ngulik Playwright** (*Fundamental-First, Built from Scratch*)! Estimasi **Readiness Gate wajib: ~15 menit** (4 langkah setup di bawah). Bagian **Contekan JS/TS** ada di tab terpisah & bersifat **opsional** — boleh dibaca santai nanti sebelum Sesi 1.
 
-> **Penting:** **Belum perlu menjalankan `npm init playwright@latest` sebelum Sesi 1.** Kita hanya melakukan *pre-cache* binary Chromium di Sesi 0, lalu memulai inisialisasi project Playwright bersama-sama dari folder kosong di Sesi 1 supaya setiap file (`package.json`, `playwright.config.ts`, `.gitignore`) dipahami dari nol.
+> [!IMPORTANT]
+> **Belum perlu menjalankan `npm init playwright@latest` sebelum Sesi 1.** Kita hanya melakukan *pre-cache* binary Chromium di Sesi 0, lalu memulai inisialisasi project Playwright bersama-sama dari folder kosong di Sesi 1 supaya setiap file (`package.json`, `playwright.config.ts`, `.gitignore`) dipahami dari nol.
 
 ---
 
@@ -10,6 +11,7 @@ Selamat datang di **Ngulik Playwright** (*Fundamental-First, Built from Scratch*
 
 Kamu tidak mulai dari nol. **7 Langkah** adalah alur kerja harian QA dari hulu ke hilir; **5 Core Components** adalah 5 mesin di dalam Playwright yang menjalankan Langkah 3 sampai 7:
 
+> [!TIP]
 > **Belum familiar dengan istilah teknis di Zona 2?** Santai saja — itu peta jalan 6 minggu ke depan dan semuanya akan kita bedah pelan-pelan dari nol!
 
 - **Zona 1 — Modal Utamamu dari Manual QA:**
@@ -42,6 +44,7 @@ npm -v         # minimal 10.x
 git --version  # git version 2.x
 ```
 
+> [!NOTE]
 > **Catatan Windows & macOS:**
 > - **Windows:** Jika muncul error `'node' is not recognized...` atau `'git' is not recognized...`, **tutup total VS Code lalu buka kembali** supaya VS Code membaca instalasi baru.
 > - **macOS:** Jika `git --version` memunculkan popup *Install Command Line Developer Tools*, klik **Install** dan tunggu selesai (~5–15 menit).
@@ -65,6 +68,7 @@ Jalankan perintah berikut langsung di terminal VS Code (bebas dari folder mana s
 npx playwright@latest install chromium
 ```
 
+> [!TIP]
 > **Tips:** Jika terminal bertanya `Ok to proceed? (y)`, ketik **`y`** lalu tekan Enter dan tunggu download selesai (~1–3 menit). Cukup `chromium` dulu (tidak perlu Firefox/WebKit).
 
 ### Langkah 4 — Buat Repo GitHub Pertama & `git push`
@@ -92,6 +96,7 @@ git remote add origin https://github.com/<username>/space-booking-playwright-e2e
 git push -u origin main
 ```
 
+> [!IMPORTANT]
 > **Login GitHub saat `git push` Pertama (Wajib Tahu!):**
 > - **Windows:** Saat popup **Git Credential Manager** muncul (cek taskbar jika tertutup di belakang VS Code), klik **Sign in with your browser** → klik **Authorize**.
 > - **macOS (atau jika diminta Username/Password di terminal):** GitHub sudah **tidak menerima password akun biasa** di terminal. Cara termudah: klik ikon profil akun di pojok kiri bawah VS Code → pilih **Sign in with GitHub** → lalu jalankan `git push -u origin main` lagi (atau klik tombol **Publish Branch** di tab Source Control VS Code).
@@ -124,11 +129,15 @@ Seluruh latihan live dan proyek akhir memakai aplikasi full-stack **TWE Space** 
 4. `/bookings` — daftar booking saya, 5 status filter tabs, modal detail/cancel, panel notifikasi, dan panel **Riwayat Saldo**.
 5. `/approvals` — dashboard khusus `APPROVER` lengkap dengan pencarian pengajuan & modal Reject.
 
+> [!NOTE]
 > **Isolasi Data Pribadi:** Cek `X-Sandbox-Id` pribadimu di kartu **Setup Pribadi** pada halaman utama Cohort (misal `batch1-budi`). Saat membuka `https://labs.testingwithekki.com` manual di Chrome biasa, kamu memakai ruang demo bersama (`default`). Begitu test dijalankan lewat **Playwright**, `extraHTTPHeaders` di `playwright.config.ts` otomatis menyisipkan `X-Sandbox-Id` ke **baik browser Chromium (Web UI) maupun API** — sehingga datamu 100% terpisah dan bisa di-reset instan (<100ms) lewat `POST /testing/reset`.
->
+
+> [!TIP]
 > **Absensi Kehadiran:** Absensi tidak perlu diisi manual oleh peserta — mentor mencatat kehadiranmu saat sesi live, dan statusnya otomatis tampil di kartu tiap sesi pada halaman **Ruang Kelas**.
 
 ---
+
+<!-- OPTIONAL_TAB: Contekan JS/TS (Opsional) -->
 
 ## JS/TS Basics Survival Guide untuk QA
 
@@ -191,6 +200,7 @@ test('katalog ruang tampil', async ({ page }) => {
 });
 ```
 
+> [!TIP]
 > **Bonus Mini — Backtick (`` `...` ``), `Date.now()`, dan Pola Teks / RegEx (`/.../`):**
 > - **Backtick `` `...` ``** (tombol di kiri angka `1`) bisa menyisipkan variabel lewat `${...}`, contoh: `` `Bearer ${token}` `` atau `` `member+${Date.now()}@twe.test` `` (`Date.now()` menghasilkan angka unik milidetik). Hati-hati: petik biasa `'...'` **tidak** bisa menyisipkan variabel!
 > - **RegEx `/.../`** mencocokkan pola teks secara fleksibel: `/\/spaces$/` berarti URL berakhir dengan `/spaces`; huruf `i` di `/kedaluwarsa/i` berarti tidak peduli huruf besar/kecil.
@@ -260,6 +270,7 @@ test('member bisa login', async ({ page }) => {
 
 ## Latihan Interaktif Opsional di TestingWithEkki (`/id/practice`)
 
+> [!NOTE]
 > **100% opsional** (pemanasan mandiri di browser tanpa install apa pun, bukan syarat wajib kelas):
 
 | Topik | Challenge & Link Langsung | Paling Membantu Untuk |

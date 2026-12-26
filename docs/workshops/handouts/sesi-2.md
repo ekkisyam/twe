@@ -169,6 +169,7 @@ test.describe('Alur Web Booking Ruang — Member', () => {
 });
 ```
 
+> [!TIP]
 > **Rescue Protocol 60 Detik (Kalau Stuck >2 Menit Saat Live):**
 > Buka [`checkpoint/sesi-2/tests/booking.spec.ts`](https://github.com/ekkisyam/ngulik-playwright-reference/blob/checkpoint/sesi-2/tests/booking.spec.ts) → klik **Copy raw file** → tempel ke file lokalmu di repo pribadi → lanjut ikut kelas! *(Kunci jawaban `You Do` ada di branch `checkpoint/sesi-2` — buka hanya setelah mencoba sendiri dulu ya.)*
 

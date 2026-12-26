@@ -32,6 +32,7 @@ Pastikan di barisan teks terminal VS Code kamu sudah berada di dalam folder `spa
 npm init playwright@latest
 ```
 
+> [!CAUTION]
 > **STOP — JANGAN LANGSUNG TEKAN ENTER!**
 > Saat muncul pertanyaan **`Install Playwright browsers?`** (default-nya `true`), **pilih `false` (No)**! Kalau kamu tekan Enter terus, laptop akan langsung mengunduh Chromium + Firefox + WebKit (~600 MB) saat kelas live.
 
@@ -51,6 +52,7 @@ Pilihan yang direkomendasikan saat wizard muncul:
 | `tests/` | Tempat seluruh file skenario (`*.spec.ts`). | Ya |
 | `.gitignore` | Mencegah `node_modules/`, `playwright-report/`, dan `test-results/` ter-commit *(nanti di Sesi 4 kita tambahkan `.env` secara manual ke sini)*. | Ya |
 
+> [!NOTE]
 > **Kenapa hanya Chromium dulu?** Di tahap belajar fundamental, mengaktifkan 1 browser (`Desktop Chrome` / Chromium) membuat eksekusi 3× lebih cepat, output terminal lebih bersih, dan tidak menghabiskan kuota internet/storage laptop.
 
 ---
@@ -83,6 +85,7 @@ export default defineConfig({
 });
 ```
 
+> [!NOTE]
 > **Kenapa `workers: 1` dan `X-Sandbox-Id` sejak Sesi 1?**
 > - `X-Sandbox-Id` memisahkan ruang data latihanmu dari 9 peserta lain di server yang sama. Saat membuka aplikasi manual di Chrome biasa, datamu masuk ke ruang demo bersama (`default`); tetapi saat test dijalankan lewat **Playwright** (`--ui` atau CLI), `extraHTTPHeaders` otomatis meng-inject header ini ke **browser Chromium (Web UI) maupun API**.
 > - `workers: 1` mencegah beberapa file test milikmu sendiri berjalan bersamaan dan saling menimpa di 1 static sandbox. Pola paralel multi-worker akan kita bedah di Sesi 5!
@@ -140,6 +143,7 @@ npx playwright show-report
 
 Saat ada error (misal salah `baseURL`, typo teks heading, atau lupa `await`), amati **Timeline**, **Before/After DOM Snapshot**, dan **Errors tab** di UI Mode. Setiap kali kamu melihat merah → inspeksi → perbaiki → hijau, kamu baru saja menyelesaikan 1 putaran utuh **`4 (Execute) → 5 (Debug) → 6 (Fix) → 4 → 7 (Passed)`**!
 
+> [!TIP]
 > **Rescue Protocol 60 Detik (Kalau Stuck >2 Menit Saat Live):**
 > Jangan `git clone` repo mentor! Buka file contoh di [`checkpoint/sesi-1/tests/login.spec.ts`](https://github.com/ekkisyam/ngulik-playwright-reference/blob/checkpoint/sesi-1/tests/login.spec.ts) → klik ikon **Copy raw file** → tempel ke file lokalmu di repo pribadi → lanjut ikut kelas! *(Kunci jawaban `You Do` ada di branch `checkpoint/sesi-1` — buka hanya setelah mencoba sendiri dulu ya.)*
 

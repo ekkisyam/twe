@@ -36,7 +36,7 @@ export function MarkdownRenderer({
 }: MarkdownRendererProps) {
   return (
     <div
-      className={cn('prose prose-lg max-w-none dark:prose-invert', className)}
+      className={cn('prose prose-base max-w-none dark:prose-invert', className)}
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
@@ -67,7 +67,7 @@ export function MarkdownRenderer({
             return (
               <h2
                 id={id}
-                className="text-2xl font-semibold text-foreground mb-3 mt-6 border-b border-border pb-2 scroll-mt-24"
+                className="text-2xl font-semibold text-foreground mb-3 mt-10 first:mt-0 border-b border-border pb-2 scroll-mt-24"
               >
                 {children}
               </h2>
@@ -79,7 +79,7 @@ export function MarkdownRenderer({
             return (
               <h3
                 id={id}
-                className="text-xl font-medium text-foreground mb-2 mt-4 scroll-mt-24"
+                className="text-xl font-medium text-foreground mb-2 mt-6 scroll-mt-24"
               >
                 {children}
               </h3>
@@ -87,7 +87,7 @@ export function MarkdownRenderer({
           },
           // Paragraph styling
           p: ({ children }) => (
-            <p className="text-muted-foreground leading-7 mb-4">{children}</p>
+            <p className="text-foreground/85 leading-7 mb-4">{children}</p>
           ),
           // Code blocks
           pre: ({ children }) => <div className="not-prose">{children}</div>,
@@ -135,12 +135,12 @@ export function MarkdownRenderer({
           },
           // Lists
           ul: ({ children }) => (
-            <ul className="list-disc list-outside ml-6 space-y-2 mb-4 text-muted-foreground">
+            <ul className="list-disc list-outside ml-6 space-y-2 mb-4 text-foreground/85">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="list-decimal list-outside ml-6 space-y-2 mb-4 text-muted-foreground">
+            <ol className="list-decimal list-outside ml-6 space-y-2 mb-4 text-foreground/85">
               {children}
             </ol>
           ),
@@ -301,7 +301,7 @@ export function MarkdownRenderer({
                     <span className="text-xl">{icons[alertType]}</span>
                     {titles[alertType]}
                   </div>
-                  <div className="text-muted-foreground/90 space-y-2">
+                  <div className="text-foreground/85 space-y-2">
                     {content}
                   </div>
                 </div>
@@ -317,17 +317,19 @@ export function MarkdownRenderer({
           },
           // Tables
           table: ({ children }) => (
-            <div className="overflow-x-auto my-6 rounded-xl border-2 border-border">
+            <div className="overflow-x-auto my-6 rounded-xl border border-border">
               <table className="w-full border-collapse">{children}</table>
             </div>
           ),
           th: ({ children }) => (
-            <th className="border border-border/50 bg-muted/50 px-6 py-3 text-left font-semibold">
+            <th className="border border-border/50 bg-muted/50 px-4 py-2.5 text-left text-sm font-semibold">
               {children}
             </th>
           ),
           td: ({ children }) => (
-            <td className="border border-border/50 px-6 py-3">{children}</td>
+            <td className="border border-border/50 px-4 py-2.5 text-sm text-foreground/85">
+              {children}
+            </td>
           ),
           // Horizontal rule
           hr: () => <hr className="border-border my-8" />,

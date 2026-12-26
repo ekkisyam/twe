@@ -39,6 +39,7 @@ Tidak semua aturan bisnis perlu diuji lewat klik browser yang lambat:
 - **Uji di Layer API (`--project=api`):** Validasi input (`422`), aturan diskon/voucher, anti double-booking (`409`), batas role RBAC & IDOR (`403`), token invalid (`401`), dan filter/paginasi katalog. Eksekusi puluhan skenario selesai dalam **< 2 detik**!
 - **Uji di Layer Web UI (`--project=chromium`):** Alur kritis user lintas halaman, interaksi form/drawer/modal, pesan feedback visual (`role="status"` / `role="alert"`), dan integrasi frontend ↔ backend.
 
+> [!IMPORTANT]
 > **Anti-Hijau Palsu:** Jangan pernah berhenti di `expect(res.status()).toBe(201)` saja! Selalu validasi aturan bisnis di body JSON (`totalAmount`, `status`, `bookingCode`, `discount`, atau pesan error spesifik) supaya status **Passed** benar-benar jujur membuktikan perilaku sistem.
 
 ---
@@ -99,6 +100,7 @@ export default defineConfig({
 });
 ```
 
+> [!WARNING]
 > **PERINGATAN PLAYWRIGHT PENTING (`extraHTTPHeaders`):**
 > **Jangan** menambahkan blok `use: { extraHTTPHeaders: { Accept: 'application/json' } }` di dalam project `api`! Di Playwright, `extraHTTPHeaders` di level project **menimpa (*overwrite*)** top-level `use.extraHTTPHeaders` (bukan *merge*), sehingga header `X-Sandbox-Id` hilang diam-diam dan 10 peserta akan saling tabrakan di sandbox `"default"`. Space Booking SUT v2.0 sudah otomatis mengembalikan JSON untuk `APIRequestContext` tanpa perlu override header `Accept`.
 
@@ -208,6 +210,7 @@ test.describe('Space Booking REST API Suite', () => {
 | **6** | Stretch (PR) | **RBAC:** `APPROVER` coba `POST /bookings` | **`403`** | `res.status()` = `403` |
 | **7** | Stretch (PR) | **IDOR:** `member1` buat booking → `member2` coba `GET /bookings/:id` milik `member1` | **`403`** | `res.status()` = `403` |
 
+> [!TIP]
 > **Rescue Protocol 60 Detik (Kalau Stuck >2 Menit Saat Live):**
 > Buka [`checkpoint/sesi-4/tests/api/bookings-api.spec.ts`](https://github.com/ekkisyam/ngulik-playwright-reference/blob/checkpoint/sesi-4/tests/api/bookings-api.spec.ts) → klik **Copy raw file** → tempel ke file lokalmu → lanjut ikut kelas! *(Buka kunci jawaban PR hanya setelah mencoba sendiri dulu ya.)*
 
@@ -215,6 +218,7 @@ test.describe('Space Booking REST API Suite', () => {
 
 ## Template Siap Pakai: GitHub Actions CI (Cukup 3 Secrets!)
 
+> [!IMPORTANT]
 > **[Salin-Tempel Persis — Jangan Ubah Indentasi Spasi!]**
 > Di VS Code, buat folder **`.github`** *(wajib pakai titik di depan!)* → sub-folder **`workflows`** → file **`playwright.yml`**.
 
@@ -276,6 +280,7 @@ jobs:
           retention-days: 7
 ```
 
+> [!NOTE]
 > **Kenapa `MEMBER2_PASSWORD` & `APPROVER_PASSWORD` ditulis di YAML?** Karena keduanya adalah akun demo publik SUT agar setup Batch 1 cukup **3 Secrets** saja dulu. **Di proyek kantor sungguhan, semua password & token wajib disimpan di GitHub Secrets!**
 
 ### Urutan Wajib Memasang 3 GitHub Secrets (Ikuti Juga Video 3 Menit)
@@ -287,6 +292,7 @@ jobs:
 2. **Pastikan `package-lock.json` ikut ter-commit** dan **`.env` tidak muncul** di `git status`.
 3. **Baru `git push`** `.github/workflows/playwright.yml` → buka tab **Actions** → klik run yang bercentang **hijau** → salin URL dari address bar browser untuk dikumpulkan! *(Kalau terlanjur push sebelum pasang secrets: buka run gagal → klik **Re-run all jobs**.)*
 
+> [!IMPORTANT]
 > **3 Penyebab CI Merah Paling Sering (Meski di Laptop Hijau!):**
 > 1. **Case-sensitive filename di Ubuntu Linux:** `import { LoginPage } from '../../pages/loginPage'` jalan di Windows/macOS, tapi **gagal** di Ubuntu CI karena nama filenya `LoginPage.ts` (huruf `L` besar).
 > 2. **`package-lock.json` belum di-commit:** perintah `npm ci` langsung gagal.
