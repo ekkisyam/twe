@@ -230,7 +230,7 @@ test('member bisa login', async ({ page }) => {
 | **Variabel & Tipe Data** | [`js-variables-types`](https://testingwithekki.com/id/practice/js-variables-types) | Sesi 1 (`const` vs `let`, `string`/`number`/`boolean`) |
 | **Object (Test Data JSON)** | [`js-objects-for-tests`](https://testingwithekki.com/id/practice/js-objects-for-tests) | Sesi 1 & 4 (payload `POST /bookings`, response JSON) |
 | **Array (Daftar Data)** | [`js-arrays-test-data`](https://testingwithekki.com/id/practice/js-arrays-test-data) | Sesi 4 (validasi list `body.items`) |
-| **Function & Arrow Function** | [`js-functions-basics`](https://testingwithekki.com/id/practice/js-functions-basics) · [`js-arrow-functions`](https://testingwithekki.com/id/practice/js-arrow-functions) | Sesi 1 & 3 (callback `test()`, helper function) |
+| **Function & Tipe Fungsi** | [`js-functions-basics`](https://testingwithekki.com/id/practice/js-functions-basics) · [`ts-function-types`](https://testingwithekki.com/id/practice/ts-function-types) | Sesi 1 & 3 (callback `test()`, helper function) |
 | **Destructuring** | [`js-destructuring`](https://testingwithekki.com/id/practice/js-destructuring) | Sesi 1 & 4 (`{ page }`, `const { token } = body`) |
 | **`async` / `await`** | [`async-await-basics`](https://testingwithekki.com/id/practice/async-await-basics) | Sesi 1–5 (anti lupa `await` & race condition) |
 | **Dasar TypeScript & `interface`** | [`ts-type-annotations`](https://testingwithekki.com/id/practice/ts-type-annotations) · [`ts-interfaces-basics`](https://testingwithekki.com/id/practice/ts-interfaces-basics) | Sesi 3 & 4 (autocomplete & kontrak payload API) |

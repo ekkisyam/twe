@@ -132,9 +132,6 @@ Seluruh latihan live dan proyek akhir memakai aplikasi full-stack **TWE Space** 
 > [!NOTE]
 > **Isolasi Data Pribadi:** Cek `X-Sandbox-Id` pribadimu di kartu **Setup Pribadi** pada halaman utama Cohort (misal `batch1-budi`). Saat membuka `https://labs.testingwithekki.com` manual di Chrome biasa, kamu memakai ruang demo bersama (`default`). Begitu test dijalankan lewat **Playwright**, `extraHTTPHeaders` di `playwright.config.ts` otomatis menyisipkan `X-Sandbox-Id` ke **baik browser Chromium (Web UI) maupun API** — sehingga datamu 100% terpisah dan bisa di-reset instan (<100ms) lewat `POST /testing/reset`.
 
-> [!TIP]
-> **Absensi Kehadiran:** Absensi tidak perlu diisi manual oleh peserta — mentor mencatat kehadiranmu saat sesi live, dan statusnya otomatis tampil di kartu tiap sesi pada halaman **Ruang Kelas**.
-
 ---
 
 <!-- OPTIONAL_TAB: Contekan JS/TS (Opsional) -->
@@ -275,10 +272,10 @@ test('member bisa login', async ({ page }) => {
 
 | Topik | Challenge & Link Langsung | Paling Membantu Untuk |
 | :--- | :--- | :--- |
-| **Variabel & Tipe Data** | [`js-variables-types`](https://testingwithekki.com/id/practice/js-variables-types) | Sesi 1 (`const` vs `let`, `string`/`number`/`boolean`) |
-| **Object (Test Data JSON)** | [`js-objects-for-tests`](https://testingwithekki.com/id/practice/js-objects-for-tests) | Sesi 1 & 4 (payload `POST /bookings`, response JSON) |
-| **Array (Daftar Data)** | [`js-arrays-test-data`](https://testingwithekki.com/id/practice/js-arrays-test-data) | Sesi 4 (validasi list `body.items`) |
-| **Function & Arrow Function** | [`js-functions-basics`](https://testingwithekki.com/id/practice/js-functions-basics) · [`js-arrow-functions`](https://testingwithekki.com/id/practice/js-arrow-functions) | Sesi 1 & 3 (callback `test()`, helper function) |
-| **Destructuring** | [`js-destructuring`](https://testingwithekki.com/id/practice/js-destructuring) | Sesi 1 & 4 (`{ page }`, `const { token } = body`) |
-| **`async` / `await`** | [`async-await-basics`](https://testingwithekki.com/id/practice/async-await-basics) | Sesi 1–5 (anti lupa `await` & race condition) |
-| **Dasar TypeScript & `interface`** | [`ts-type-annotations`](https://testingwithekki.com/id/practice/ts-type-annotations) · [`ts-interfaces-basics`](https://testingwithekki.com/id/practice/ts-interfaces-basics) | Sesi 3 & 4 (autocomplete & kontrak payload API) |
+| **Variabel & Tipe Data** | [`js-variables-types`](/id/practice/js-variables-types) | Sesi 1 (`const` vs `let`, `string`/`number`/`boolean`) |
+| **Object (Test Data JSON)** | [`js-objects-for-tests`](/id/practice/js-objects-for-tests) | Sesi 1 & 4 (payload `POST /bookings`, response JSON) |
+| **Array (Daftar Data)** | [`js-arrays-test-data`](/id/practice/js-arrays-test-data) | Sesi 4 (validasi list `body.items`) |
+| **Function & Tipe Fungsi** | [`js-functions-basics`](/id/practice/js-functions-basics) · [`ts-function-types`](/id/practice/ts-function-types) | Sesi 1 & 3 (callback `test()`, helper function) |
+| **Destructuring** | [`js-destructuring`](/id/practice/js-destructuring) | Sesi 1 & 4 (`{ page }`, `const { token } = body`) |
+| **`async` / `await`** | [`async-await-basics`](/id/practice/async-await-basics) | Sesi 1–5 (anti lupa `await` & race condition) |
+| **Dasar TypeScript & `interface`** | [`ts-type-annotations`](/id/practice/ts-type-annotations) · [`ts-interfaces-basics`](/id/practice/ts-interfaces-basics) | Sesi 3 & 4 (autocomplete & kontrak payload API) |

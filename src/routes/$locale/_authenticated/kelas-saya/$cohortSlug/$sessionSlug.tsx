@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createFileRoute, Link, useParams } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  rootRouteId,
+  useParams,
+} from '@tanstack/react-router';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   ArrowDown,
@@ -39,6 +45,11 @@ import { getWorkshopSessionDetail } from '@/server/workshop-classroom.fn';
 export const Route = createFileRoute(
   '/$locale/_authenticated/kelas-saya/$cohortSlug/$sessionSlug',
 )({
+  beforeLoad: ({ params }) => {
+    if (params.locale !== 'id') {
+      notFound({ throw: true, routeId: rootRouteId });
+    }
+  },
   component: SessionDetailPage,
   head: ({ params }) => {
     const locale = params.locale || 'id';
@@ -57,7 +68,7 @@ const PRACTICE_TITLES: Record<string, string> = {
   'js-objects-for-tests': 'Object JSON untuk Payload & Response API',
   'js-arrays-test-data': 'Array untuk Daftar Test Data',
   'js-functions-basics': 'Dasar Function JavaScript',
-  'js-arrow-functions': 'Arrow Function (() => {})',
+  'ts-function-types': 'Tipe Fungsi TypeScript',
   'js-destructuring': 'Destructuring ({ page }, { token })',
   'async-await-basics': 'Dasar async / await di Playwright',
   'async-boss': 'Tantangan Async & Chaining API',

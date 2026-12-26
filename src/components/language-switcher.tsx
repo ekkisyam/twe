@@ -32,8 +32,13 @@ export function LanguageSwitcher() {
       pathSegments.length > 1 &&
       supportedLngs.includes(pathSegments[1] as Locale)
     ) {
-      // Indonesian-only workshop routes have no English counterpart; fall back to locale home.
-      if (newLocale !== 'id' && pathSegments[2] === 'workshops') {
+      // Indonesian-only workshop/classroom routes have no English counterpart; fall back to locale home.
+      if (
+        newLocale !== 'id' &&
+        (pathSegments[2] === 'workshops' ||
+          pathSegments[2] === 'kelas' ||
+          pathSegments[2] === 'kelas-saya')
+      ) {
         window.location.href = `/${newLocale}`;
         return;
       }

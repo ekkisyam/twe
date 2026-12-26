@@ -397,15 +397,17 @@ export function HeaderComponent({ session }: { session: AuthSession | null }) {
                       <User className="h-4 w-4" aria-hidden="true" />
                       {t('common:navigation.profile')}
                     </Link>
-                    <Link
-                      to={LocaleRoutes.myClasses}
-                      params={localeParams(locale)}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex min-h-12 items-center gap-3 px-1 text-[var(--graphite)] transition-colors hover:text-[var(--brand-orange-text)]"
-                    >
-                      <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                      {t('common:navigation.myClasses')}
-                    </Link>
+                    {locale === 'id' && (
+                      <Link
+                        to={LocaleRoutes.myClasses}
+                        params={localeParams(locale)}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex min-h-12 items-center gap-3 px-1 text-[var(--graphite)] transition-colors hover:text-[var(--brand-orange-text)]"
+                      >
+                        <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                        {t('common:navigation.myClasses')}
+                      </Link>
+                    )}
                     <Link
                       to={LocaleRoutes.leaderboard}
                       params={localeParams(locale)}
