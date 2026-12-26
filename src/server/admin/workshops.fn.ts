@@ -161,6 +161,20 @@ export const seedPlaywrightBatch1Cohort = createServerFn({ method: 'POST' })
     }
   });
 
+export const syncPlaywrightBatch1Handouts = createServerFn({ method: 'POST' })
+  .middleware([adminMiddleware])
+  .handler(async () => {
+    try {
+      const result = await seedNgulikPlaywrightBatch1({ syncContent: true });
+      return { success: true as const, data: result };
+    } catch {
+      return {
+        success: false as const,
+        error: 'Gagal menyinkronkan handout Batch 1.',
+      };
+    }
+  });
+
 export const searchUsersForWorkshop = createServerFn({ method: 'GET' })
   .middleware([adminMiddleware])
   .inputValidator((data: unknown) => SearchUsersSchema.parse(data))

@@ -29,12 +29,13 @@ jobs:
       - name: Run API & Chromium Playwright Suites
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
-          MEMBER1_EMAIL: ${{ secrets.MEMBER1_EMAIL || 'member1@twe.test' }}
-          MEMBER1_PASSWORD: ${{ secrets.MEMBER1_PASSWORD || 'Password123!' }}
-          MEMBER2_EMAIL: ${{ secrets.MEMBER2_EMAIL || 'member2@twe.test' }}
-          MEMBER2_PASSWORD: ${{ secrets.MEMBER2_PASSWORD || 'Password123!' }}
-          APPROVER_EMAIL: ${{ secrets.APPROVER_EMAIL || 'approver@twe.test' }}
-          APPROVER_PASSWORD: ${{ secrets.APPROVER_PASSWORD || 'Password123!' }}
+          SANDBOX_ID: ${{ secrets.SANDBOX_ID }}
+          MEMBER1_EMAIL: member1@twe.test
+          MEMBER1_PASSWORD: ${{ secrets.MEMBER1_PASSWORD }}
+          MEMBER2_EMAIL: member2@twe.test
+          MEMBER2_PASSWORD: Password123!
+          APPROVER_EMAIL: approver@twe.test
+          APPROVER_PASSWORD: Password123!
         run: npx playwright test
 
       - name: Upload Playwright HTML Report

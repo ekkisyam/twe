@@ -45,15 +45,7 @@ const TEST_FORM_COPY: WorkshopApplicationCopy = {
   })),
   motivationLabel: appCopySource.motivationLabel,
   motivationPlaceholder: appCopySource.motivationPlaceholder,
-  depositLabel: appCopySource.depositLabel,
-  willingLabel: appCopySource.willingLabel,
-  willingNote: appCopySource.willingNote,
-  waiverLabel: appCopySource.waiverLabel,
-  waiverNote: appCopySource.waiverNote,
-  waiverReasonLabel: appCopySource.waiverReasonLabel,
-  waiverReasonPlaceholder: appCopySource.waiverReasonPlaceholder,
   commitsScheduleLabel: appCopySource.commitsScheduleLabel,
-  commitsAiSubLabel: appCopySource.commitsAiSubLabel,
   submit: appCopySource.submit,
   submitting: appCopySource.submitting,
   helper: appCopySource.helper,
@@ -76,60 +68,26 @@ const VALID_BASE_PAYLOAD = {
   codingExperience: 'postman_basic' as const,
   motivation:
     'Ingin transisi dari QA manual ke Playwright API dan Web agar bisa bangun test suite di kantor.',
-  depositPreference: 'WILLING' as const,
-  depositWaiverReason: '',
   commitsSchedule: true as const,
-  commitsAiSub: true as const,
 };
 
 describe('WorkshopApplicationSchema & CSV helper', () => {
-  it('accepts valid WILLING application without waiver reason', () => {
+  it('accepts Rp 0 no-deposit application and applies D1-compatible defaults', () => {
     const result = WorkshopApplicationSchema.safeParse(VALID_BASE_PAYLOAD);
     expect(result.success).toBe(true);
-  });
-
-  it('requires depositWaiverReason of >= 10 chars when WAIVER_REQUESTED is selected', () => {
-    const emptyWaiver = WorkshopApplicationSchema.safeParse({
-      ...VALID_BASE_PAYLOAD,
-      depositPreference: 'WAIVER_REQUESTED',
-      depositWaiverReason: '   ',
-    });
-    expect(emptyWaiver.success).toBe(false);
-    if (!emptyWaiver.success) {
-      expect(
-        emptyWaiver.error.issues.some(
-          (issue) => issue.path[0] === 'depositWaiverReason',
-        ),
-      ).toBe(true);
+    if (result.success) {
+      expect(result.data.depositPreference).toBe('WAIVER_REQUESTED');
+      expect(result.data.depositWaiverReason).toBe('');
+      expect(result.data.commitsAiSub).toBe(false);
     }
-
-    const shortWaiver = WorkshopApplicationSchema.safeParse({
-      ...VALID_BASE_PAYLOAD,
-      depositPreference: 'WAIVER_REQUESTED',
-      depositWaiverReason: 'belum ada',
-    });
-    expect(shortWaiver.success).toBe(false);
-
-    const validWaiver = WorkshopApplicationSchema.safeParse({
-      ...VALID_BASE_PAYLOAD,
-      depositPreference: 'WAIVER_REQUESTED',
-      depositWaiverReason: 'Saat ini baru kena layoff dan sedang cari kerja.',
-    });
-    expect(validWaiver.success).toBe(true);
   });
 
-  it('rejects unchecked schedule or AI subscription commitments', () => {
+  it('rejects unchecked schedule commitment', () => {
     const missingSchedule = WorkshopApplicationSchema.safeParse({
       ...VALID_BASE_PAYLOAD,
       commitsSchedule: false,
     });
     expect(missingSchedule.success).toBe(false);
-
-    const missingAi = WorkshopApplicationSchema.safeParse({
-      ...VALID_BASE_PAYLOAD,
-      commitsAiSub: false,
-    });
-    expect(missingAi.success).toBe(false);
   });
 
   it('escapes quotes/commas and neutralizes formula prefixes in CSV cells', () => {
@@ -170,10 +128,9 @@ describe('WorkshopApplicationForm UI', () => {
       },
     });
     fireEvent.click(screen.getByLabelText(TEST_FORM_COPY.commitsScheduleLabel));
-    fireEvent.click(screen.getByLabelText(TEST_FORM_COPY.commitsAiSubLabel));
   }
 
-  it('toggles deposit waiver reason field and submits WAIVER_REQUESTED application cleanly', async () => {
+  it('submits zero-deposit / zero-paid-AI application cleanly without legacy deposit controls', async () => {
     const submitFn = mock<WorkshopApplicationSubmitFn>(() =>
       Promise.resolve({
         success: true,
@@ -186,25 +143,9 @@ describe('WorkshopApplicationForm UI', () => {
       <WorkshopApplicationForm copy={TEST_FORM_COPY} submitFn={submitFn} />,
     );
 
-    expect(
-      screen.queryByLabelText(TEST_FORM_COPY.waiverReasonLabel),
-    ).toBeNull();
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
 
     fillCoreFields();
-
-    const waiverRadio = screen.getByRole('radio', {
-      name: /Belum bisa deposit dulu/i,
-    });
-    fireEvent.click(waiverRadio);
-
-    const waiverInput = screen.getByLabelText(TEST_FORM_COPY.waiverReasonLabel);
-    expect(waiverInput).toBeTruthy();
-
-    fireEvent.change(waiverInput, {
-      target: {
-        value: 'Saat ini sedang tidak bekerja dan prioritas kebutuhan rumah.',
-      },
-    });
 
     const submitButton = screen.getByRole('button', {
       name: TEST_FORM_COPY.submit,
@@ -226,10 +167,9 @@ describe('WorkshopApplicationForm UI', () => {
         motivation:
           'Sudah 2 tahun QA manual, ingin mulai belajar Playwright API dan Web.',
         depositPreference: 'WAIVER_REQUESTED',
-        depositWaiverReason:
-          'Saat ini sedang tidak bekerja dan prioritas kebutuhan rumah.',
+        depositWaiverReason: '',
         commitsSchedule: true,
-        commitsAiSub: true,
+        commitsAiSub: false,
       },
     });
 

@@ -28,6 +28,10 @@ export const WORKSHOP_CODING_EXPERIENCE_VALUES = [
 export type WorkshopCodingExperience =
   (typeof WORKSHOP_CODING_EXPERIENCE_VALUES)[number];
 
+/**
+ * Preserved for D1 schema & historical Batch 1 applicant records compatibility.
+ * New applications under the Rp 0 no-deposit policy default to WAIVER_REQUESTED with null reason.
+ */
 export const WORKSHOP_DEPOSIT_PREFERENCES = [
   'WILLING',
   'WAIVER_REQUESTED',
@@ -48,37 +52,27 @@ export const WORKSHOP_APPLICATION_STATUSES = [
 export type WorkshopApplicationStatus =
   (typeof WORKSHOP_APPLICATION_STATUSES)[number];
 
-export const WorkshopApplicationSchema = z
-  .object({
-    cohortSlug: z
-      .string()
-      .trim()
-      .min(1)
-      .max(80)
-      .default(DEFAULT_WORKSHOP_COHORT),
-    name: z.string().trim().min(2).max(100),
-    email: z.string().trim().email().max(255),
-    contactHandle: z.string().trim().min(4).max(80),
-    qaExperience: z.enum(WORKSHOP_QA_EXPERIENCE_VALUES),
-    codingExperience: z.enum(WORKSHOP_CODING_EXPERIENCE_VALUES),
-    motivation: z.string().trim().min(20).max(1000),
-    depositPreference: z.enum(WORKSHOP_DEPOSIT_PREFERENCES),
-    depositWaiverReason: z.string().trim().max(600).optional().default(''),
-    commitsSchedule: z.literal(true),
-    commitsAiSub: z.literal(true),
-  })
-  .superRefine((data, ctx) => {
-    if (
-      data.depositPreference === 'WAIVER_REQUESTED' &&
-      data.depositWaiverReason.trim().length < 10
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['depositWaiverReason'],
-        message: 'Deposit waiver reason must be at least 10 characters.',
-      });
-    }
-  });
+export const WorkshopApplicationSchema = z.object({
+  cohortSlug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .default(DEFAULT_WORKSHOP_COHORT),
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(255),
+  contactHandle: z.string().trim().min(4).max(80),
+  qaExperience: z.enum(WORKSHOP_QA_EXPERIENCE_VALUES),
+  codingExperience: z.enum(WORKSHOP_CODING_EXPERIENCE_VALUES),
+  motivation: z.string().trim().min(20).max(1000),
+  depositPreference: z
+    .enum(WORKSHOP_DEPOSIT_PREFERENCES)
+    .optional()
+    .default('WAIVER_REQUESTED'),
+  depositWaiverReason: z.string().trim().max(600).optional().default(''),
+  commitsSchedule: z.literal(true),
+  commitsAiSub: z.boolean().optional().default(false),
+});
 
 export type WorkshopApplicationInput = z.infer<
   typeof WorkshopApplicationSchema

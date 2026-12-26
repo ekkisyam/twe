@@ -25,7 +25,7 @@ const HERO_META_KEYS = [
   'aiReady',
 ] as const;
 
-const COMMITMENT_KEYS = ['deposit', 'aiSub', 'refundRule'] as const;
+const COMMITMENT_KEYS = ['zeroCost', 'aiFreeTier', 'demoDay'] as const;
 
 const HIGHLIGHT_KEYS = ['hybridFoundation', 'aiPhased', 'realSystem'] as const;
 
@@ -352,9 +352,9 @@ export function PlaywrightWorkshopPage() {
         </div>
       </section>
 
-      {/* 2. Transparent Policy, Commitment Deposit & Requirements */}
+      {/* 2. Transparent Policy, AI Free Tier & Graduation Requirements */}
       <section
-        id="biaya-deposit"
+        id="biaya-komitmen"
         aria-labelledby="playwright-commitment-title"
         data-testid="playwright-commitment-policy"
         className="mx-auto max-w-7xl px-4 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24"
@@ -811,22 +811,8 @@ export function PlaywrightWorkshopPage() {
                   motivationPlaceholder: t(
                     'playwright.application.motivationPlaceholder',
                   ),
-                  depositLabel: t('playwright.application.depositLabel'),
-                  willingLabel: t('playwright.application.willingLabel'),
-                  willingNote: t('playwright.application.willingNote'),
-                  waiverLabel: t('playwright.application.waiverLabel'),
-                  waiverNote: t('playwright.application.waiverNote'),
-                  waiverReasonLabel: t(
-                    'playwright.application.waiverReasonLabel',
-                  ),
-                  waiverReasonPlaceholder: t(
-                    'playwright.application.waiverReasonPlaceholder',
-                  ),
                   commitsScheduleLabel: t(
                     'playwright.application.commitsScheduleLabel',
-                  ),
-                  commitsAiSubLabel: t(
-                    'playwright.application.commitsAiSubLabel',
                   ),
                   submit: t('playwright.application.submit'),
                   submitting: t('playwright.application.submitting'),
@@ -844,14 +830,8 @@ export function PlaywrightWorkshopPage() {
                       'playwright.application.errors.codingExperience',
                     ),
                     motivation: t('playwright.application.errors.motivation'),
-                    depositWaiverReason: t(
-                      'playwright.application.errors.depositWaiverReason',
-                    ),
                     commitsSchedule: t(
                       'playwright.application.errors.commitsSchedule',
-                    ),
-                    commitsAiSub: t(
-                      'playwright.application.errors.commitsAiSub',
                     ),
                   },
                   successTitle: t('playwright.application.successTitle'),

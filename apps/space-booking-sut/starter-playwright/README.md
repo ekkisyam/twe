@@ -1,6 +1,8 @@
-# Ngulik Playwright (Batch 1) — Participant Starter Repo
+# Ngulik Playwright (Batch 1) — Advanced Multi-Worker Reference Starter
 
-Starter repository Playwright TypeScript untuk kelas live **Ngulik Playwright — Dari QA Manual ke API & Web Automation (Hybrid)** dengan target **TWE Labs — Space Booking SUT**.
+Versi lanjutan (multi-worker dynamic `X-Sandbox-Id` + `approverApi` + JSON DDT 5 voucher) untuk aplikasi latihan **TWE Labs — Space Booking SUT v2.0** (`https://labs.testingwithekki.com`).
+
+> **Catatan Peserta Batch 1:** Untuk progresi bertahap dari nol (`checkpoint/sesi-1` s.d. `sesi-5`), rujuk repo publik [`ekkisyam/ngulik-playwright-reference`](https://github.com/ekkisyam/ngulik-playwright-reference). Repo ini (dan branch `bonus/multi-worker-ddt`) adalah pola lanjutan pasca-kelulusan.
 
 ## Struktur Folder
 - `playwright.config.ts` — Konfigurasi 2 project saja (`api` + `chromium`), tanpa Firefox/WebKit agar cepat.

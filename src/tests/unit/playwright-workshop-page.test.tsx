@@ -73,7 +73,7 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
   });
 
   describe('Indonesian i18n content and wording guards', () => {
-    it('includes Ngulik Playwright standalone markers, unchanged commitment wording, and closed-registration copy without banned wording', () => {
+    it('includes Ngulik Playwright Batch 1 final locked markers and closed-registration copy without v1 deposit or banned wording', () => {
       const serializedId = JSON.stringify(workshopsId);
 
       for (const marker of [
@@ -83,8 +83,8 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
         '5 Core Components',
         'Trace Viewer',
         'X-Sandbox-Id',
-        '500',
-        '$20',
+        'Rp 0',
+        'free tier',
         'Threads',
         'Coming Soon',
         'ditutup',
@@ -98,11 +98,15 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
       const commitmentText = JSON.stringify(
         workshopsId.playwright.commitment,
       ).toLowerCase();
-      expect(commitmentText).toContain('tidak wajib');
       expect(commitmentText).toContain('tanpa deposit');
+      expect(commitmentText).toContain('free tier');
+      expect(commitmentText).not.toContain('deposit rp 500');
+      expect(commitmentText).not.toContain('$20');
+      expect(commitmentText).not.toContain('sesi 8');
 
       expect(workshopsId.playwright.hero.eyebrow).not.toContain('Lab 001');
       expect(workshopsId.playwright.seo.title).not.toContain('Lab 001');
+      expect(workshopsId.playwright.hero.meta.free).not.toContain('500 rb');
 
       const lowerId = serializedId.toLowerCase();
       for (const banned of [
@@ -115,6 +119,8 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
         'idempotency',
         'donasi',
         'telegram',
+        'deposit rp 500',
+        '~$20',
       ]) {
         expect(lowerId).not.toContain(banned);
       }
@@ -145,7 +151,7 @@ describe('Ngulik Playwright (API + Web) Cohort Page (Indonesian-only)', () => {
         screen.queryByTestId('playwright-workshop-application-form'),
       ).toBeNull();
 
-      for (const cardKey of ['deposit', 'aiSub', 'refundRule']) {
+      for (const cardKey of ['zeroCost', 'aiFreeTier', 'demoDay']) {
         expect(
           screen.getByText(`playwright.commitment.cards.${cardKey}.title`),
         ).toBeTruthy();

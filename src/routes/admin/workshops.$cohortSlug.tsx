@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useParams } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ExternalLink,
@@ -10,6 +9,7 @@ import {
   Lock,
   Pencil,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
   Unlock,
@@ -57,7 +57,6 @@ import {
   formatResourceKindLabel,
   formatSessionStatusLabel,
   formatSubmissionStatusLabel,
-  hasConsecutiveAbsences,
   SELF_CHECK_COMPONENTS,
   suggestSandboxId,
   WORKSHOP_COHORT_STATUSES,
@@ -75,6 +74,7 @@ import {
   markAdminAttendance,
   reviewAdminSubmission,
   searchUsersForWorkshop,
+  syncPlaywrightBatch1Handouts,
   updateAdminCohort,
   updateAdminEnrollment,
   upsertAdminEnrollment,
@@ -460,6 +460,27 @@ function AdminCohortManagerPage() {
     },
   });
 
+  const syncHandoutsMutation = useMutation({
+    mutationFn: async () => {
+      const res = await syncPlaywrightBatch1Handouts();
+      if (!res.success) throw new Error(res.error);
+      return res.data;
+    },
+    onSuccess: async (result) => {
+      await invalidate();
+      toast.success(
+        `Handout SSoT disinkronkan (${result.updatedSessions} diperbarui, ${result.createdSessions} baru).`,
+      );
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Gagal menyinkronkan handout SSoT.',
+      );
+    },
+  });
+
   const attendanceLookup = useMemo(() => {
     const map = new Map<string, WorkshopAttendanceStatus>();
     if (!data) return map;
@@ -513,6 +534,7 @@ function AdminCohortManagerPage() {
 
   const { cohort, enrollments, sessions, resources, submissions, applications } =
     data;
+  const liveSessions = sessions.filter((s) => s.sessionNumber > 0);
   const cohortLevelResources = resources.filter((r) => r.sessionId === null);
   const enrolledEmails = new Set(enrollments.map((e) => e.email.toLowerCase()));
   const unEnrolledApps = applications.filter(
@@ -664,14 +686,13 @@ function AdminCohortManagerPage() {
                     </TableRow>
                   ) : (
                     enrollments.map((member) => {
-                      const statuses = sessions.map(
+                      const liveStatuses = liveSessions.map(
                         (s) =>
                           attendanceLookup.get(`${member.id}:${s.id}`) ?? null,
                       );
-                      const attended = statuses.filter(
+                      const attendedLive = liveStatuses.filter(
                         (s) => s === 'PRESENT',
                       ).length;
-                      const streakAlert = hasConsecutiveAbsences(statuses);
                       const prCount = submissions.filter(
                         (sub) => sub.enrollmentId === member.id,
                       ).length;
@@ -723,17 +744,9 @@ function AdminCohortManagerPage() {
                           <TableCell>
                             <div className="flex flex-wrap items-center gap-2 text-xs">
                               <span className="tabular-nums">
-                                {attended} hadir · {prCount} PR
+                                {attendedLive}/{liveSessions.length} sesi live ·{' '}
+                                {prCount} PR
                               </span>
-                              {streakAlert && (
-                                <Badge
-                                  variant="outline"
-                                  className="border-amber-500/40 bg-amber-500/10 text-amber-800"
-                                >
-                                  <AlertTriangle className="mr-1 h-3 w-3" />
-                                  2× Absen
-                                </Badge>
-                              )}
                             </div>
                           </TableCell>
                           <TableCell className="text-right">
@@ -889,16 +902,42 @@ function AdminCohortManagerPage() {
               <h2 className="text-lg font-semibold">
                 Daftar Sesi ({sessions.length})
               </h2>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setEditingSession(null);
-                  setSessionDialogOpen(true);
-                }}
-              >
-                <Plus className="mr-1.5 h-4 w-4" />
-                Tambah Sesi Baru
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {cohort.slug === 'ngulik-playwright-batch-1' && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={syncHandoutsMutation.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          'Sinkronkan handout, tugas PR, dan practiceSlugs Sesi 0–6 dari SSoT Git? Status buka/tutup sesi dan link meeting tetap aman.',
+                        )
+                      ) {
+                        syncHandoutsMutation.mutate();
+                      }
+                    }}
+                  >
+                    <RefreshCw
+                      className={`mr-1.5 h-4 w-4 ${syncHandoutsMutation.isPending ? 'animate-spin' : ''}`}
+                    />
+                    {syncHandoutsMutation.isPending
+                      ? 'Menyinkronkan...'
+                      : 'Sinkronkan Handout SSoT'}
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setEditingSession(null);
+                    setSessionDialogOpen(true);
+                  }}
+                >
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Tambah Sesi Baru
+                </Button>
+              </div>
             </div>
 
             {sessions.map((session) => {
@@ -1006,7 +1045,9 @@ function AdminCohortManagerPage() {
                         S{session.sessionNumber}
                       </TableHead>
                     ))}
-                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="text-right">
+                      Hadir Live (S1–S{liveSessions.length})
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1021,11 +1062,11 @@ function AdminCohortManagerPage() {
                     </TableRow>
                   ) : (
                     enrollments.map((member) => {
-                      const statuses = sessions.map(
+                      const liveStatuses = liveSessions.map(
                         (s) =>
                           attendanceLookup.get(`${member.id}:${s.id}`) ?? null,
                       );
-                      const presentCount = statuses.filter(
+                      const presentLiveCount = liveStatuses.filter(
                         (s) => s === 'PRESENT',
                       ).length;
 
@@ -1099,7 +1140,7 @@ function AdminCohortManagerPage() {
                             );
                           })}
                           <TableCell className="text-right font-mono text-xs tabular-nums">
-                            {presentCount}/{sessions.length}
+                            {presentLiveCount}/{liveSessions.length}
                           </TableCell>
                         </TableRow>
                       );
@@ -1276,6 +1317,17 @@ function AdminCohortManagerPage() {
                     id="set-subtitle"
                     value={setSubtitle}
                     onChange={(e) => setSetSubtitle(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="set-description">Deskripsi Cohort</Label>
+                  <Textarea
+                    id="set-description"
+                    rows={3}
+                    value={setDesc}
+                    onChange={(e) => setSetDesc(e.target.value)}
+                    placeholder="Ringkasan singkat ruang kelas, jumlah sesi, dan alur materi..."
                   />
                 </div>
 
