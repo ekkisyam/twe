@@ -41,8 +41,46 @@ export type BrowserFetch = (
   init?: RequestInit,
 ) => Promise<Response>;
 
+export interface NetworkLogPayload {
+  id: string;
+  method: string;
+  url: string;
+  status: number;
+  mocked: boolean;
+  responsePreview?: string;
+  timestamp: number;
+}
+
 export interface RouteWindow {
   __MOCK_ROUTES__?: RouteMatcher[];
+  __NETWORK_LOGS__?: NetworkLogPayload[];
+}
+
+function normalizeLoggedUrl(rawUrl: string): string {
+  return rawUrl.startsWith('http://localhost/')
+    ? rawUrl.slice('http://localhost'.length)
+    : rawUrl;
+}
+
+function recordNetworkLog(
+  win: RouteWindow | undefined,
+  entry: Omit<NetworkLogPayload, 'id' | 'timestamp' | 'url'> & { url: string },
+): void {
+  if (!win || !Array.isArray(win.__NETWORK_LOGS__)) return;
+  const preview = entry.responsePreview?.trim();
+  const truncatedPreview =
+    preview && preview.length > 180 ? `${preview.slice(0, 177)}...` : preview;
+  win.__NETWORK_LOGS__.push({
+    id: `net-${win.__NETWORK_LOGS__.length + 1}-${Date.now()}`,
+    method: entry.method.toUpperCase(),
+    url: normalizeLoggedUrl(entry.url),
+    status: entry.status,
+    mocked: entry.mocked,
+    timestamp: Date.now(),
+    ...omitUndefined({
+      responsePreview: truncatedPreview || undefined,
+    }),
+  });
 }
 
 const supportedRequestBodyTags = [
@@ -247,11 +285,29 @@ export function generateFetchPolyfillCode(options: {
                             return route.handler(requestInfo).then(result => {
                                 if (result && result.type === 'fulfill') {
                                     const resp = result.response;
+                                    const statusCode = resp.status || 200;
+                                    const previewText = typeof resp.body === 'string'
+                                        ? resp.body
+                                        : JSON.stringify(resp.json || {});
+                                    if (Array.isArray(window.__NETWORK_LOGS__)) {
+                                        const loggedUrl = typeof url === 'string' && url.startsWith('http://localhost/')
+                                            ? url.slice('http://localhost'.length)
+                                            : String(url);
+                                        window.__NETWORK_LOGS__.push({
+                                            id: 'net-' + (window.__NETWORK_LOGS__.length + 1) + '-' + Date.now(),
+                                            method: String(requestInfo.method || 'GET').toUpperCase(),
+                                            url: loggedUrl,
+                                            status: statusCode,
+                                            mocked: true,
+                                            responsePreview: previewText.length > 180 ? previewText.slice(0, 177) + '...' : previewText,
+                                            timestamp: Date.now()
+                                        });
+                                    }
                                     return Promise.resolve({
-                                        ok: (resp.status || 200) >= 200 && (resp.status || 200) < 300,
-                                        status: resp.status || 200,${statusTextCode}
+                                        ok: statusCode >= 200 && statusCode < 300,
+                                        status: statusCode,${statusTextCode}
                                         json: () => Promise.resolve(resp.json || JSON.parse(typeof resp.body === 'string' ? resp.body : '{}')),
-                                        text: () => Promise.resolve(typeof resp.body === 'string' ? resp.body : JSON.stringify(resp.json || {}))${arrayBufferCode},
+                                        text: () => Promise.resolve(previewText)${arrayBufferCode},
                                         headers: new Headers(resp.headers || {'content-type': 'application/json'})
                                     });
                                 }
@@ -261,6 +317,19 @@ export function generateFetchPolyfillCode(options: {
                     }
                 }
                 ${apiDataFallbackCode}
+                if (Array.isArray(window.__NETWORK_LOGS__)) {
+                    const loggedUrl = typeof url === 'string' && url.startsWith('http://localhost/')
+                        ? url.slice('http://localhost'.length)
+                        : String(url);
+                    window.__NETWORK_LOGS__.push({
+                        id: 'net-' + (window.__NETWORK_LOGS__.length + 1) + '-' + Date.now(),
+                        method: String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase(),
+                        url: loggedUrl,
+                        status: 404,
+                        mocked: false,
+                        timestamp: Date.now()
+                    });
+                }
                 ${fallbackCode}
             };`;
 }
@@ -288,6 +357,7 @@ export function createRouteFetchWrapper(
       url = String(input);
     }
 
+    const method = init?.method || requestInput?.method || 'GET';
     const iframeWindow = getWindow();
     if (iframeWindow?.__MOCK_ROUTES__) {
       const routes = iframeWindow.__MOCK_ROUTES__;
@@ -323,15 +393,25 @@ export function createRouteFetchWrapper(
           return route
             .handler({
               url,
-              method: init?.method || requestInput?.method || 'GET',
+              method,
               ...omitUndefined({ headers, body: body ?? undefined }),
             })
             .then((r) => {
               if (r?.type === 'fulfill') {
                 const body =
                   r.response?.body || JSON.stringify(r.response?.json || {});
+                const status = r.response?.status || 200;
+                const responsePreview =
+                  typeof body === 'string' ? body : JSON.stringify(r.response?.json || {});
+                recordNetworkLog(iframeWindow, {
+                  method,
+                  url,
+                  status,
+                  mocked: true,
+                  responsePreview,
+                });
                 return new Response(body, {
-                  status: r.response?.status || 200,
+                  status,
                   statusText: r.response?.statusText || 'OK',
                   headers: r.response?.headers || {},
                 });
@@ -342,9 +422,24 @@ export function createRouteFetchWrapper(
       }
     }
 
-    return originalFetch
-      ? originalFetch(input, init)
-      : Promise.resolve(new Response(null, { status: 404 }));
+    if (originalFetch) {
+      const response = await originalFetch(input, init);
+      recordNetworkLog(iframeWindow, {
+        method,
+        url,
+        status: response.status,
+        mocked: false,
+      });
+      return response;
+    }
+
+    recordNetworkLog(iframeWindow, {
+      method,
+      url,
+      status: 404,
+      mocked: false,
+    });
+    return Promise.resolve(new Response(null, { status: 404 }));
   };
 
   return wrappedFetch;

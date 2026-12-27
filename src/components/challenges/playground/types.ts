@@ -2,7 +2,13 @@ import type { TestResult } from '../test-results';
 import type { LogEntry } from '../console-output';
 import type { TFunction } from 'i18next';
 import type { TypeDefinition } from '@/core/type-generator';
-import type { ChallengeValidationDefinition } from '@/lib/content.types';
+import type { VerificationGateSummary } from '@/core/executor/verification-gate';
+import type {
+    ChallengeValidationDefinition,
+    SprintTicketMetadata,
+    SprintTicketNavItem,
+    VerificationGate,
+} from '@/lib/content.types';
 import type { FormattedTraceStep } from '@/lib/execution-trace';
 
 export type ChallengeType =
@@ -51,6 +57,9 @@ export interface Challenge {
         hasAttribute?: { name: string; value?: string | RegExp };
     }[];
     validation?: ChallengeValidationDefinition;
+    sprint?: SprintTicketMetadata;
+    verificationGate?: VerificationGate;
+    sprintTickets?: SprintTicketNavItem[];
     category?: string;
     tutorial?: {
         slug: string;
@@ -133,6 +142,10 @@ export interface PlaygroundState {
     setRevealedHintsCount: (count: number) => void;
     traceSteps: FormattedTraceStep[];
     setTraceSteps: (steps: FormattedTraceStep[]) => void;
+    networkLogs: import('@/core/executor').NetworkLogEntry[];
+    setNetworkLogs: (logs: import('@/core/executor').NetworkLogEntry[]) => void;
+    pickedLocator: string | null;
+    setPickedLocator: (locator: string | null) => void;
     executionHtmlSnapshot: string | null;
     setExecutionHtmlSnapshot: (html: string | null) => void;
     failedAttempts: number;
@@ -143,6 +156,10 @@ export interface PlaygroundState {
     setHasRevealedSolution: (revealed: boolean) => void;
     isSolutionConfirmOpen: boolean;
     setIsSolutionConfirmOpen: (open: boolean) => void;
+    activeStageId: string | null;
+    setActiveStageId: (stageId: string | null) => void;
+    verificationGateSummary: VerificationGateSummary | null;
+    setVerificationGateSummary: (summary: VerificationGateSummary | null) => void;
 
     // Derived
     isCodeChallenge: boolean;

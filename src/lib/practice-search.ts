@@ -23,10 +23,15 @@ const OptionalViewSearchParam = z
   .enum(['grid', 'list'])
   .optional()
   .catch(undefined);
+const OptionalModeSearchParam = z
+  .enum(['sprints', 'drills'])
+  .optional()
+  .catch(undefined);
 
 /** Public Practice discovery state. */
 export const PracticeSearchSchema = z
   .object({
+    mode: OptionalModeSearchParam,
     track: OptionalTrackSearchParam,
     q: OptionalQuerySearchParam,
     tier: OptionalTierSearchParam,

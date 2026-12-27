@@ -15,6 +15,8 @@ import {
   LoadingOverlay,
   PracticeModeBanner,
 } from './playground';
+import { SprintWorkstationHeader } from './sprint/sprint-workstation-header';
+import { SprintWorkstationLayout } from './sprint/sprint-workstation-layout';
 import type { ChallengePlaygroundProps } from './playground';
 
 /**
@@ -91,42 +93,62 @@ export function ChallengePlayground(props: ChallengePlaygroundProps) {
     state.hasPassed,
   ]);
 
+  const isSprintWorkstation = Boolean(challenge.sprint) && !state.isMobile;
+  const hasFailedRun =
+    !state.hasPassed &&
+    !state.isRunning &&
+    (state.failedAttempts > 0 ||
+      state.testResults.some((result) => !result.passed));
+
   return (
     <div
       className={cn(
         'workspace-shell relative flex h-full min-w-0 flex-col overflow-hidden bg-workspace-background',
+        isSprintWorkstation && 'technical-surface',
         className,
       )}
     >
-      {/* Practice Mode Banner */}
-      {challenge.isCompleted && <PracticeModeBanner />}
+      {/* Practice Mode Banner (Skill Drills only; Sprint Workstation shows CI pill) */}
+      {challenge.isCompleted && !isSprintWorkstation && <PracticeModeBanner />}
 
       {/* Header with Nav and Buttons */}
-      <PlaygroundHeader
-        challenge={challenge}
-        locale={state.locale}
-        {...omitUndefined({ userId: props.userId })}
-        isMobile={state.isMobile}
-        isCodeChallenge={state.isCodeChallenge}
-        isRunning={state.isRunning}
-        hasPassed={state.hasPassed}
-        hintUsed={state.hintUsed}
-        isHintPending={hintMutation.isPending}
-        onRunCode={() => void handleRunCode()}
-        onOpenHintDialog={() => {
-          if (state.storedHint) {
-            state.setHintContent(state.storedHint);
-          } else {
-            state.setIsHintDialogOpen(true);
-          }
-        }}
-        onSubmit={handleSubmit}
-        revealedHintsCount={state.revealedHintsCount}
-        setRevealedHintsCount={state.setRevealedHintsCount}
-      />
+      {isSprintWorkstation ? (
+        <SprintWorkstationHeader
+          challenge={challenge}
+          locale={state.locale}
+          isRunning={state.isRunning}
+          hasPassed={state.hasPassed}
+          hasFailedRun={hasFailedRun}
+          onRunCode={() => void handleRunCode()}
+          onSubmit={handleSubmit}
+        />
+      ) : (
+        <PlaygroundHeader
+          challenge={challenge}
+          locale={state.locale}
+          {...omitUndefined({ userId: props.userId })}
+          isMobile={state.isMobile}
+          isCodeChallenge={state.isCodeChallenge}
+          isRunning={state.isRunning}
+          hasPassed={state.hasPassed}
+          hintUsed={state.hintUsed}
+          isHintPending={hintMutation.isPending}
+          onRunCode={() => void handleRunCode()}
+          onOpenHintDialog={() => {
+            if (state.storedHint) {
+              state.setHintContent(state.storedHint);
+            } else {
+              state.setIsHintDialogOpen(true);
+            }
+          }}
+          onSubmit={handleSubmit}
+          revealedHintsCount={state.revealedHintsCount}
+          setRevealedHintsCount={state.setRevealedHintsCount}
+        />
+      )}
 
-      {/* Persistent Goal Bar — hidden while Instructions tab is active to save vertical space */}
-      {state.activeTab !== 'instructions' && (
+      {/* Persistent Goal Bar — hidden while Instructions tab is active or on Sprint tickets */}
+      {state.activeTab !== 'instructions' && !challenge.sprint && (
         <PlaygroundGoalBar description={challenge.description} />
       )}
 
@@ -140,6 +162,14 @@ export function ChallengePlayground(props: ChallengePlaygroundProps) {
         >
           {state.isMobile ? (
             <PlaygroundMobileLayout
+              challenge={challenge}
+              state={state}
+              execution={execution}
+              previewIframeRef={previewIframeRef}
+              {...omitUndefined({ userId: props.userId })}
+            />
+          ) : isSprintWorkstation ? (
+            <SprintWorkstationLayout
               challenge={challenge}
               state={state}
               execution={execution}

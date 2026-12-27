@@ -244,6 +244,9 @@ describe('Issue #268: Practice workspace a11y, landmarks, and Learn previews', (
       setViewMode: mock(),
       isFullscreen: false,
       setIsFullscreen: mock(),
+      pickLocatorActive: false,
+      handleTogglePickLocator: mock(),
+      handleReload: mock(),
       handleZoomIn: mock(),
       handleZoomOut: mock(),
     });

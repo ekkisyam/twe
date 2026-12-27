@@ -2,6 +2,9 @@ import type {
   ChallengeType,
   ChallengeValidationDefinition,
   SerializableExpectedStateRule,
+  SprintTicketMetadata,
+  SprintTicketNavItem,
+  VerificationGate,
 } from './content.types';
 import { omitUndefined } from './omit-undefined';
 
@@ -33,6 +36,9 @@ export interface ServerChallengeData {
   hints?: string[];
   expectedState?: SerializableExpectedStateRule[];
   validation?: ChallengeValidationDefinition;
+  sprint?: SprintTicketMetadata;
+  verificationGate?: VerificationGate;
+  sprintTickets?: SprintTicketNavItem[];
   completionCount: number;
   tutorial?: { slug: string; title: string } | null;
   testCases: TestCase[];
@@ -80,6 +86,9 @@ interface TransformedChallenge {
   hints?: string[];
   expectedState?: SerializableExpectedStateRule[];
   validation?: ChallengeValidationDefinition;
+  sprint?: SprintTicketMetadata;
+  verificationGate?: VerificationGate;
+  sprintTickets?: SprintTicketNavItem[];
   category: string;
   isCompleted: boolean;
   tutorial?: { slug: string; title: string };
@@ -129,6 +138,9 @@ export function transformChallengeResponse(
       hints: data.hints,
       expectedState: data.expectedState,
       validation: data.validation,
+      sprint: data.sprint,
+      verificationGate: data.verificationGate,
+      sprintTickets: data.sprintTickets,
       tutorial: data.tutorial ?? undefined,
       nextChallenge: data.nextChallenge ?? undefined,
       prevChallenge: data.prevChallenge ?? undefined,

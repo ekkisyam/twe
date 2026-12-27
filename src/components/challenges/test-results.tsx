@@ -32,6 +32,8 @@ import { toast } from 'sonner';
 import type { ChallengeType } from './playground';
 import type { JsonValue } from '@/lib/content.types';
 import type { FormattedTraceStep } from '@/lib/execution-trace';
+import type { VerificationGateSummary } from '@/core/executor/verification-gate';
+import { VerificationGateResults } from './sprint/verification-gate-results';
 
 export interface TestResult {
   id: string;
@@ -106,6 +108,7 @@ export interface TestResultsProps {
   xpReward?: number;
   submitLabel?: string;
   traceSteps?: FormattedTraceStep[];
+  verificationGateSummary?: VerificationGateSummary | null;
   failedAttempts?: number;
   hintsCount?: number;
   revealedHintsCount?: number;
@@ -132,6 +135,7 @@ export function TestResults({
   xpReward,
   submitLabel,
   traceSteps = [],
+  verificationGateSummary = null,
   failedAttempts = 0,
   hintsCount = 0,
   revealedHintsCount = 0,
@@ -307,7 +311,10 @@ export function TestResults({
         </div>
       </div>
 
-      {/* Test Results List */}
+      {/* Verification Gate Pipeline OR Standard Test Results List */}
+      {verificationGateSummary ? (
+        <VerificationGateResults summary={verificationGateSummary} />
+      ) : (
       <div className="divide-y divide-workspace-border">
         {results.map((result, index) => (
           <div
@@ -435,6 +442,7 @@ export function TestResults({
           </div>
         )}
       </div>
+      )}
 
       {/* Step-by-Step Execution Trace */}
       {traceSteps.length > 0 && (

@@ -3,12 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
     executePlaywrightCode,
+    runVerificationGate,
     validateChallengeExecution,
 } from '@/core/executor';
 import type { ChallengeValidationFailure } from '@/core/executor';
 import { generatePreloadCode } from '@/core/executor/module-preloader';
 import { trackEvent } from '@/lib/analytics';
 import { formatRuntimeTraceSteps } from '@/lib/execution-trace';
+import { markGuestSprintTicketCompleted } from '@/lib/sprint-progress';
 import { storage } from '@/lib/storage-adapter';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
@@ -130,7 +132,7 @@ export function useChallengeExecution(
         // Initial path is set by usePlaygroundState. We don't reset it here
         // to avoid blank previews for challenges starting on /app/ or other paths.
 
-        if (needsHtmlRun && !state.isMobile) {
+        if (needsHtmlRun && !state.isMobile && !challenge.sprint) {
             setActiveTab('preview');
         }
 
@@ -138,6 +140,8 @@ export function useChallengeExecution(
         setTestResults([]);
         setConsoleLogs([]);
         state.setTraceSteps([]);
+        state.setNetworkLogs([]);
+        state.setVerificationGateSummary(null);
 
         await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -163,6 +167,94 @@ export function useChallengeExecution(
                 });
             }
 
+            const sharedCssContent = challenge.category?.startsWith('e2e')
+                ? e2eSelectorStyles
+                : defaultSelectorStyles;
+
+            if (challenge.verificationGate) {
+                const gateOutput = await runVerificationGate({
+                    code: preloadCode + '\n' + codeToRun,
+                    gate: challenge.verificationGate,
+                    baseHtml: initialHtml,
+                    ...omitUndefined({ baseFiles: challenge.files }),
+                    onNavigate: (path) => setCurrentVfsPath(path),
+                    executeOptions: {
+                        timeout: 8000,
+                        ...omitUndefined({
+                            expectedState: challenge.expectedState,
+                            validation: challenge.validation,
+                            interactionSequence:
+                                challenge.validation?.interactionSequence,
+                        }),
+                        strictMode: challenge.type === 'PLAYWRIGHT',
+                        cssContent: sharedCssContent,
+                        isTypeScript:
+                            challenge.type === 'TYPESCRIPT' ||
+                            challenge.type === 'PLAYWRIGHT',
+                    },
+                });
+
+                state.setVerificationGateSummary(gateOutput.summary);
+                state.setTraceSteps(
+                    formatRuntimeTraceSteps(
+                        gateOutput.primaryResult.runtimeTrace,
+                    ),
+                );
+                state.setNetworkLogs(
+                    gateOutput.primaryResult.networkLogs ?? [],
+                );
+                state.setExecutionHtmlSnapshot(
+                    needsHtmlRun && gateOutput.snapshotHtml
+                        ? gateOutput.snapshotHtml
+                        : null,
+                );
+
+                const mappedResults: TestResult[] = gateOutput.summary.stages.map(
+                    (stage) => ({
+                        id: stage.stageId,
+                        name: stage.label,
+                        passed: stage.passed,
+                        ...omitUndefined({
+                            error: stage.passed
+                                ? undefined
+                                : stage.validationFailure
+                                  ? formatValidationFailure(
+                                        stage.validationFailure,
+                                        t,
+                                    )
+                                  : stage.error || stage.message,
+                        }),
+                        executionTime: stage.executionTime,
+                    }),
+                );
+
+                setTestResults(mappedResults);
+                setHasPassed(gateOutput.summary.passed);
+
+                if (gateOutput.summary.passed && challenge.sprint) {
+                    markGuestSprintTicketCompleted(challenge.slug);
+                } else if (!gateOutput.summary.passed) {
+                    state.setFailedAttempts((prev) => prev + 1);
+                }
+
+                trackEvent('challenge_run', {
+                    slug: challenge.slug,
+                    type: challenge.type,
+                    passed: gateOutput.summary.passed,
+                    authenticated: Boolean(userId),
+                });
+
+                if (gateOutput.primaryResult.logs) {
+                    setConsoleLogs(
+                        gateOutput.primaryResult.logs.map((log) => ({
+                            type: log.type as 'log' | 'warn' | 'error',
+                            message: log.message,
+                        })),
+                    );
+                }
+                return;
+            }
+
             const result = await executePlaywrightCode(
                 preloadCode + '\n' + codeToRun,
                 initialHtml,
@@ -176,9 +268,7 @@ export function useChallengeExecution(
                             challenge.validation?.interactionSequence,
                     }),
                     strictMode: challenge.type === 'PLAYWRIGHT',
-                    cssContent: challenge.category?.startsWith('e2e')
-                        ? e2eSelectorStyles
-                        : defaultSelectorStyles,
+                    cssContent: sharedCssContent,
                     onNavigate: (path) => setCurrentVfsPath(path),
                     isTypeScript:
                         challenge.type === 'TYPESCRIPT' ||
@@ -187,6 +277,7 @@ export function useChallengeExecution(
             );
 
             state.setTraceSteps(formatRuntimeTraceSteps(result.runtimeTrace));
+            state.setNetworkLogs(result.networkLogs ?? []);
             state.setExecutionHtmlSnapshot(
                 needsHtmlRun && result.finalHtmlSnapshot
                     ? result.finalHtmlSnapshot
@@ -273,7 +364,9 @@ export function useChallengeExecution(
 
             setTestResults([testResult]);
             setHasPassed(validationPassed);
-            if (!validationPassed) {
+            if (validationPassed && challenge.sprint) {
+                markGuestSprintTicketCompleted(challenge.slug);
+            } else if (!validationPassed) {
                 state.setFailedAttempts((prev) => prev + 1);
             }
             trackEvent('challenge_run', {
@@ -316,6 +409,7 @@ export function useChallengeExecution(
         state.setTraceSteps,
         state.setExecutionHtmlSnapshot,
         state.setFailedAttempts,
+        state.setVerificationGateSummary,
         setCurrentVfsPath,
         setActiveTab,
         setIsRunning,
@@ -593,6 +687,7 @@ export function useChallengeExecution(
             if (challenge.type !== 'PLAYWRIGHT' || !info.suggestedLocator) {
                 return;
             }
+            state.setPickedLocator(info.suggestedLocator);
             void navigator.clipboard?.writeText(info.suggestedLocator);
             toast.success(
                 t('challenges:playground.locatorCopied', {
@@ -601,7 +696,7 @@ export function useChallengeExecution(
                 }),
             );
         },
-        [challenge.type, t],
+        [challenge.type, state.setPickedLocator, t],
     );
 
     const handleRevealNextHint = useCallback(() => {

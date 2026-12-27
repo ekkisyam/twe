@@ -268,28 +268,107 @@ export const getChallenge = createServerFn({ method: 'GET' })
       }
 
       const allChallenges = await getChallengeCatalogList(locale);
-      const currentOrder = challengeContent.order;
-      const currentCategory = challengeContent.category;
-      const sameCategory = (candidate: (typeof allChallenges)[number]) =>
-        candidate.category === currentCategory;
-      const nextChallenge =
-        allChallenges.find(
-          (candidate) =>
-            sameCategory(candidate) && candidate.order > currentOrder,
-        ) ??
-        allChallenges.find((candidate) => candidate.order > currentOrder) ??
-        null;
-      const prevChallenge =
-        [...allChallenges]
-          .reverse()
-          .find(
+      const currentSprintId = challengeContent.sprint?.sprintId;
+      let nextChallenge: (typeof allChallenges)[number] | null = null;
+      let prevChallenge: (typeof allChallenges)[number] | null = null;
+      let sprintTickets:
+        | Array<{
+            slug: string;
+            ticketKey: string;
+            ticketOrder: number;
+            title: string;
+            isCompleted: boolean;
+          }>
+        | undefined;
+
+      if (currentSprintId) {
+        const sprintItems = allChallenges
+          .filter((candidate) => candidate.sprint?.sprintId === currentSprintId)
+          .sort(
+            (a, b) =>
+              (a.sprint?.ticketOrder ?? a.order) -
+                (b.sprint?.ticketOrder ?? b.order) ||
+              a.slug.localeCompare(b.slug),
+          );
+        const currentIndex = sprintItems.findIndex(
+          (candidate) => candidate.slug === challengeContent.slug,
+        );
+        nextChallenge =
+          currentIndex >= 0 ? (sprintItems[currentIndex + 1] ?? null) : null;
+        prevChallenge =
+          currentIndex > 0 ? (sprintItems[currentIndex - 1] ?? null) : null;
+
+        const completedSlugs = new Set<string>();
+        if (session?.user?.id && sprintItems.length > 0) {
+          const siblingSlugs = sprintItems.map((item) => item.slug);
+          const siblingRecords = await db
+            .select({ id: challenges.id, slug: challenges.slug })
+            .from(challenges)
+            .where(inArray(challenges.slug, siblingSlugs));
+          if (siblingRecords.length > 0) {
+            const siblingProgress = await db
+              .select({
+                challengeId: progress.challengeId,
+                isCompleted: progress.isCompleted,
+              })
+              .from(progress)
+              .where(
+                and(
+                  eq(progress.userId, session.user.id),
+                  inArray(
+                    progress.challengeId,
+                    siblingRecords.map((record) => record.id),
+                  ),
+                ),
+              );
+            const slugById = new Map(
+              siblingRecords.map((record) => [record.id, record.slug]),
+            );
+            for (const record of siblingProgress) {
+              if (record.isCompleted && record.challengeId) {
+                const matchedSlug = slugById.get(record.challengeId);
+                if (matchedSlug) completedSlugs.add(matchedSlug);
+              }
+            }
+          }
+        }
+
+        sprintTickets = sprintItems.map((item) => ({
+          slug: item.slug,
+          ticketKey: item.sprint?.ticketKey ?? item.slug,
+          ticketOrder: item.sprint?.ticketOrder ?? item.order,
+          title: item.title,
+          isCompleted: completedSlugs.has(item.slug),
+        }));
+      } else {
+        const currentOrder = challengeContent.order;
+        const currentCategory = challengeContent.category;
+        const regularChallenges = allChallenges.filter(
+          (candidate) => !candidate.sprint,
+        );
+        const sameCategory = (candidate: (typeof allChallenges)[number]) =>
+          candidate.category === currentCategory;
+        nextChallenge =
+          regularChallenges.find(
             (candidate) =>
-              sameCategory(candidate) && candidate.order < currentOrder,
+              sameCategory(candidate) && candidate.order > currentOrder,
           ) ??
-        [...allChallenges]
-          .reverse()
-          .find((candidate) => candidate.order < currentOrder) ??
-        null;
+          regularChallenges.find(
+            (candidate) => candidate.order > currentOrder,
+          ) ??
+          null;
+        prevChallenge =
+          [...regularChallenges]
+            .reverse()
+            .find(
+              (candidate) =>
+                sameCategory(candidate) && candidate.order < currentOrder,
+            ) ??
+          [...regularChallenges]
+            .reverse()
+            .find((candidate) => candidate.order < currentOrder) ??
+          null;
+      }
 
       return {
         success: true,
@@ -315,6 +394,9 @@ export const getChallenge = createServerFn({ method: 'GET' })
             tags: challengeContent.tags,
             expectedState: challengeContent.expectedState,
             validation: challengeContent.validation,
+            sprint: challengeContent.sprint,
+            verificationGate: challengeContent.verificationGate,
+            sprintTickets,
           }),
           completionCount: dbChallenge?.completionCount || 0,
           tutorial: tutorialData,

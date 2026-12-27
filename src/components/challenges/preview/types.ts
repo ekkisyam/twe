@@ -36,6 +36,16 @@ export interface WebComponentPreviewProps {
     files?: Record<string, string>;
     currentPath?: string;
     onNavigate?: (path: string) => void;
+    displayUrl?: string;
+    environmentOptions?: Array<{
+        id: string;
+        label: string;
+        tone?: 'buggy' | 'fixed' | 'neutral';
+    }>;
+    activeEnvironmentId?: string;
+    onEnvironmentChange?: (environmentId: string) => void;
+    interactivePickerToggle?: boolean;
+    onReloadPreview?: () => void;
 }
 
 export type ViewMode = 'preview' | 'source';

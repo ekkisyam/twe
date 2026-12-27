@@ -6,6 +6,16 @@ import type {
 import type { SourcePolicyAnalysis } from './source-policy-analyzer';
 import type { RuntimeExecutionTrace } from './runtime-trace';
 
+export interface NetworkLogEntry {
+    id: string;
+    method: string;
+    url: string;
+    status: number;
+    mocked: boolean;
+    responsePreview?: string;
+    timestamp: number;
+}
+
 export interface ExecutionResult {
     status: 'PASSED' | 'FAILED' | 'ERROR' | 'TIMEOUT';
     output: string;
@@ -13,6 +23,7 @@ export interface ExecutionResult {
     error?: string;
     returnValue?: unknown;
     logs?: Array<{ id: string; type: string; message: string }>;
+    networkLogs?: NetworkLogEntry[];
     assertionCount?: number;
     sourceAnalysis?: SourcePolicyAnalysis;
     runtimeTrace?: RuntimeExecutionTrace;
@@ -21,6 +32,8 @@ export interface ExecutionResult {
 
 export interface ExecuteOptions {
     timeout?: number;
+    actionTimeout?: number;
+    assertionTimeout?: number;
     testCases?: TestCase[];
     cssContent?: string;
     files?: Record<string, string>; // VFS: multi-page content for E2E challenges
@@ -46,22 +59,22 @@ export interface TestCaseResult {
 
 export interface ExpectMatchers {
         // Generic Assertions
-        toBe: (expected: unknown) => Promise<void>;
-        toEqual: (expected: unknown) => Promise<void>;
-        toBeTruthy: () => Promise<void>;
-        toBeFalsy: () => Promise<void>;
-        toBeNull: () => Promise<void>;
-        toBeUndefined: () => Promise<void>;
-        toBeDefined: () => Promise<void>;
-        toBeGreaterThan: (expected: number) => Promise<void>;
-        toBeGreaterThanOrEqual: (expected: number) => Promise<void>;
-        toBeLessThan: (expected: number) => Promise<void>;
-        toBeLessThanOrEqual: (expected: number) => Promise<void>;
-        toBeCloseTo: (expected: number, precision?: number) => Promise<void>;
-        toContain: (expected: unknown) => Promise<void>;
-        toHaveLength: (expected: number) => Promise<void>;
-        toMatch: (expected: string | RegExp) => Promise<void>;
-        toHaveProperty: (path: string, value?: unknown) => Promise<void>;
+        toBe: (expected: unknown) => void | Promise<void>;
+        toEqual: (expected: unknown) => void | Promise<void>;
+        toBeTruthy: () => void | Promise<void>;
+        toBeFalsy: () => void | Promise<void>;
+        toBeNull: () => void | Promise<void>;
+        toBeUndefined: () => void | Promise<void>;
+        toBeDefined: () => void | Promise<void>;
+        toBeGreaterThan: (expected: number) => void | Promise<void>;
+        toBeGreaterThanOrEqual: (expected: number) => void | Promise<void>;
+        toBeLessThan: (expected: number) => void | Promise<void>;
+        toBeLessThanOrEqual: (expected: number) => void | Promise<void>;
+        toBeCloseTo: (expected: number, precision?: number) => void | Promise<void>;
+        toContain: (expected: unknown) => void | Promise<void>;
+        toHaveLength: (expected: number) => void | Promise<void>;
+        toMatch: (expected: string | RegExp) => void | Promise<void>;
+        toHaveProperty: (path: string, value?: unknown) => void | Promise<void>;
 
         // Locator Assertions
         toBeVisible: (options?: { timeout?: number }) => Promise<void>;

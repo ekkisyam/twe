@@ -105,6 +105,7 @@ export function usePreviewState(
         onNavigate,
         targetSelectorType = 'css',
         executionSnapshotHtml,
+        interactivePickerToggle = false,
     } = props;
 
     const [zoom, setZoom] = useState(100);
@@ -113,8 +114,11 @@ export function usePreviewState(
         useState<ElementInspectorInfo | null>(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [viewMode, setViewMode] = useState<ViewMode>('preview');
+    const [pickLocatorActive, setPickLocatorActive] = useState(false);
+    const [reloadTick, setReloadTick] = useState(0);
 
     const activeHtml = executionSnapshotHtml ?? htmlContent;
+    const pickerEnabledByDefault = !interactivePickerToggle;
 
     // Generate the full HTML document for the iframe
     const getFullIframeDocument = useCallback(() => {
@@ -137,6 +141,11 @@ export function usePreviewState(
           ${HIGHLIGHT_STYLES}
           ${cssContent || ''}
         </style>
+        <script>
+          window.__TWE_PREVIEW_MODE__ = true;
+          window.__TWE_PICK_LOCATOR__ = ${pickerEnabledByDefault ? 'true' : 'false'};
+          window.__TWE_PICK_INTERCEPT__ = ${interactivePickerToggle ? 'true' : 'false'};
+        </script>
       </head>
       <body>
         ${activeHtml}
@@ -160,7 +169,15 @@ export function usePreviewState(
       </body>
       </html>
     `;
-    }, [activeHtml, cssContent, targetElementId, targetSelector]);
+    }, [
+        activeHtml,
+        cssContent,
+        targetElementId,
+        targetSelector,
+        pickerEnabledByDefault,
+        interactivePickerToggle,
+        reloadTick,
+    ]);
 
     // Effect: Update iframe content when the preview document changes. The
     // iframe stays mounted while source mode is shown, so switching modes
@@ -174,6 +191,21 @@ export function usePreviewState(
         // preview access to the parent origin.
         iframe.srcdoc = getFullIframeDocument();
     }, [getFullIframeDocument, iframeRef]);
+
+    // Sync interactive Pick Locator mode state into the iframe without reloading srcdoc
+    useEffect(() => {
+        if (!interactivePickerToggle) return;
+        const iframe = iframeRef.current;
+        if (!iframe?.contentWindow) return;
+        iframe.contentWindow.postMessage(
+            {
+                type: 'setPickLocator',
+                enabled: pickLocatorActive,
+                intercept: true,
+            },
+            '*',
+        );
+    }, [interactivePickerToggle, pickLocatorActive, iframeRef]);
 
     // Effect: Listen for messages from the iframe
     useEffect(() => {
@@ -205,6 +237,11 @@ export function usePreviewState(
                             }),
                         });
                     }
+                    if (interactivePickerToggle) {
+                        setPickLocatorActive(false);
+                        setHoveredElement(null);
+                        setHoveredInspector(null);
+                    }
                     break;
                 case 'elementHover':
                     setHoveredElement(data.path);
@@ -224,7 +261,14 @@ export function usePreviewState(
 
         window.addEventListener('message', handleMessage);
         return () => window.removeEventListener('message', handleMessage);
-    }, [onElementClick, onElementInspectClick, onValidationChange, onNavigate, iframeRef]);
+    }, [
+        onElementClick,
+        onElementInspectClick,
+        onValidationChange,
+        onNavigate,
+        iframeRef,
+        interactivePickerToggle,
+    ]);
 
     // Effect: Highlight user's selector matches
     useEffect(() => {
@@ -252,6 +296,8 @@ export function usePreviewState(
 
     const handleZoomIn = () => setZoom((prev) => Math.min(prev + 25, 200));
     const handleZoomOut = () => setZoom((prev) => Math.max(prev - 25, 50));
+    const handleTogglePickLocator = () => setPickLocatorActive((prev) => !prev);
+    const handleReload = () => setReloadTick((prev) => prev + 1);
 
     return {
         zoom,
@@ -262,6 +308,9 @@ export function usePreviewState(
         setViewMode,
         isFullscreen,
         setIsFullscreen,
+        pickLocatorActive,
+        handleTogglePickLocator,
+        handleReload,
         handleZoomIn,
         handleZoomOut,
     };

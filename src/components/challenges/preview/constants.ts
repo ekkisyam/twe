@@ -258,9 +258,21 @@ export const INJECTED_SCRIPTS = `
 
   // Event Listeners for Iframe Interactions
   document.addEventListener('click', (e) => {
-    const path = getElementPath(e.target);
-    const inspector = getElementInspectorInfo(e.target);
-    window.parent.postMessage({ type: 'elementClick', path, inspector }, '*');
+    const pickerEnabled = window.__TWE_PICK_LOCATOR__ !== false;
+    const interceptPick = window.__TWE_PICK_INTERCEPT__ === true;
+
+    if (pickerEnabled) {
+      const path = getElementPath(e.target);
+      const inspector = getElementInspectorInfo(e.target);
+      if (interceptPick) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.target.classList.remove('twe-hover-highlight');
+        window.parent.postMessage({ type: 'elementClick', path, inspector }, '*');
+        return;
+      }
+      window.parent.postMessage({ type: 'elementClick', path, inspector }, '*');
+    }
     
     // Intercept Links for VFS
     const link = e.target.closest('a[href]');
@@ -271,9 +283,10 @@ export const INJECTED_SCRIPTS = `
         window.parent.postMessage({ type: 'vfsNavigate', path: href }, '*');
       }
     }
-  });
+  }, true);
 
   document.addEventListener('mouseover', (e) => {
+    if (window.__TWE_PICK_LOCATOR__ === false) return;
     if (e.target !== document.body) {
       e.target.classList.add('twe-hover-highlight');
       const path = getElementPath(e.target);
@@ -283,6 +296,7 @@ export const INJECTED_SCRIPTS = `
   });
 
   document.addEventListener('mouseout', (e) => {
+    if (window.__TWE_PICK_LOCATOR__ === false) return;
     e.target.classList.remove('twe-hover-highlight');
     window.parent.postMessage({ type: 'elementHover', path: null, inspector: null }, '*');
   });
@@ -321,6 +335,15 @@ export const INJECTED_SCRIPTS = `
       );
     } else if (e.data.type === 'clearHighlights') {
       clearHighlights();
+    } else if (e.data.type === 'setPickLocator') {
+      window.__TWE_PICK_LOCATOR__ = Boolean(e.data.enabled);
+      window.__TWE_PICK_INTERCEPT__ = Boolean(e.data.intercept);
+      if (!e.data.enabled) {
+        document.querySelectorAll('.twe-hover-highlight').forEach(el => {
+          el.classList.remove('twe-hover-highlight');
+        });
+        window.parent.postMessage({ type: 'elementHover', path: null, inspector: null }, '*');
+      }
     }
   });
 `;

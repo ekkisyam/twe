@@ -322,4 +322,71 @@ describe('ChallengesPage', () => {
     await renderPage();
     expect(screen.queryByTestId('practice-starter-strip')).toBeNull();
   });
+
+  it('defaults to Real QA Sprints when Sprint 1 tickets exist and switches cleanly to Skill Drills', async () => {
+    const withSprintTicket = [
+      ...mockChallenges,
+      {
+        id: 'sprint-1',
+        slug: 'sprint1-tme-101-cart-triage',
+        title: 'Cart link renamed in navbar',
+        description: 'Fix the broken smoke test locator.',
+        type: 'PLAYWRIGHT',
+        difficulty: 'EASY',
+        category: 'e2e-sprint',
+        xpReward: 30,
+        order: 4901,
+        completionCount: 0,
+        isCompleted: false,
+        tags: ['sprint-1'],
+        sprint: {
+          sprintId: 'tokomeerkat-sprint-1',
+          sprintTitle: 'TokoMeerkat Release v1.4.3',
+          releaseVersion: 'v1.4.3',
+          ticketKey: 'TME-101',
+          ticketOrder: 1,
+          ticketType: 'ci_triage',
+          severity: 'medium',
+          environmentLabel: 'staging.tokomeerkat.id/products',
+          branchName: 'fix/smoke-cart-link',
+          reporter: { name: 'Rani Pratama', role: 'Product Manager' },
+          contextNote: 'Check the renamed navbar link.',
+          reproSteps: ['Inspect header link.'],
+          acceptanceCriteria: ['Click Cart link.'],
+          passNote: 'Smoke test green.',
+        },
+      },
+    ];
+    globalThis.mockUseQuery.mockImplementation((options) => {
+      if (options.queryKey?.[0] === 'auth') {
+        return { data: { user: null } };
+      }
+      return { data: { success: true, data: withSprintTicket } };
+    });
+
+    await renderPage();
+    expect(screen.getByTestId('sprint-release-queue')).toBeTruthy();
+    expect(screen.getByTestId('practice-mode-sprints')).toBeTruthy();
+    expect(screen.queryByTestId('challenge-library-grid')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('practice-mode-drills'));
+    expect(globalThis.mockNavigate).toHaveBeenCalled();
+    expect(globalThis.mockSearchParams).toMatchObject({ mode: 'drills' });
+
+    cleanup();
+    await renderPage();
+    expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
+    expect(screen.getAllByTestId('challenge-library-grid').length).toBeGreaterThan(0);
+
+    cleanup();
+    globalThis.mockSearchParams = {
+      track: 'selectors',
+      q: '',
+      view: 'grid',
+      hideCompleted: false,
+    };
+    await renderPage();
+    expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
+    expect(screen.getByText('CSS Selector Master')).toBeTruthy();
+  });
 });

@@ -321,8 +321,18 @@ export async function executePlaywrightCode(
         }
       }
 
+      function extractNetworkLogs(
+        win: Window | null | undefined,
+      ): import('./executor.types').NetworkLogEntry[] | undefined {
+        if (!win || !Array.isArray(win.__NETWORK_LOGS__)) return undefined;
+        return win.__NETWORK_LOGS__.length > 0
+          ? [...win.__NETWORK_LOGS__]
+          : undefined;
+      }
+
       // Timeout handler
       const timeoutId = setTimeout(() => {
+        const networkLogs = extractNetworkLogs(iframe.contentWindow);
         cleanup();
         resolve({
           status: 'TIMEOUT',
@@ -330,7 +340,7 @@ export async function executePlaywrightCode(
           executionTime: timeout,
           error: `Process timed out. Please review your logic for potential errors or long-running tasks.`,
           logs,
-          ...omitUndefined({ sourceAnalysis, runtimeTrace }),
+          ...omitUndefined({ sourceAnalysis, runtimeTrace, networkLogs }),
         });
       }, timeout);
 
@@ -359,6 +369,7 @@ export async function executePlaywrightCode(
                   value: createMemoryStorage(),
                 });
                 win.__MOCK_ROUTES__ = [];
+                win.__NETWORK_LOGS__ = [];
                 // In-memory state that persists across VFS navigations within a single execution run
                 win.__APP_STATE__ = {};
               }
@@ -445,7 +456,9 @@ export async function executePlaywrightCode(
             const remainingBudget = Math.max(0, (startTime + timeout) - Date.now());
             const globalDeadline = startTime + timeout - 500; // 500ms safety buffer for cleanup
             
-            const actionTimeout = Math.min(5000, Math.max(2000, remainingBudget - 1000));
+            const actionTimeout =
+              options?.actionTimeout ??
+              Math.min(5000, Math.max(2000, remainingBudget - 1000));
             const page = new MockedPlaywrightPage(iframeDoc, { 
                 timeout: actionTimeout,
                 deadline: globalDeadline 
@@ -544,10 +557,10 @@ export async function executePlaywrightCode(
             contentWindow.__testPromises = [];
 
             // Mock test runner object (Support both test.step and standard test('name', ...))
-            const testInstance = async (
+            const testInstance = (
               name: string,
               callback: Parameters<ExecutorTestFunction>[1],
-            ) => {
+            ): Promise<void> => {
               // Create a tracking promise for this test
               const testPromise = (async () => {
                 interceptedConsole.log(`[Test] ${name}`);
@@ -558,6 +571,10 @@ export async function executePlaywrightCode(
                   throw error;
                 }
               })();
+
+              // Prevent unhandledRejection when Playwright-style `test(...)` is called
+              // without `await`; the rejection still propagates via `Promise.all(window.__testPromises)`.
+              testPromise.catch(() => undefined);
 
               // Track it so we can await it later
               if (Array.isArray(contentWindow.__testPromises)) {
@@ -586,7 +603,9 @@ export async function executePlaywrightCode(
 
             // Standardize timeouts: assertions/actions should fail before the global execution timeout
             // to provide clear error messages instead of a generic "Process timed out".
-            const assertionTimeout = Math.min(5000, Math.max(2000, remainingBudget - 1000));
+            const assertionTimeout =
+              options?.assertionTimeout ??
+              Math.min(5000, Math.max(2000, remainingBudget - 1000));
             const { expect, getAssertionCount, getTestResults } = createExpect({ 
                 timeout: assertionTimeout,
                 deadline: globalDeadline,
@@ -669,6 +688,7 @@ export async function executePlaywrightCode(
             const executionTime = Date.now() - startTime;
 
             const finalHtmlSnapshot = captureDomSnapshot(iframeDoc);
+            const networkLogs = extractNetworkLogs(contentWindow);
 
             // Check for soft failures
             const softFailures = getTestResults().filter((r) => !r.passed);
@@ -682,7 +702,7 @@ export async function executePlaywrightCode(
                 error: firstSoftFailure.message, // Return first error
                 logs,
                 assertionCount: getAssertionCount(),
-                ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
+                ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot, networkLogs }),
               });
               return;
             }
@@ -698,7 +718,7 @@ export async function executePlaywrightCode(
                 ...omitUndefined({ error: interactionValidation.error }),
                 logs,
                 assertionCount: getAssertionCount(),
-                ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
+                ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot, networkLogs }),
               });
               return;
             }
@@ -715,7 +735,7 @@ export async function executePlaywrightCode(
                   ...omitUndefined({ error: stateValidation.error }),
                   logs,
                   assertionCount: getAssertionCount(),
-                  ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
+                  ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot, networkLogs }),
                 });
                 return;
               }
@@ -729,11 +749,12 @@ export async function executePlaywrightCode(
               returnValue,
               logs,
               assertionCount: getAssertionCount(),
-              ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
+              ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot, networkLogs }),
             });
           } catch (error) {
             const executionTime = Date.now() - startTime;
             const finalHtmlSnapshot = captureDomSnapshot(iframe.contentDocument);
+            const networkLogs = extractNetworkLogs(iframe.contentWindow);
             cleanup();
 
             const errorMessage = formatError(error);
@@ -743,7 +764,7 @@ export async function executePlaywrightCode(
               executionTime,
               error: errorMessage,
               logs,
-              ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
+              ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot, networkLogs }),
             });
           }
         };
@@ -764,6 +785,7 @@ export async function executePlaywrightCode(
         }
       } catch (error) {
         const executionTime = Date.now() - startTime;
+        const networkLogs = extractNetworkLogs(iframe.contentWindow);
         cleanup();
 
         const errorMessage = formatError(error);
@@ -773,7 +795,7 @@ export async function executePlaywrightCode(
           executionTime,
           error: errorMessage,
           logs,
-          ...omitUndefined({ sourceAnalysis, runtimeTrace }),
+          ...omitUndefined({ sourceAnalysis, runtimeTrace, networkLogs }),
         });
       }
     });

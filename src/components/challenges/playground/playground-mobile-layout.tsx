@@ -7,6 +7,8 @@ import { MarkdownRenderer } from '@/components/markdown-renderer';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { cn } from '@/lib/utils';
 import { WebComponentPreview } from '../web-component-preview';
+import { SprintTicketPanel } from '../sprint/sprint-ticket-panel';
+import { resolvePreviewConfig } from '../sprint/sprint-preview-helpers';
 import { EditorPanel } from './editor-panel';
 import { SelectorPanel } from './selector-panel';
 import { ResultsPanel } from './results-panel';
@@ -42,6 +44,8 @@ export function PlaygroundMobileLayout({
     selectorType,
     isCodeChallenge,
     isSelectorChallenge,
+    activeStageId,
+    setActiveStageId,
   } = state;
 
   const {
@@ -55,6 +59,12 @@ export function PlaygroundMobileLayout({
     handlePreviewValidation,
   } = execution;
 
+  const isSprintTicket = Boolean(challenge.sprint);
+  const previewConfig = resolvePreviewConfig(
+    challenge,
+    currentVfsPath,
+    activeStageId,
+  );
   const hasHtml = !!(challenge.htmlContent || challenge.files);
   const activeMode =
     activeTab === 'preview' || activeTab === 'code'
@@ -75,14 +85,18 @@ export function PlaygroundMobileLayout({
               className="min-h-10 gap-1.5 rounded-sm px-2 text-xs text-workspace-muted data-[state=active]:bg-workspace-panel data-[state=active]:text-workspace-text"
             >
               <Info className="h-3.5 w-3.5" />
-              {t('challenges:playground.instructions')}
+              {isSprintTicket
+                ? t('challenges:sprint.workspace.tabTicket', 'Ticket')
+                : t('challenges:playground.instructions')}
             </TabsTrigger>
             <TabsTrigger
               value="preview"
               className="min-h-10 gap-1.5 rounded-sm px-2 text-xs text-workspace-muted data-[state=active]:bg-workspace-panel data-[state=active]:text-workspace-text"
             >
               <Eye className="h-3.5 w-3.5" />
-              {t('challenges:playground.preview')}
+              {isSprintTicket
+                ? t('challenges:sprint.workspace.tabBrowser', 'Browser')
+                : t('challenges:playground.preview')}
             </TabsTrigger>
             <TabsTrigger
               value="code"
@@ -101,15 +115,28 @@ export function PlaygroundMobileLayout({
             hidden={activeMode !== 'instructions'}
             className="m-0 min-h-0 flex-1 overflow-y-auto p-4 focus-visible:ring-0 data-[state=inactive]:hidden"
           >
-            <div className="flex items-center gap-2 border-b border-workspace-border pb-3 text-xs font-medium uppercase tracking-[0.12em] text-workspace-muted">
-              <BookOpen className="h-4 w-4 text-[var(--brand-orange-text)]" />
-              {t('challenges:playground.instructions')}
-            </div>
-            <div className="prose prose-sm mt-4 max-w-none prose-headings:text-workspace-text prose-p:text-workspace-text prose-li:text-workspace-text prose-pre:border prose-pre:border-workspace-border">
-              <MarkdownRenderer
-                content={demoteInstructionHeadings(challenge.instructions)}
+            {isSprintTicket ? (
+              <SprintTicketPanel
+                challenge={challenge}
+                locale={state.locale}
+                hasPassed={state.hasPassed}
+                revealedHintsCount={state.revealedHintsCount}
+                onRevealNextHint={execution.handleRevealNextHint}
+                onOpenBrowser={() => setActiveTab('preview')}
               />
-            </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 border-b border-workspace-border pb-3 text-xs font-medium uppercase tracking-[0.12em] text-workspace-muted">
+                  <BookOpen className="h-4 w-4 text-[var(--brand-orange-text)]" />
+                  {t('challenges:playground.instructions')}
+                </div>
+                <div className="prose prose-sm mt-4 max-w-none prose-headings:text-workspace-text prose-p:text-workspace-text prose-li:text-workspace-text prose-pre:border prose-pre:border-workspace-border">
+                  <MarkdownRenderer
+                    content={demoteInstructionHeadings(challenge.instructions)}
+                  />
+                </div>
+              </>
+            )}
           </TabsContent>
 
           <TabsContent
@@ -121,13 +148,7 @@ export function PlaygroundMobileLayout({
             {hasHtml ? (
               <div className="flex h-full min-h-0 flex-col">
                 <WebComponentPreview
-                  htmlContent={
-                    challenge.files
-                      ? challenge.files[currentVfsPath] ||
-                        challenge.files['/index.html'] ||
-                        '<div></div>'
-                      : challenge.htmlContent || '<div></div>'
-                  }
+                  htmlContent={previewConfig.htmlContent}
                   cssContent={
                     challenge.category?.startsWith('e2e')
                       ? e2eSelectorStyles
@@ -135,6 +156,16 @@ export function PlaygroundMobileLayout({
                   }
                   {...omitUndefined({
                     userSelector: isSelectorChallenge ? selector : undefined,
+                    files: previewConfig.files,
+                    displayUrl: previewConfig.displayUrl,
+                    environmentOptions: previewConfig.environmentOptions,
+                    activeEnvironmentId: previewConfig.activeEnvironmentId,
+                    onEnvironmentChange: previewConfig.environmentOptions
+                      ? (envId: string) => {
+                          setActiveStageId(envId);
+                          state.setExecutionHtmlSnapshot(null);
+                        }
+                      : undefined,
                   })}
                   selectorType={selectorType as SelectorType}
                   targetSelector={challenge.targetSelector as string}
@@ -146,7 +177,6 @@ export function PlaygroundMobileLayout({
                   showControls={true}
                   height="100%"
                   iframeRef={previewIframeRef}
-                  {...omitUndefined({ files: challenge.files })}
                   currentPath={currentVfsPath}
                   onNavigate={(path) => setCurrentVfsPath(path)}
                   executionSnapshotHtml={state.executionHtmlSnapshot}

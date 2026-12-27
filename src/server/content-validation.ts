@@ -12,10 +12,12 @@ import type {
   LocatorTargetEvidenceDefinition,
   RequiredEvidenceSequenceStep,
   SerializableExpectedStateRule,
+  SprintTicketMetadataDefinition,
   TestCaseDefinition,
   TypeScriptEvidenceDefinition,
   TutorialRegistry,
   TutorialRegistryEntry,
+  VerificationGateDefinition,
 } from '../lib/content.types';
 
 const ContentStatusSchema = z.enum(['published', 'draft', 'coming_soon']);
@@ -275,6 +277,59 @@ const ChallengeValidationSchema = z
   })
   .strict();
 
+const SprintTicketMetadataSchema = z
+  .object({
+    sprintId: z.string().min(1),
+    sprintTitle: LocalizedStringSchema,
+    releaseVersion: z.string().min(1),
+    ticketKey: z.string().min(1),
+    ticketOrder: z.number().int().positive(),
+    ticketType: z.enum([
+      'ci_triage',
+      'bug_hunt',
+      'pr_refactor',
+      'flaky_fix',
+      'e2e_release',
+    ]),
+    severity: z.enum(['critical', 'high', 'medium']),
+    environmentLabel: z.string().min(1),
+    branchName: z.string().min(1),
+    prNumber: z.string().min(1).optional(),
+    reporter: z
+      .object({
+        name: z.string().min(1),
+        role: z.string().min(1),
+      })
+      .strict(),
+    contextNote: LocalizedStringSchema,
+    reproSteps: LocalizedArraySchema,
+    acceptanceCriteria: LocalizedArraySchema,
+    failureLog: z.string().optional(),
+    passNote: LocalizedStringSchema,
+  })
+  .strict();
+
+const VerificationStageSchema = z
+  .object({
+    id: z.string().min(1),
+    label: LocalizedStringSchema,
+    shortLabel: LocalizedStringSchema,
+    urlPath: z.string().min(1).optional(),
+    expectedOutcome: z.enum(['fail', 'pass']),
+    htmlContent: z.string().optional(),
+    files: z.record(z.string(), z.string()).optional(),
+    mismatchMessage: LocalizedStringSchema,
+  })
+  .strict();
+
+const VerificationGateSchema = z
+  .object({
+    mode: z.enum(['red_green', 'resilience_ab']),
+    previewToggleEnabled: z.boolean().optional(),
+    stages: z.array(VerificationStageSchema).min(2).max(2),
+  })
+  .strict();
+
 const ChallengeDefinitionSchema = z
   .object({
     slug: z.string().min(1),
@@ -324,6 +379,8 @@ const ChallengeDefinitionSchema = z
     status: ContentStatusSchema.optional(),
     expectedState: z.array(ExpectedStateSchema).optional(),
     validation: ChallengeValidationSchema.optional(),
+    sprint: SprintTicketMetadataSchema.optional(),
+    verificationGate: VerificationGateSchema.optional(),
   })
   .strict();
 
@@ -515,6 +572,57 @@ function normalizeTypeScriptEvidence(
   });
 }
 
+function normalizeSprintMetadata(
+  value: z.infer<typeof SprintTicketMetadataSchema> | undefined,
+): SprintTicketMetadataDefinition | undefined {
+  if (value === undefined) return undefined;
+  return {
+    sprintId: value.sprintId,
+    sprintTitle: normalizeLocalizedString(value.sprintTitle),
+    releaseVersion: value.releaseVersion,
+    ticketKey: value.ticketKey,
+    ticketOrder: value.ticketOrder,
+    ticketType: value.ticketType,
+    severity: value.severity,
+    environmentLabel: value.environmentLabel,
+    branchName: value.branchName,
+    reporter: {
+      name: value.reporter.name,
+      role: value.reporter.role,
+    },
+    contextNote: normalizeLocalizedString(value.contextNote),
+    reproSteps: normalizeLocalizedArray(value.reproSteps),
+    acceptanceCriteria: normalizeLocalizedArray(value.acceptanceCriteria),
+    passNote: normalizeLocalizedString(value.passNote),
+    ...omitUndefined({
+      prNumber: value.prNumber,
+      failureLog: value.failureLog,
+    }),
+  };
+}
+
+function normalizeVerificationGate(
+  value: z.infer<typeof VerificationGateSchema> | undefined,
+): VerificationGateDefinition | undefined {
+  if (value === undefined) return undefined;
+  return {
+    mode: value.mode,
+    ...omitUndefined({ previewToggleEnabled: value.previewToggleEnabled }),
+    stages: value.stages.map((stage) => ({
+      id: stage.id,
+      label: normalizeLocalizedString(stage.label),
+      shortLabel: normalizeLocalizedString(stage.shortLabel),
+      expectedOutcome: stage.expectedOutcome,
+      mismatchMessage: normalizeLocalizedString(stage.mismatchMessage),
+      ...omitUndefined({
+        urlPath: stage.urlPath,
+        htmlContent: stage.htmlContent,
+        files: stage.files,
+      }),
+    })),
+  };
+}
+
 function normalizeChallengeDefinition(
   value: z.infer<typeof ChallengeDefinitionSchema>,
 ): ChallengeDefinition {
@@ -541,6 +649,8 @@ function normalizeChallengeDefinition(
       starterCode: value.starterCode,
       tags: value.tags,
       status: value.status,
+      sprint: normalizeSprintMetadata(value.sprint),
+      verificationGate: normalizeVerificationGate(value.verificationGate),
       expectedState:
         value.expectedState === undefined
           ? undefined

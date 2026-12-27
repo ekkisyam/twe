@@ -75,6 +75,15 @@ function matchesExpected(expected: string | RegExp, actual: string): boolean {
     return isRegExpValue(expected) ? expected.test(actual) : actual === expected;
 }
 
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        'then' in value &&
+        typeof Reflect.get(value, 'then') === 'function'
+    );
+}
+
 /**
  * Create a simple expect function for assertions
  * Returns both the expect function and assert count getter
@@ -548,59 +557,48 @@ export function createExpect(options?: {
                 }, options);
             },
 
-            async toBeTruthy() {
-                await Promise.resolve();
+            toBeTruthy() {
                 handleResult(!!actual, `Expected value ${isNot ? 'NOT ' : ''}to be truthy, got ${String(actual)}`);
             },
 
-            async toBeFalsy() {
-                await Promise.resolve();
+            toBeFalsy() {
                 handleResult(!actual, `Expected value ${isNot ? 'NOT ' : ''}to be falsy, got ${String(actual)}`);
             },
 
-            async toBeNull() {
-                await Promise.resolve();
+            toBeNull() {
                 handleResult(actual === null, `Expected value ${isNot ? 'NOT ' : ''}to be null, got ${String(actual)}`);
             },
 
-            async toBeUndefined() {
-                await Promise.resolve();
+            toBeUndefined() {
                 handleResult(actual === undefined, `Expected value ${isNot ? 'NOT ' : ''}to be undefined, got ${String(actual)}`);
             },
 
-            async toBeDefined() {
-                await Promise.resolve();
+            toBeDefined() {
                 handleResult(actual !== undefined, `Expected value ${isNot ? 'NOT ' : ''}to be defined`);
             },
 
-            async toBeGreaterThan(expected: number) {
-                await Promise.resolve();
+            toBeGreaterThan(expected: number) {
                 handleResult(typeof actual === 'number' && actual > expected, `Expected ${String(actual)} ${isNot ? 'NOT ' : ''}to be greater than ${expected}`);
             },
 
-            async toBeGreaterThanOrEqual(expected: number) {
-                await Promise.resolve();
+            toBeGreaterThanOrEqual(expected: number) {
                 handleResult(typeof actual === 'number' && actual >= expected, `Expected ${String(actual)} ${isNot ? 'NOT ' : ''}to be greater than or equal to ${expected}`);
             },
 
-            async toBeLessThan(expected: number) {
-                await Promise.resolve();
+            toBeLessThan(expected: number) {
                 handleResult(typeof actual === 'number' && actual < expected, `Expected ${String(actual)} ${isNot ? 'NOT ' : ''}to be less than ${expected}`);
             },
 
-            async toBeLessThanOrEqual(expected: number) {
-                await Promise.resolve();
+            toBeLessThanOrEqual(expected: number) {
                 handleResult(typeof actual === 'number' && actual <= expected, `Expected ${String(actual)} ${isNot ? 'NOT ' : ''}to be less than or equal to ${expected}`);
             },
 
-            async toBeCloseTo(expected: number, precision = 2) {
-                await Promise.resolve();
+            toBeCloseTo(expected: number, precision = 2) {
                 const pass = typeof actual === 'number' && Math.abs(actual - expected) < Math.pow(10, -precision) / 2;
                 handleResult(pass, `Expected ${String(actual)} ${isNot ? 'NOT ' : ''}to be close to ${expected} with precision ${precision}`);
             },
 
-            async toContain(expected: unknown) {
-                await Promise.resolve();
+            toContain(expected: unknown) {
                 let pass = false;
                 if (typeof actual === 'string' && typeof expected === 'string') {
                     pass = actual.includes(expected);
@@ -612,8 +610,7 @@ export function createExpect(options?: {
                 handleResult(pass, `Expected ${String(actual)} ${isNot ? 'NOT ' : ''}to contain ${String(expected)}`);
             },
 
-            async toHaveLength(expected: number) {
-                await Promise.resolve();
+            toHaveLength(expected: number) {
                 let length = 0;
                 if (typeof actual === 'string' || Array.isArray(actual)) {
                     length = actual.length;
@@ -631,16 +628,14 @@ export function createExpect(options?: {
                 handleResult(length === expected, `Expected length ${expected}, got ${length}`);
             },
 
-            async toMatch(expected: string | RegExp) {
-                await Promise.resolve();
+            toMatch(expected: string | RegExp) {
                 const pass = isRegExpValue(expected)
                     ? expected.test(String(actual))
                     : String(actual).includes(expected);
                 handleResult(pass, `Expected "${String(actual)}" ${isNot ? 'NOT ' : ''}to match "${expected}"`);
             },
 
-            async toHaveProperty(path: string, value?: unknown) {
-                await Promise.resolve();
+            toHaveProperty(path: string, value?: unknown) {
                 // Simple dot-notation path resolver
                 const parts = path.split('.');
                 let current = actual;
@@ -666,12 +661,10 @@ export function createExpect(options?: {
                 }
             },
 
-            async toBe(expected: unknown) {
-                await Promise.resolve();
+            toBe(expected: unknown) {
                 handleResult(actual === expected, `Expected ${String(expected)}, got ${String(actual)}`);
             },
-            async toEqual(expected: unknown) {
-                await Promise.resolve();
+            toEqual(expected: unknown) {
                 handleResult(JSON.stringify(actual) === JSON.stringify(expected), `Expected equal`);
             },
         };
@@ -687,7 +680,7 @@ export function createExpect(options?: {
                 }
 
                 const matcher = value as (...args: unknown[]) => unknown;
-                return async (...args: unknown[]) => {
+                return (...args: unknown[]) => {
                     const evidenceArguments = args.filter(
                         (argument): argument is string | number | boolean =>
                             typeof argument === 'string' ||
@@ -695,8 +688,7 @@ export function createExpect(options?: {
                             typeof argument === 'boolean',
                     );
                     const softFailureStart = testResults.length;
-                    try {
-                        const result: unknown = await matcher(...args);
+                    const recordSuccess = () => {
                         const softFailure = testResults
                             .slice(softFailureStart)
                             .find((testResult) => !testResult.passed);
@@ -712,8 +704,8 @@ export function createExpect(options?: {
                                 ? {}
                                 : { error: softFailure.message }),
                         });
-                        return result;
-                    } catch (error) {
+                    };
+                    const recordError = (error: unknown) => {
                         options?.onAssertion?.({
                             matcher: property,
                             passed: false,
@@ -727,6 +719,25 @@ export function createExpect(options?: {
                                     ? error.message
                                     : String(error),
                         });
+                    };
+                    try {
+                        const result: unknown = matcher(...args);
+                        if (isPromiseLike(result)) {
+                            return Promise.resolve(result).then(
+                                (resolved) => {
+                                    recordSuccess();
+                                    return resolved;
+                                },
+                                (error: unknown) => {
+                                    recordError(error);
+                                    throw error;
+                                },
+                            );
+                        }
+                        recordSuccess();
+                        return result;
+                    } catch (error) {
+                        recordError(error);
                         throw error;
                     }
                 };

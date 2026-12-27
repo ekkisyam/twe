@@ -5,6 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MarkdownRenderer } from '@/components/markdown-renderer';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { WebComponentPreview } from '../web-component-preview';
+import { SprintTicketPanel } from '../sprint/sprint-ticket-panel';
+import { resolvePreviewConfig } from '../sprint/sprint-preview-helpers';
 import { EditorPanel } from './editor-panel';
 import { SelectorPanel } from './selector-panel';
 import { ResultsPanel } from './results-panel';
@@ -62,6 +64,8 @@ export function PlaygroundDesktopLayout({
     selectorType,
     isCodeChallenge,
     isSelectorChallenge,
+    activeStageId,
+    setActiveStageId,
   } = state;
 
   const {
@@ -75,6 +79,12 @@ export function PlaygroundDesktopLayout({
     handlePreviewValidation,
   } = execution;
 
+  const isSprintTicket = Boolean(challenge.sprint);
+  const previewConfig = resolvePreviewConfig(
+    challenge,
+    currentVfsPath,
+    activeStageId,
+  );
   const hasHtml = !!(challenge.htmlContent || challenge.files);
   const activeLeftTab =
     activeTab === 'preview' && hasHtml ? 'preview' : 'instructions';
@@ -88,7 +98,7 @@ export function PlaygroundDesktopLayout({
       autoSaveId={`challenge-layout-v1`}
       className="bg-workspace-background"
     >
-      {/* Left Panel: Instructions & Preview */}
+      {/* Left Panel: Instructions/Ticket & Preview/Browser */}
       <Panel
         defaultSize={40}
         minSize={20}
@@ -102,11 +112,15 @@ export function PlaygroundDesktopLayout({
           <div className="px-4 pt-3 pb-2 shrink-0">
             <TabsList className="w-full justify-start h-10 bg-workspace-elevated p-1 border border-workspace-border rounded-md">
               <TabsTrigger value="instructions" className="flex-1">
-                {t('challenges:playground.instructions')}
+                {isSprintTicket
+                  ? t('challenges:sprint.workspace.tabTicket', 'Ticket')
+                  : t('challenges:playground.instructions')}
               </TabsTrigger>
               {hasHtml && (
                 <TabsTrigger value="preview" className="flex-1">
-                  {t('challenges:playground.preview')}
+                  {isSprintTicket
+                    ? t('challenges:sprint.workspace.tabBrowser', 'Browser')
+                    : t('challenges:playground.preview')}
                 </TabsTrigger>
               )}
             </TabsList>
@@ -117,9 +131,20 @@ export function PlaygroundDesktopLayout({
             hidden={activeLeftTab !== 'instructions'}
             className="flex-1 overflow-auto p-6 focus-visible:ring-0 data-[state=inactive]:hidden"
           >
-            <div className="prose prose-sm max-w-none prose-p:leading-relaxed prose-pre:border prose-pre:border-workspace-border prose-headings:text-workspace-text prose-p:text-workspace-text prose-li:text-workspace-text">
-              <MarkdownRenderer content={normalizedInstructions} />
-            </div>
+            {isSprintTicket ? (
+              <SprintTicketPanel
+                challenge={challenge}
+                locale={state.locale}
+                hasPassed={state.hasPassed}
+                revealedHintsCount={state.revealedHintsCount}
+                onRevealNextHint={execution.handleRevealNextHint}
+                onOpenBrowser={() => setActiveTab('preview')}
+              />
+            ) : (
+              <div className="prose prose-sm max-w-none prose-p:leading-relaxed prose-pre:border prose-pre:border-workspace-border prose-headings:text-workspace-text prose-p:text-workspace-text prose-li:text-workspace-text">
+                <MarkdownRenderer content={normalizedInstructions} />
+              </div>
+            )}
           </TabsContent>
 
           {hasHtml && (
@@ -130,13 +155,7 @@ export function PlaygroundDesktopLayout({
               className="flex-1 overflow-hidden p-4 focus-visible:ring-0 flex-col data-[state=active]:flex data-[state=inactive]:hidden"
             >
               <WebComponentPreview
-                htmlContent={
-                  challenge.files
-                    ? challenge.files[currentVfsPath] ||
-                      challenge.files['/index.html'] ||
-                      '<div></div>'
-                    : challenge.htmlContent || '<div></div>'
-                }
+                htmlContent={previewConfig.htmlContent}
                 cssContent={
                   challenge.category?.startsWith('e2e')
                     ? e2eSelectorStyles
@@ -144,6 +163,16 @@ export function PlaygroundDesktopLayout({
                 }
                 {...omitUndefined({
                   userSelector: isSelectorChallenge ? selector : undefined,
+                  files: previewConfig.files,
+                  displayUrl: previewConfig.displayUrl,
+                  environmentOptions: previewConfig.environmentOptions,
+                  activeEnvironmentId: previewConfig.activeEnvironmentId,
+                  onEnvironmentChange: previewConfig.environmentOptions
+                    ? (envId: string) => {
+                        setActiveStageId(envId);
+                        state.setExecutionHtmlSnapshot(null);
+                      }
+                    : undefined,
                 })}
                 selectorType={selectorType as SelectorType}
                 targetSelector={challenge.targetSelector as string}
@@ -155,7 +184,6 @@ export function PlaygroundDesktopLayout({
                 showControls={true}
                 height="100%"
                 iframeRef={previewIframeRef}
-                {...omitUndefined({ files: challenge.files })}
                 currentPath={currentVfsPath}
                 onNavigate={(path) => setCurrentVfsPath(path)}
                 executionSnapshotHtml={state.executionHtmlSnapshot}

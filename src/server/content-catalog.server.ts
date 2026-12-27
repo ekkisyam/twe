@@ -257,7 +257,61 @@ const CATEGORY_DEFAULT_TUTORIAL_SLUG: Readonly<Record<string, string>> = {
   'playwright-debugging': 'debugging-flaky-tests',
   'e2e-pom': 'page-object-model',
   'e2e-integration': 'capstone-web-automation',
+  'e2e-sprint': 'capstone-web-automation',
 };
+
+function resolveSprintMetadata(
+  definition: ChallengeDefinition['sprint'],
+  locale: string,
+): ChallengeCatalogListItem['sprint'] {
+  if (!definition) return undefined;
+  return {
+    sprintId: definition.sprintId,
+    sprintTitle: resolveLocale(definition.sprintTitle, locale),
+    releaseVersion: definition.releaseVersion,
+    ticketKey: definition.ticketKey,
+    ticketOrder: definition.ticketOrder,
+    ticketType: definition.ticketType,
+    severity: definition.severity,
+    environmentLabel: definition.environmentLabel,
+    branchName: definition.branchName,
+    reporter: definition.reporter,
+    contextNote: resolveLocale(definition.contextNote, locale),
+    reproSteps: resolveLocaleArray(definition.reproSteps, locale),
+    acceptanceCriteria: resolveLocaleArray(
+      definition.acceptanceCriteria,
+      locale,
+    ),
+    passNote: resolveLocale(definition.passNote, locale),
+    ...omitUndefined({
+      prNumber: definition.prNumber,
+      failureLog: definition.failureLog,
+    }),
+  };
+}
+
+function resolveVerificationGate(
+  definition: ChallengeDefinition['verificationGate'],
+  locale: string,
+): ChallengeCatalogDetail['verificationGate'] {
+  if (!definition) return undefined;
+  return {
+    mode: definition.mode,
+    ...omitUndefined({ previewToggleEnabled: definition.previewToggleEnabled }),
+    stages: definition.stages.map((stage) => ({
+      id: stage.id,
+      label: resolveLocale(stage.label, locale),
+      shortLabel: resolveLocale(stage.shortLabel, locale),
+      expectedOutcome: stage.expectedOutcome,
+      mismatchMessage: resolveLocale(stage.mismatchMessage, locale),
+      ...omitUndefined({
+        urlPath: stage.urlPath,
+        htmlContent: stage.htmlContent,
+        files: stage.files,
+      }),
+    })),
+  };
+}
 
 function resolveTutorialSlugForChallenge(
   definition: ChallengeDefinition,
@@ -317,7 +371,10 @@ function projectChallengeSummary(
     title: resolveLocale(definition.title, locale),
     description: resolveLocale(definition.description, locale),
     tags: definition.tags ?? [],
-    ...omitUndefined({ tutorialSlug }),
+    ...omitUndefined({
+      tutorialSlug,
+      sprint: resolveSprintMetadata(definition.sprint, locale),
+    }),
   };
 }
 
@@ -444,6 +501,10 @@ export async function getChallengeCatalogDetail(
       starterCode: definition.starterCode,
       expectedState: definition.expectedState?.map(serializeExpectedStateRule),
       validation: deriveChallengeValidation(definition),
+      verificationGate: resolveVerificationGate(
+        definition.verificationGate,
+        locale,
+      ),
     }),
     testCases: definition.testCases,
     solution: definition.solution,

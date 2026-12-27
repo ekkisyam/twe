@@ -16,7 +16,7 @@
                 "en": "Replace generic generated wrappers with one focused login helper while keeping the recovery scenario and its evidence visible.",
                 "id": "Ganti generic generated wrapper dengan satu focused login helper sambil menjaga recovery scenario dan evidence-nya tetap terlihat."
             },
-                "instructions": {
+            "instructions": {
                 "en": "# Refactor Login Without Hiding the Evidence\n\nThe starter was generated with a generic `UiActions` wrapper. Methods such as `fillField` and `clickButton` only rename Playwright operations; they do not represent a meaningful product behavior.\n\n## Your Task\nRefactor the starter into one focused `submitLogin(page, credentials)` helper and one coherent recovery scenario:\n\n1. Open `/app/login.html` in the test.\n2. Submit `wronguser` and `wrongpass` through the focused helper.\n3. In the test, prove the alert says `Invalid username or password` and the URL remains `/app/login.html`.\n4. Submit `testuser` and `password123` through the same helper.\n5. In the test, prove the URL becomes `/app/dashboard.html` and the heading says `Welcome, testuser!`.\n6. Use label and role locators. Do not use the generic `fillField` or `clickButton` methods, positional or structural locators, forced actions, fixed waits, direct DOM access, or swallowed errors.\n\nThe helper owns repeated form mechanics. The test owns the user journey and its evidence. The exact variable names and code organization are otherwise your choice.\n",
                 "id": "# Refactor Login tanpa Menyembunyikan Evidence\n\nStarter dibuat dengan generic `UiActions` wrapper. Method seperti `fillField` dan `clickButton` cuma mengganti nama Playwright operation; keduanya nggak merepresentasikan meaningful product behavior.\n\n## Tugas Kamu\nRefactor starter menjadi satu focused `submitLogin(page, credentials)` helper dan satu recovery scenario yang coherent:\n\n1. Buka `/app/login.html` di dalam test.\n2. Submit `wronguser` dan `wrongpass` lewat focused helper.\n3. Di test, buktikan alert berisi `Invalid username or password` dan URL tetap `/app/login.html`.\n4. Submit `testuser` dan `password123` lewat helper yang sama.\n5. Di test, buktikan URL berubah menjadi `/app/dashboard.html` dan heading berisi `Welcome, testuser!`.\n6. Gunakan label dan role locator. Jangan gunakan generic method `fillField` atau `clickButton`, positional atau structural locator, forced action, fixed wait, direct DOM access, maupun swallowed error.\n\nHelper memiliki repeated form mechanics. Test tetap memiliki user journey dan evidence-nya. Nama variable serta organisasi code lainnya bebas.\n"
             },
@@ -37,22 +37,47 @@
                 "/app/login.html": "<div class='min-h-screen flex items-center justify-center p-4'>\n  <div class='card max-w-md w-full p-8 animate-in'>\n    <h1 class='text-2xl font-bold mb-6'>Sign In</h1>\n    <form id='login-form' class='flex flex-col gap-4' autocomplete='off'>\n      <div>\n        <label for='username' class='text-sm font-medium text-gray-400'>Username</label>\n        <input id='username' class='input mt-1' placeholder='Enter username' autocomplete='off'>\n      </div>\n      <div>\n        <label for='password' class='text-sm font-medium text-gray-400'>Password</label>\n        <input id='password' type='password' class='input mt-1' placeholder='Enter password' autocomplete='new-password'>\n      </div>\n      <div id='error-msg' class='error-text' role='alert' hidden>Invalid username or password</div>\n      <button type='submit' class='button button-primary mt-4'>Sign In</button>\n    </form>\n  </div>\n</div>\n<script>\n  (function() {\n    const form = document.getElementById('login-form');\n    const userIn = document.getElementById('username');\n    const passIn = document.getElementById('password');\n    const errorMessage = document.getElementById('error-msg');\n    form.onsubmit = (e) => {\n      e.preventDefault();\n      if (userIn.value === 'testuser' && passIn.value === 'password123') {\n        errorMessage.hidden = true;\n        errorMessage.style.display = 'none';\n        window.__APP_STATE__ = window.__APP_STATE__ || {};\n        window.__APP_STATE__.session = { username: 'testuser' };\n        setTimeout(() => window.__VFS_NAVIGATE__('/app/dashboard.html'), 0);\n      } else {\n        errorMessage.hidden = false;\n        errorMessage.style.display = 'block';\n      }\n    };\n  })();\n</script>",
                 "/app/dashboard.html": "<div class='min-h-screen p-8 animate-in'>\n  <div class='flex justify-between items-center mb-8'>\n    <h1 class='text-2xl font-bold'>Dashboard</h1>\n    <button id='logout-btn' class='button button-ghost'>Logout</button>\n  </div>\n  <div class='card p-6 glass'>\n    <h2 id='welcome-message' class='text-xl font-medium'>Loading...</h2>\n    <p class='text-gray-400 mt-2'>Welcome back to your TestApp workspace.</p>\n  </div>\n</div>\n<script>\n  (function() {\n    const session = (window.__APP_STATE__ && window.__APP_STATE__.session) || {};\n    if (!session.username) {\n      window.__VFS_NAVIGATE__('/app/login.html');\n    } else {\n      const el = document.getElementById('welcome-message');\n      if(el) el.textContent = `Welcome, ${session.username}!`;\n    }\n    const logoutBtn = document.getElementById('logout-btn');\n    if (logoutBtn) {\n        logoutBtn.onclick = () => {\n          window.__APP_STATE__ = window.__APP_STATE__ || {};\n          window.__APP_STATE__.session = null;\n          window.__VFS_NAVIGATE__('/app/login.html');\n        };\n    }\n  })();\n</script>"
             },
-            "editableFiles": ["/tests/login.spec.ts"],
+            "editableFiles": [
+                "/tests/login.spec.ts"
+            ],
             "starterCode": "import { test, expect } from '@playwright/test';\n\nclass UiActions {\n  constructor(page) {\n    this.page = page;\n  }\n\n  async fillField(label, value) {\n    await this.page.getByLabel(label).fill(value);\n  }\n\n  async clickButton(name) {\n    await this.page.getByRole('button', { name }).click();\n  }\n}\n\ntest('login-recovery', async ({ page }) => {\n  const ui = new UiActions(page);\n  await page.goto('/app/login.html');\n\n  // TODO 1\n  await ui.fillField('Username', 'wronguser');\n  await ui.fillField('Password', 'wrongpass');\n  await ui.clickButton('Sign In');\n\n  // TODO 2\n\n  // TODO 3\n\n  // TODO 4\n});",
             "testCases": [],
             "solution": "import { test, expect } from '@playwright/test';\n\nasync function submitLogin(page, credentials) {\n  await page.getByLabel('Username').fill(credentials.username);\n  await page.getByLabel('Password').fill(credentials.password);\n  await page.getByRole('button', { name: 'Sign In' }).click();\n}\n\ntest('login-recovery', async ({ page }) => {\n  await page.goto('/app/login.html');\n\n  await submitLogin(page, { username: 'wronguser', password: 'wrongpass' });\n  await expect(page.getByRole('alert')).toHaveText('Invalid username or password');\n  await expect(page).toHaveURL('/app/login.html');\n\n  await submitLogin(page, { username: 'testuser', password: 'password123' });\n  await expect(page).toHaveURL('/app/dashboard.html');\n  await expect(page.getByRole('heading', { name: 'Welcome, testuser!', exact: true })).toHaveText('Welcome, testuser!');\n});",
             "validation": {
-                "requiredAssertions": ["toHaveText", "toHaveURL"],
-                "requiredMethods": ["goto", "getByLabel", "getByRole", "fill", "click"],
-                "requiredAsyncFunctions": ["submitLogin"],
+                "requiredAssertions": [
+                    "toHaveText",
+                    "toHaveURL"
+                ],
+                "requiredMethods": [
+                    "goto",
+                    "getByLabel",
+                    "getByRole",
+                    "fill",
+                    "click"
+                ],
+                "requiredAsyncFunctions": [
+                    "submitLogin"
+                ],
                 "requiredAwaitedFunctionCallCounts": [
-                    { "function": "submitLogin", "minimum": 2 }
+                    {
+                        "function": "submitLogin",
+                        "minimum": 2
+                    }
                 ],
                 "requiredFunctionMethodEvidence": [
                     {
                         "function": "submitLogin",
-                        "methods": ["getByLabel", "getByRole", "fill", "click"],
-                        "exclusiveMethods": ["getByLabel", "fill", "click"]
+                        "methods": [
+                            "getByLabel",
+                            "getByRole",
+                            "fill",
+                            "click"
+                        ],
+                        "exclusiveMethods": [
+                            "getByLabel",
+                            "fill",
+                            "click"
+                        ]
                     }
                 ],
                 "forbiddenMethods": [
@@ -78,21 +103,33 @@
                         "type": "method",
                         "method": "goto",
                         "target": "page",
-                        "arguments": ["/app/login.html"]
+                        "arguments": [
+                            "/app/login.html"
+                        ]
                     },
                     {
                         "type": "method",
                         "method": "fill",
                         "target": "locator",
-                        "arguments": ["wronguser"],
-                        "locator": { "method": "getByLabel", "value": "Username" }
+                        "arguments": [
+                            "wronguser"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Username"
+                        }
                     },
                     {
                         "type": "method",
                         "method": "fill",
                         "target": "locator",
-                        "arguments": ["wrongpass"],
-                        "locator": { "method": "getByLabel", "value": "Password" }
+                        "arguments": [
+                            "wrongpass"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Password"
+                        }
                     },
                     {
                         "type": "method",
@@ -107,27 +144,44 @@
                     {
                         "type": "assertion",
                         "matcher": "toHaveText",
-                        "arguments": ["Invalid username or password"],
-                        "locator": { "method": "getByRole", "value": "alert" }
+                        "arguments": [
+                            "Invalid username or password"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
                     },
                     {
                         "type": "assertion",
                         "matcher": "toHaveURL",
-                        "arguments": ["/app/login.html"]
+                        "arguments": [
+                            "/app/login.html"
+                        ]
                     },
                     {
                         "type": "method",
                         "method": "fill",
                         "target": "locator",
-                        "arguments": ["testuser"],
-                        "locator": { "method": "getByLabel", "value": "Username" }
+                        "arguments": [
+                            "testuser"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Username"
+                        }
                     },
                     {
                         "type": "method",
                         "method": "fill",
                         "target": "locator",
-                        "arguments": ["password123"],
-                        "locator": { "method": "getByLabel", "value": "Password" }
+                        "arguments": [
+                            "password123"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Password"
+                        }
                     },
                     {
                         "type": "method",
@@ -142,12 +196,16 @@
                     {
                         "type": "assertion",
                         "matcher": "toHaveURL",
-                        "arguments": ["/app/dashboard.html"]
+                        "arguments": [
+                            "/app/dashboard.html"
+                        ]
                     },
                     {
                         "type": "assertion",
                         "matcher": "toHaveText",
-                        "arguments": ["Welcome, testuser!"],
+                        "arguments": [
+                            "Welcome, testuser!"
+                        ],
                         "locator": {
                             "method": "getByRole",
                             "value": "heading",
@@ -175,7 +233,10 @@
                             "inputSelector": "#password",
                             "inputValue": "password123",
                             "expectedState": [
-                                { "selector": "[role=alert]", "hidden": true }
+                                {
+                                    "selector": "[role=alert]",
+                                    "hidden": true
+                                }
                             ]
                         }
                     ]
@@ -188,7 +249,12 @@
                     "containsText": "Welcome, testuser!"
                 }
             ],
-            "tags": ["abstraction", "helper", "playwright", "ai-review"]
+            "tags": [
+                "abstraction",
+                "helper",
+                "playwright",
+                "ai-review"
+            ]
         },
         {
             "slug": "pw-api-request-recovery",
@@ -225,7 +291,9 @@
                 "/tests/recommendations.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('recommendations-recovery', async ({ page }) => {\n  await page.goto('/app/recommendations.html');\n  await page.route('/api/recommendations', async (route) => {\n    await route.fulfill({\n      status: 200,\n      contentType: 'application/json',\n      json: {\n        items: ['Release health dashboard', 'Checkout recovery']\n      }\n    });\n  });\n\n  await page.getByRole('button', { name: 'Load recommendations' }).click();\n  await expect(page.getByRole('list', { name: 'Recommended checks' })).toBeVisible();\n});",
                 "/app/recommendations.html": "<main class='min-h-screen max-w-2xl mx-auto p-8'>\n  <h1 class='text-2xl font-bold'>Recommendations</h1>\n  <p id='request-state' role='status' class='mt-4'>Ready to load recommendations</p>\n  <p id='error-message' role='alert' class='error-text mt-4' hidden style='display:none'>Recommendations are temporarily unavailable. Try again.</p>\n  <button id='load-button' type='button' class='button button-primary mt-4'>Load recommendations</button>\n  <button id='retry-button' type='button' class='button button-primary mt-4' hidden style='display:none'>Retry</button>\n  <section id='recommendation-results' class='card mt-6 p-6' aria-labelledby='results-heading' hidden>\n    <h2 id='results-heading' class='text-lg font-semibold'>Recommended checks</h2>\n    <ul id='recommendations' aria-label='Recommended checks' class='mt-3 list-disc pl-5'></ul>\n  </section>\n</main>\n<script>\n  (function() {\n    const state = document.getElementById('request-state');\n    const errorMessage = document.getElementById('error-message');\n    const loadButton = document.getElementById('load-button');\n    const retryButton = document.getElementById('retry-button');\n    const results = document.getElementById('recommendation-results');\n    const recommendations = document.getElementById('recommendations');\n\n    async function loadRecommendations() {\n      state.hidden = false;\n      state.style.display = 'block';\n      state.textContent = 'Loading recommendations...';\n      errorMessage.hidden = true;\n      errorMessage.style.display = 'none';\n      loadButton.hidden = true;\n      loadButton.style.display = 'none';\n      retryButton.hidden = true;\n      retryButton.style.display = 'none';\n      results.hidden = true;\n      results.style.display = 'none';\n\n      try {\n        const response = await window.fetch('/api/recommendations');\n        if (response.status === 503) throw new Error('temporary-service-outage');\n        if (response.status !== 200) throw new Error('unexpected-response');\n        const payload = await response.json();\n        if (!payload || !Array.isArray(payload.items)) throw new Error('invalid-response');\n\n        recommendations.innerHTML = payload.items.map((item) => '<li>' + item + '</li>').join('');\n        state.textContent = 'Recommendations loaded';\n        results.hidden = false;\n        results.style.display = 'block';\n      } catch (error) {\n        state.hidden = true;\n        state.style.display = 'none';\n        results.hidden = true;\n        errorMessage.textContent = error && error.message === 'temporary-service-outage'\n          ? 'Recommendations are temporarily unavailable. Try again.'\n          : 'Unable to load recommendations. Please try again.';\n        errorMessage.hidden = false;\n        errorMessage.style.display = 'block';\n        retryButton.hidden = false;\n        retryButton.style.display = 'inline-block';\n      }\n    }\n\n    loadButton.addEventListener('click', loadRecommendations);\n    retryButton.addEventListener('click', loadRecommendations);\n  })();\n</script>"
             },
-            "editableFiles": ["/tests/recommendations.spec.ts"],
+            "editableFiles": [
+                "/tests/recommendations.spec.ts"
+            ],
             "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('recommendations-recovery', async ({ page }) => {\n  await page.goto('/app/recommendations.html');\n  await page.route('/api/recommendations', async (route) => {\n    await route.fulfill({\n      status: 200,\n      contentType: 'application/json',\n      json: {\n        items: ['Release health dashboard', 'Checkout recovery']\n      }\n    });\n  });\n\n  await page.getByRole('button', { name: 'Load recommendations' }).click();\n  await expect(page.getByRole('list', { name: 'Recommended checks' })).toBeVisible();\n});",
             "testCases": [],
             "solution": "import { test, expect } from '@playwright/test';\n\ntest('recommendations-recovery', async ({ page }) => {\n  await page.goto('/app/recommendations.html');\n\n  let requestCount = 0;\n  await page.route('/api/recommendations', async (route) => {\n    requestCount += 1;\n    if (requestCount === 1) {\n      await route.fulfill({\n        status: 503,\n        contentType: 'application/json',\n        json: { error: 'Service unavailable' }\n      });\n      return;\n    }\n\n    await route.fulfill({\n      status: 200,\n      contentType: 'application/json',\n      json: {\n        items: ['Release health dashboard', 'Checkout recovery']\n      }\n    });\n  });\n\n  await page.getByRole('button', { name: 'Load recommendations' }).click();\n\n  const alert = page.getByRole('alert');\n  await expect(alert).toHaveText('Recommendations are temporarily unavailable. Try again.');\n\n  await page.getByRole('button', { name: 'Retry' }).click();\n  await expect(alert).toBeHidden();\n\n  const recommendations = page.getByRole('list', { name: 'Recommended checks' });\n  await expect(recommendations).toBeVisible();\n  await expect(recommendations).toContainText('Release health dashboard');\n  await expect(recommendations).toContainText('Checkout recovery');\n});",
@@ -251,8 +319,15 @@
                     "toBeVisible",
                     "toContainText"
                 ],
-                "requiredMethods": ["route", "goto", "getByRole", "click"],
-                "requiredMemberCalls": ["fulfill"],
+                "requiredMethods": [
+                    "route",
+                    "goto",
+                    "getByRole",
+                    "click"
+                ],
+                "requiredMemberCalls": [
+                    "fulfill"
+                ],
                 "forbiddenMethods": [
                     "waitForResponse",
                     "continue",
@@ -273,13 +348,17 @@
                         "type": "method",
                         "method": "goto",
                         "target": "page",
-                        "arguments": ["/app/recommendations.html"]
+                        "arguments": [
+                            "/app/recommendations.html"
+                        ]
                     },
                     {
                         "type": "method",
                         "method": "route",
                         "target": "page",
-                        "arguments": ["/api/recommendations"]
+                        "arguments": [
+                            "/api/recommendations"
+                        ]
                     },
                     {
                         "type": "method",
@@ -294,8 +373,13 @@
                     {
                         "type": "assertion",
                         "matcher": "toHaveText",
-                        "arguments": ["Recommendations are temporarily unavailable. Try again."],
-                        "locator": { "method": "getByRole", "value": "alert" }
+                        "arguments": [
+                            "Recommendations are temporarily unavailable. Try again."
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
                     },
                     {
                         "type": "method",
@@ -310,7 +394,10 @@
                     {
                         "type": "assertion",
                         "matcher": "toBeHidden",
-                        "locator": { "method": "getByRole", "value": "alert" }
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
                     },
                     {
                         "type": "assertion",
@@ -324,7 +411,9 @@
                     {
                         "type": "assertion",
                         "matcher": "toContainText",
-                        "arguments": ["Release health dashboard"],
+                        "arguments": [
+                            "Release health dashboard"
+                        ],
                         "locator": {
                             "method": "getByRole",
                             "value": "list",
@@ -334,7 +423,9 @@
                     {
                         "type": "assertion",
                         "matcher": "toContainText",
-                        "arguments": ["Checkout recovery"],
+                        "arguments": [
+                            "Checkout recovery"
+                        ],
                         "locator": {
                             "method": "getByRole",
                             "value": "list",
@@ -389,7 +480,9 @@
                 "/tests/checkout.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('checkout', async ({ page }) => {\n  await page.goto('/app/checkout.html');\n  await page.locator('main > form > input').fill('2');\n  await page.locator('main > form > button').click({ force: true });\n  await page.waitForTimeout(1000);\n  try {\n    expect(await page.locator('.message').textContent()).toBeTruthy();\n  } catch {\n    console.log('ignore intermittent checkout issue');\n  }\n});",
                 "/app/checkout.html": "<main><h1>Checkout</h1><form id='checkout-form'><label for='quantity'>Quantity</label><input id='quantity' name='quantity' type='number' value='1'><button type='submit'>Place order</button></form><p role='alert' hidden></p><section id='confirmation' role='status' hidden></section></main><script>document.getElementById('checkout-form').addEventListener('submit',(event)=>{event.preventDefault();const quantity=Number(document.getElementById('quantity').value);const alert=document.querySelector('[role=alert]');const confirmation=document.getElementById('confirmation');if(quantity<1){alert.hidden=false;alert.style.display='';alert.textContent='Quantity must be at least 1';confirmation.hidden=true;return;}alert.hidden=true;alert.style.display='none';confirmation.hidden=false;confirmation.textContent='Order confirmed: '+quantity+' items';});</script>"
             },
-            "editableFiles": ["/tests/checkout.spec.ts"],
+            "editableFiles": [
+                "/tests/checkout.spec.ts"
+            ],
             "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('checkout', async ({ page }) => {\n  await page.goto('/app/checkout.html');\n  await page.locator('main > form > input').fill('2');\n  await page.locator('main > form > button').click({ force: true });\n  await page.waitForTimeout(1000);\n  try {\n    expect(await page.locator('.message').textContent()).toBeTruthy();\n  } catch {\n    console.log('ignore intermittent checkout issue');\n  }\n});",
             "testCases": [],
             "solution": "import { test, expect } from '@playwright/test';\n\ntest('customer corrects an invalid quantity and completes checkout', async ({ page }) => {\n  await page.goto('/app/checkout.html');\n  const quantity = page.getByLabel('Quantity');\n  const placeOrder = page.getByRole('button', { name: 'Place order' });\n  const alert = page.getByRole('alert');\n\n  await quantity.fill('0');\n  await placeOrder.click();\n  await expect(alert).toHaveText('Quantity must be at least 1');\n\n  await quantity.fill('2');\n  await placeOrder.click();\n  await expect(alert).toBeHidden();\n\n  const confirmation = page.getByRole('status');\n  await expect(confirmation).toBeVisible();\n  await expect(confirmation).toContainText('2 items');\n});",
@@ -399,7 +492,10 @@
                     "visible": true,
                     "containsText": "2 items"
                 },
-                { "selector": "[role=alert]", "hidden": true }
+                {
+                    "selector": "[role=alert]",
+                    "hidden": true
+                }
             ],
             "validation": {
                 "requiredAssertions": [
@@ -408,7 +504,12 @@
                     "toBeVisible",
                     "toContainText"
                 ],
-                "requiredMethods": ["getByLabel", "getByRole", "fill", "click"],
+                "requiredMethods": [
+                    "getByLabel",
+                    "getByRole",
+                    "fill",
+                    "click"
+                ],
                 "forbiddenMethods": [
                     "waitForTimeout",
                     "textContent",
@@ -427,13 +528,17 @@
                         "type": "method",
                         "method": "goto",
                         "target": "page",
-                        "arguments": ["/app/checkout.html"]
+                        "arguments": [
+                            "/app/checkout.html"
+                        ]
                     },
                     {
                         "type": "method",
                         "method": "fill",
                         "target": "locator",
-                        "arguments": ["0"],
+                        "arguments": [
+                            "0"
+                        ],
                         "locator": {
                             "method": "getByLabel",
                             "value": "Quantity"
@@ -452,14 +557,21 @@
                     {
                         "type": "assertion",
                         "matcher": "toHaveText",
-                        "arguments": ["Quantity must be at least 1"],
-                        "locator": { "method": "getByRole", "value": "alert" }
+                        "arguments": [
+                            "Quantity must be at least 1"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
                     },
                     {
                         "type": "method",
                         "method": "fill",
                         "target": "locator",
-                        "arguments": ["2"],
+                        "arguments": [
+                            "2"
+                        ],
                         "locator": {
                             "method": "getByLabel",
                             "value": "Quantity"
@@ -478,18 +590,29 @@
                     {
                         "type": "assertion",
                         "matcher": "toBeHidden",
-                        "locator": { "method": "getByRole", "value": "alert" }
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
                     },
                     {
                         "type": "assertion",
                         "matcher": "toBeVisible",
-                        "locator": { "method": "getByRole", "value": "status" }
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "status"
+                        }
                     },
                     {
                         "type": "assertion",
                         "matcher": "toContainText",
-                        "arguments": ["2 items"],
-                        "locator": { "method": "getByRole", "value": "status" }
+                        "arguments": [
+                            "2 items"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "status"
+                        }
                     }
                 ],
                 "interactionSequence": {
@@ -505,14 +628,20 @@
                                     "visible": true,
                                     "containsText": "Quantity must be at least 1"
                                 },
-                                { "selector": "#confirmation", "hidden": true }
+                                {
+                                    "selector": "#confirmation",
+                                    "hidden": true
+                                }
                             ]
                         },
                         {
                             "inputSelector": "#quantity",
                             "inputValue": "2",
                             "expectedState": [
-                                { "selector": "[role=alert]", "hidden": true },
+                                {
+                                    "selector": "[role=alert]",
+                                    "hidden": true
+                                },
                                 {
                                     "selector": "#confirmation",
                                     "visible": true,
@@ -531,6 +660,1126 @@
                 "debugging",
                 "ai-review",
                 "core-practice"
+            ]
+        },
+        {
+            "slug": "sprint1-tme-101-cart-triage",
+            "type": "PLAYWRIGHT",
+            "difficulty": "MEDIUM",
+            "category": "e2e-sprint",
+            "xpReward": 50,
+            "order": 4901,
+            "title": {
+                "en": "Triage nightly strict-mode failure on multi-product catalog",
+                "id": "Triage failure strict-mode nightly pada katalog multi-produk"
+            },
+            "description": {
+                "en": "PR #39 expanded the catalog to 3 items and replaced the header link text. Investigate the CI log and PR diff, scope the action to Mechanical Keyboard, and assert cart contents.",
+                "id": "PR #39 memperluas katalog jadi 3 produk dan mengubah label link header. Cek log CI serta PR diff, scope aksi ke Mechanical Keyboard, dan verifikasi isi keranjang."
+            },
+            "instructions": {
+                "en": "# TME-101: Nightly e2e-smoke failure after PR #39\n\nGitHub Actions flagged `tests/catalog.spec.ts` after frontend merged PR #39.\n\nInspect `PR-39.diff` and `ci-output.log`, verify the live storefront, and update the smoke spec so it uniquely targets **Mechanical Keyboard**, confirms the cart badge increments, opens the cart, and verifies both product name and price.",
+                "id": "# TME-101: Failure nightly e2e-smoke setelah PR #39\n\nGitHub Actions menandai `tests/catalog.spec.ts` merah setelah frontend merge PR #39.\n\nCek `PR-39.diff` dan `ci-output.log`, periksa aplikasi di Browser, lalu perbarui smoke spec agar menargetkan **Mechanical Keyboard** secara unik, memastikan counter cart bertambah, membuka halaman cart, dan memverifikasi nama serta harga produk."
+            },
+            "hints": {
+                "en": [
+                    "Use `page.getByRole('listitem').filter({ hasText: 'Mechanical Keyboard' }).getByRole('button', { name: 'Add to Cart' }).click()`.",
+                    "After adding the item, verify the header link reads `Cart (1)` using `getByRole('link', { name: 'Cart (1)' })`, then click it and assert `/app/cart.html`, `Your Cart`, `Mechanical Keyboard`, and `Rp 450.000`."
+                ],
+                "id": [
+                    "Gunakan `page.getByRole('listitem').filter({ hasText: 'Mechanical Keyboard' }).getByRole('button', { name: 'Add to Cart' }).click()`.",
+                    "Setelah menambah item, pastikan link header berubah jadi `Cart (1)` lewat `getByRole('link', { name: 'Cart (1)' })`, klik link tersebut, lalu verifikasi `/app/cart.html`, `Your Cart`, `Mechanical Keyboard`, dan `Rp 450.000`."
+                ]
+            },
+            "sprint": {
+                "sprintId": "tokomeerkat-sprint-1",
+                "sprintTitle": {
+                    "en": "TokoMeerkat Release v1.4.3",
+                    "id": "Rilis TokoMeerkat v1.4.3"
+                },
+                "releaseVersion": "v1.4.3",
+                "ticketKey": "TME-101",
+                "ticketOrder": 1,
+                "ticketType": "ci_triage",
+                "severity": "high",
+                "environmentLabel": "staging.tokomeerkat.id/products",
+                "branchName": "fix/ci-catalog-smoke",
+                "prNumber": "PR #39",
+                "reporter": {
+                    "name": "GitHub Actions",
+                    "role": "CI · e2e-nightly"
+                },
+                "contextNote": {
+                    "en": "Nightly run #482 turned red right after PR #39 merged. Confirm whether this is an app defect or an outdated smoke spec, then stabilize tests/catalog.spec.ts.",
+                    "id": "Nightly run #482 merah tepat setelah PR #39 di-merge. Pastikan apakah ini bug aplikasi atau smoke spec yang usang, lalu perbaiki tests/catalog.spec.ts."
+                },
+                "reproSteps": {
+                    "en": [
+                        "Review PR-39.diff and ci-output.log in the editor tabs.",
+                        "Interact with the catalog in the live Browser panel to confirm intended behavior.",
+                        "Update tests/catalog.spec.ts to add only Mechanical Keyboard and verify the cart page."
+                    ],
+                    "id": [
+                        "Cek tab PR-39.diff dan ci-output.log di editor.",
+                        "Coba langsung katalog di panel Browser untuk memastikan perubahan PR memang disengaja.",
+                        "Perbarui tests/catalog.spec.ts agar menambahkan Mechanical Keyboard saja dan memverifikasi halaman cart."
+                    ]
+                },
+                "acceptanceCriteria": {
+                    "en": [
+                        "Target only the Mechanical Keyboard card (no duplicate-button ambiguity)",
+                        "Verify the header cart link reflects 1 added item before navigating",
+                        "Confirm URL transitions to the cart page",
+                        "Verify both item title and price (Rp 450.000) appear in the cart summary"
+                    ],
+                    "id": [
+                        "Target hanya kartu Mechanical Keyboard (bebas ambiguitas tombol kembar)",
+                        "Pastikan link cart di header menunjukkan 1 item sebelum navigasi",
+                        "Pastikan URL berpindah ke halaman cart",
+                        "Pastikan nama produk dan harga (Rp 450.000) muncul di ringkasan cart"
+                    ]
+                },
+                "failureLog": "Error: strict mode violation: getByRole('button', { name: 'Add to Cart' }) resolved to 2 elements:\n  1) <button class=\"btn\">Add to Cart</button> (Mechanical Keyboard)\n  2) <button class=\"btn\">Add to Cart</button> (USB-C Hub)\n\nCall log:\n  - waiting for getByRole('button', { name: 'Add to Cart' })\n  at tests/catalog.spec.ts:6:53",
+                "passNote": {
+                    "en": "Triage complete — PR #39 was an intentional redesign, and the smoke check is now scoped cleanly to the target product card.",
+                    "id": "Triage selesai — perubahan di PR #39 memang disengaja, dan smoke check sekarang sudah ter-scope rapi ke kartu produk target."
+                }
+            },
+            "files": {
+                "/tests/catalog.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('adds mechanical keyboard to cart from catalog', async ({ page }) => {\n  await page.goto('/app/products.html');\n\n  await page.getByRole('button', { name: 'Add to Cart' }).click();\n  await page.getByRole('link', { name: 'Shopping Bag' }).click();\n\n  await expect(page).toHaveURL('/app/cart.html');\n  await expect(page.getByRole('heading', { name: 'Your Cart' })).toBeVisible();\n});",
+                "/PR-39.diff": "diff --git a/src/pages/products.html b/src/pages/products.html\nindex 91c4e2a..d7f1082 100644\n--- a/src/pages/products.html\n+++ b/src/pages/products.html\n@@ -2,12 +2,26 @@\n <header class=\"topbar\">\n   <span class=\"brand\">TokoMeerkat</span>\n-  <a id=\"nav-cart\" class=\"nav-link\" href=\"/app/cart.html\">Shopping Bag</a>\n+  <a id=\"nav-cart\" class=\"nav-link\" href=\"/app/cart.html\">Cart (<span id=\"cart-count\">0</span>)</a>\n </header>\n <main class=\"shell\">\n-  <button class=\"btn\">Add to Cart</button>\n+  <ul class=\"product-list\">\n+    <li>Mechanical Keyboard — Rp 450.000 <button class=\"btn\">Add to Cart</button></li>\n+    <li>Ergonomic Mouse — Rp 280.000 <button class=\"btn\" disabled>Out of Stock</button></li>\n+    <li>USB-C Hub — Rp 150.000 <button class=\"btn\">Add to Cart</button></li>\n+  </ul>\n </main>",
+                "/ci-output.log": "Run #482 · workflow: e2e-nightly · commit: d7f1082 (PR #39)\nRunner: ubuntu-latest · chromium · retries: 0\n\n  1) tests/catalog.spec.ts:3:1 › adds mechanical keyboard to cart from catalog\n\n     Error: strict mode violation: getByRole('button', { name: 'Add to Cart' }) resolved to 2 elements:\n       1) <button class=\"btn\">Add to Cart</button> (Mechanical Keyboard)\n       2) <button class=\"btn\">Add to Cart</button> (USB-C Hub)\n\n     Also observed after manual repro:\n       - Header link renamed from \"Shopping Bag\" to \"Cart (0)\" and increments on add.\n\n     1 failed\n       tests/catalog.spec.ts:3:1",
+                "/app/products.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><a id='nav-cart' class='nav-link' href='/app/cart.html'>Cart (<span id='cart-count'>0</span>)</a></header><main class='shell'><section class='panel'><h1>Hardware Catalog</h1><p class='sub'>Ships nationwide from Jakarta & Bandung.</p><ul class='product-list'><li class='product-card'><div class='product-meta'><span class='product-name'>Mechanical Keyboard</span><span class='product-price'>Rp 450.000</span><span class='badge badge-stock'>In Stock</span></div><button type='button' class='btn' data-add='Mechanical Keyboard' data-price='450000'>Add to Cart</button></li><li class='product-card'><div class='product-meta'><span class='product-name'>Ergonomic Mouse</span><span class='product-price'>Rp 280.000</span><span class='badge badge-oos'>Out of Stock</span></div><button type='button' class='btn' disabled>Out of Stock</button></li><li class='product-card'><div class='product-meta'><span class='product-name'>USB-C Hub</span><span class='product-price'>Rp 150.000</span><span class='badge badge-stock'>In Stock</span></div><button type='button' class='btn' data-add='USB-C Hub' data-price='150000'>Add to Cart</button></li></ul><div id='toast' role='status' class='status-box' hidden></div></section></main><script>const state=window.__APP_STATE__||(window.__APP_STATE__={});const cart=Array.isArray(state.cart)?state.cart:[];const navCart=document.getElementById('nav-cart');const toast=document.getElementById('toast');function syncHeader(){if(navCart)navCart.textContent='Cart ('+cart.length+')';}syncHeader();document.querySelectorAll('[data-add]').forEach((btn)=>{btn.addEventListener('click',()=>{const name=btn.getAttribute('data-add');const price=Number(btn.getAttribute('data-price')||0);cart.push({name,price});state.cart=cart;syncHeader();if(toast){toast.hidden=false;toast.style.display='block';toast.textContent='Added '+name+' to cart.';}});});if(navCart){navCart.addEventListener('click',(e)=>{e.preventDefault();if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/cart.html');});}</script>",
+                "/app/cart.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><a id='nav-products' class='nav-link' href='/app/products.html'>Back to Catalog</a></header><main class='shell'><section class='panel'><h1>Your Cart</h1><p class='sub'>Review items before continuing to checkout.</p><ul id='cart-list' class='product-list'></ul><p id='empty-cart' class='sub'>Your cart is currently empty.</p><div class='summary'><div class='summary-row summary-total'><span>Subtotal</span><span id='cart-subtotal' class='mono'>Rp 0</span></div></div></section></main><script>const state=window.__APP_STATE__||{};const cart=Array.isArray(state.cart)?state.cart:[];const list=document.getElementById('cart-list');const empty=document.getElementById('empty-cart');const subtotalEl=document.getElementById('cart-subtotal');function fmt(n){return 'Rp '+n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.');}if(cart.length>0&&list){if(empty){empty.hidden=true;empty.style.display='none';}let total=0;cart.forEach((item)=>{total+=item.price;const li=document.createElement('li');li.className='product-card';li.innerHTML='<span class=\"product-name\">'+item.name+'</span><span class=\"product-price\">'+fmt(item.price)+'</span>';list.appendChild(li);});if(subtotalEl)subtotalEl.textContent=fmt(total);}const back=document.getElementById('nav-products');if(back){back.addEventListener('click',(e)=>{e.preventDefault();if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/products.html');});}</script>"
+            },
+            "editableFiles": [
+                "/tests/catalog.spec.ts"
+            ],
+            "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('adds mechanical keyboard to cart from catalog', async ({ page }) => {\n  await page.goto('/app/products.html');\n\n  await page.getByRole('button', { name: 'Add to Cart' }).click();\n  await page.getByRole('link', { name: 'Shopping Bag' }).click();\n\n  await expect(page).toHaveURL('/app/cart.html');\n  await expect(page.getByRole('heading', { name: 'Your Cart' })).toBeVisible();\n});",
+            "testCases": [],
+            "solution": "import { test, expect } from '@playwright/test';\n\ntest('adds mechanical keyboard to cart from catalog', async ({ page }) => {\n  await page.goto('/app/products.html');\n\n  const keyboardCard = page.getByRole('listitem').filter({ hasText: 'Mechanical Keyboard' });\n  await keyboardCard.getByRole('button', { name: 'Add to Cart' }).click();\n\n  const cartLink = page.getByRole('link', { name: 'Cart (1)' });\n  await expect(cartLink).toBeVisible();\n  await cartLink.click();\n\n  await expect(page).toHaveURL('/app/cart.html');\n  await expect(page.getByRole('heading', { name: 'Your Cart' })).toBeVisible();\n  await expect(page.getByText('Mechanical Keyboard')).toBeVisible();\n  await expect(page.getByText('Rp 450.000')).toBeVisible();\n});",
+            "validation": {
+                "requiredAssertions": [
+                    "toBeVisible",
+                    "toHaveURL"
+                ],
+                "requiredMethods": [
+                    "goto",
+                    "getByRole",
+                    "filter",
+                    "click",
+                    "getByText"
+                ],
+                "policy": {
+                    "requireExecutedEvidence": true,
+                    "forbidStructuralLocators": true,
+                    "forbidForcedActions": true,
+                    "forbidDirectDomAccess": true,
+                    "forbidSwallowedErrors": true
+                },
+                "requiredEvidenceSequence": [
+                    {
+                        "type": "method",
+                        "method": "goto",
+                        "target": "page",
+                        "arguments": [
+                            "/app/products.html"
+                        ]
+                    },
+                    {
+                        "type": "method",
+                        "method": "click",
+                        "target": "locator",
+                        "locator": {
+                            "scope": {
+                                "method": "getByRole",
+                                "value": "listitem",
+                                "filters": [
+                                    {
+                                        "hasText": "Mechanical Keyboard"
+                                    }
+                                ]
+                            },
+                            "method": "getByRole",
+                            "value": "button",
+                            "name": "Add to Cart"
+                        }
+                    },
+                    {
+                        "type": "method",
+                        "method": "click",
+                        "target": "locator",
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "link",
+                            "name": "Cart (1)"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toHaveURL",
+                        "arguments": [
+                            "/app/cart.html"
+                        ]
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toBeVisible",
+                        "locator": {
+                            "method": "getByText",
+                            "value": "Mechanical Keyboard"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toBeVisible",
+                        "locator": {
+                            "method": "getByText",
+                            "value": "Rp 450.000"
+                        }
+                    }
+                ]
+            },
+            "tags": [
+                "playwright",
+                "e2e",
+                "sprint-1",
+                "triage",
+                "strict-mode"
+            ]
+        },
+        {
+            "slug": "sprint1-tme-102-promo-regression",
+            "type": "PLAYWRIGHT",
+            "difficulty": "MEDIUM",
+            "category": "e2e-sprint",
+            "xpReward": 70,
+            "order": 4902,
+            "title": {
+                "en": "Silent promo discount bug escapes shallow smoke check",
+                "id": "Bug kalkulasi promo tersembunyi lolos dari smoke check dangkal"
+            },
+            "description": {
+                "en": "Manual QA caught that HEMAT20 displays a success toast on Staging while Grand Total stays at Rp 500.000. Replace the shallow check with a Red→Green regression spec.",
+                "id": "Manual QA menemukan kode HEMAT20 menampilkan toast sukses di Staging padahal Grand Total tetap Rp 500.000. Ubah test dangkal jadi regression spec Red→Green."
+            },
+            "instructions": {
+                "en": "# TME-102: Promo discount not deducted from Grand Total\n\nManual QA exploratory testing reported that entering `HEMAT20` on Staging shows the success banner and discount line, yet the **Grand Total** remains `Rp 500.000` instead of `Rp 400.000`.\n\nThe existing smoke spec passes on both builds because it only asserts the toast message. Expand it to cover both an invalid code (`EXPIRED99`) and the real discount calculation for `HEMAT20`.",
+                "id": "# TME-102: Potongan promo tidak mengurangi Grand Total\n\nManual QA menemukan bahwa kode `HEMAT20` di Staging menampilkan banner sukses dan baris diskon, tetapi **Grand Total** tetap `Rp 500.000` bukan `Rp 400.000`.\n\nSmoke spec lama lulus palsu di kedua build karena hanya mengecek pesan toast. Perluas test untuk menguji kode tidak valid (`EXPIRED99`) sekaligus memastikan kalkulasi total `HEMAT20` benar-benar berkurang."
+            },
+            "hints": {
+                "en": [
+                    "First submit `EXPIRED99` and assert `page.getByRole('alert')` contains `Invalid or expired promo code` while `page.getByTestId('grand-total')` stays `Rp 500.000`.",
+                    "Then apply `HEMAT20`, verify `discount-amount` has text `-Rp 100.000`, and verify `grand-total` has text `Rp 400.000`."
+                ],
+                "id": [
+                    "Submit `EXPIRED99` terlebih dahulu dan pastikan `page.getByRole('alert')` berisi `Invalid or expired promo code` serta `page.getByTestId('grand-total')` tetap `Rp 500.000`.",
+                    "Lalu terapkan `HEMAT20`, verifikasi `discount-amount` bernilai `-Rp 100.000`, dan `grand-total` bernilai `Rp 400.000`."
+                ]
+            },
+            "sprint": {
+                "sprintId": "tokomeerkat-sprint-1",
+                "sprintTitle": {
+                    "en": "TokoMeerkat Release v1.4.3",
+                    "id": "Rilis TokoMeerkat v1.4.3"
+                },
+                "releaseVersion": "v1.4.3",
+                "ticketKey": "TME-102",
+                "ticketOrder": 2,
+                "ticketType": "bug_hunt",
+                "severity": "critical",
+                "environmentLabel": "staging.tokomeerkat.id/checkout",
+                "branchName": "test/promo-total-regression",
+                "prNumber": "PR #42",
+                "reporter": {
+                    "name": "Sinta Wijaya",
+                    "role": "Manual QA · Exploratory Triage"
+                },
+                "contextNote": {
+                    "en": "FE opened PR #42 claiming the total calculation is fixed. Before QA approves the merge, our regression test must reproduce the bug on Staging v1.4.2 and pass on PR #42.",
+                    "id": "FE membuka PR #42 dengan perbaikan kalkulasi total. Sebelum QA approve merge, regression test wajib gagal di Staging v1.4.2 dan hijau di PR #42."
+                },
+                "reproSteps": {
+                    "en": [
+                        "Toggle between Staging v1.4.2 and PR #42 Patch in the Browser panel.",
+                        "Try applying EXPIRED99, then HEMAT20, and compare the Grand Total value.",
+                        "Inspect PR-42.diff and update tests/promo-checkout.spec.ts so it catches the math defect."
+                    ],
+                    "id": [
+                        "Bandingkan Staging v1.4.2 dan PR #42 Patch lewat switcher environment di Browser.",
+                        "Coba masukkan EXPIRED99 lalu HEMAT20, perhatikan angka Grand Total.",
+                        "Cek PR-42.diff lalu perkuat tests/promo-checkout.spec.ts agar menangkap bug kalkulasi tersebut."
+                    ]
+                },
+                "acceptanceCriteria": {
+                    "en": [
+                        "Verify EXPIRED99 displays an error alert and leaves Grand Total unchanged at Rp 500.000",
+                        "Verify HEMAT20 updates the discount line to -Rp 100.000 and Grand Total to Rp 400.000",
+                        "Stage 1 (Staging v1.4.2) must FAIL with Bug Caught (no false positives)",
+                        "Stage 2 (PR #42 Patch) must PASS with Fix Verified"
+                    ],
+                    "id": [
+                        "Pastikan EXPIRED99 memunculkan alert error dan Grand Total tetap Rp 500.000",
+                        "Pastikan HEMAT20 mengubah baris diskon jadi -Rp 100.000 dan Grand Total jadi Rp 400.000",
+                        "Stage 1 (Staging v1.4.2) wajib GAGAL (Bug Tertangkap, bukan false positive)",
+                        "Stage 2 (PR #42 Patch) wajib LULUS (Fix Terverifikasi)"
+                    ]
+                },
+                "passNote": {
+                    "en": "False positive eliminated — Staging v1.4.2 now fails on the exact total mismatch and PR #42 Patch passes cleanly.",
+                    "id": "False positive berhasil dihilangkan — Staging v1.4.2 langsung tertangkap gagal di selisih total dan PR #42 Patch terverifikasi hijau."
+                }
+            },
+            "files": {
+                "/tests/promo-checkout.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('applies promo code on checkout summary', async ({ page }) => {\n  await page.goto('/app/checkout.html');\n\n  await page.getByLabel('Promo Code').fill('HEMAT20');\n  await page.getByRole('button', { name: 'Apply' }).click();\n\n  await expect(page.getByRole('status')).toContainText('Promo HEMAT20 applied');\n});",
+                "/PR-42.diff": "diff --git a/src/checkout/pricing.ts b/src/checkout/pricing.ts\nindex 3a9f10b..8f41c0d 100644\n--- a/src/checkout/pricing.ts\n+++ b/src/checkout/pricing.ts\n@@ -18,7 +18,7 @@ export function applyPromo(code: string, subtotal: number) {\n   if (code.toUpperCase() === 'HEMAT20') {\n     const discount = Math.round(subtotal * 0.2);\n-    return { valid: true, discount, grandTotal: subtotal };\n+    return { valid: true, discount, grandTotal: subtotal - discount };\n   }\n   return { valid: false, discount: 0, grandTotal: subtotal };\n }",
+                "/app/checkout.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><span class='mono' style='font-size:11px;color:#67665f'>Order Summary</span></header><main class='shell'><section class='panel'><h1>Checkout Summary</h1><p class='sub'>Mechanical Keyboard + Desk Mat bundle</p><form id='promo-form' class='field'><label for='promo-input'>Promo Code</label><div class='inline-form'><input id='promo-input' type='text' placeholder='Enter voucher code' /><button type='submit' class='btn'>Apply</button></div></form><div id='promo-error' role='alert' class='alert-box' hidden></div><div id='promo-status' role='status' class='status-box' hidden></div><div class='summary'><div class='summary-row'><span>Subtotal</span><span data-testid='subtotal' class='mono'>Rp 500.000</span></div><div class='summary-row'><span>Discount</span><span data-testid='discount-amount' class='mono'>Rp 0</span></div><div class='summary-row summary-total'><span>Grand Total</span><span data-testid='grand-total' class='mono'>Rp 500.000</span></div></div></section></main><script>const form=document.getElementById('promo-form');const input=document.getElementById('promo-input');const errBox=document.getElementById('promo-error');const okBox=document.getElementById('promo-status');const disc=document.querySelector('[data-testid=\"discount-amount\"]');const total=document.querySelector('[data-testid=\"grand-total\"]');if(form&&input){form.addEventListener('submit',(e)=>{e.preventDefault();const code=input.value.trim().toUpperCase();if(code==='HEMAT20'){if(errBox){errBox.hidden=true;errBox.style.display='none';}if(okBox){okBox.hidden=false;okBox.style.display='block';okBox.textContent='Promo HEMAT20 applied — 20% off';}if(disc)disc.textContent='-Rp 100.000';if(total)total.textContent='Rp 400.000';}else{if(okBox){okBox.hidden=true;okBox.style.display='none';}if(errBox){errBox.hidden=false;errBox.style.display='block';errBox.textContent='Invalid or expired promo code';}if(disc)disc.textContent='Rp 0';if(total)total.textContent='Rp 500.000';}});}</script>"
+            },
+            "editableFiles": [
+                "/tests/promo-checkout.spec.ts"
+            ],
+            "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('applies promo code on checkout summary', async ({ page }) => {\n  await page.goto('/app/checkout.html');\n\n  await page.getByLabel('Promo Code').fill('HEMAT20');\n  await page.getByRole('button', { name: 'Apply' }).click();\n\n  await expect(page.getByRole('status')).toContainText('Promo HEMAT20 applied');\n});",
+            "testCases": [],
+            "solution": "import { test, expect } from '@playwright/test';\n\ntest('rejects expired promo and recalculates grand total for HEMAT20', async ({ page }) => {\n  await page.goto('/app/checkout.html');\n\n  await page.getByLabel('Promo Code').fill('EXPIRED99');\n  await page.getByRole('button', { name: 'Apply' }).click();\n  await expect(page.getByRole('alert')).toContainText('Invalid or expired promo code');\n  await expect(page.getByTestId('grand-total')).toHaveText('Rp 500.000');\n\n  await page.getByLabel('Promo Code').fill('HEMAT20');\n  await page.getByRole('button', { name: 'Apply' }).click();\n  await expect(page.getByRole('status')).toContainText('Promo HEMAT20 applied');\n  await expect(page.getByTestId('discount-amount')).toHaveText('-Rp 100.000');\n  await expect(page.getByTestId('grand-total')).toHaveText('Rp 400.000');\n});",
+            "validation": {
+                "requiredAssertions": [
+                    "toContainText",
+                    "toHaveText"
+                ],
+                "requiredMethods": [
+                    "goto",
+                    "getByLabel",
+                    "fill",
+                    "getByRole",
+                    "click",
+                    "getByTestId"
+                ],
+                "policy": {
+                    "requireExecutedEvidence": true,
+                    "forbidStructuralLocators": true,
+                    "forbidForcedActions": true,
+                    "forbidDirectDomAccess": true,
+                    "forbidSwallowedErrors": true
+                },
+                "requiredEvidenceSequence": [
+                    {
+                        "type": "method",
+                        "method": "goto",
+                        "target": "page",
+                        "arguments": [
+                            "/app/checkout.html"
+                        ]
+                    },
+                    {
+                        "type": "method",
+                        "method": "fill",
+                        "target": "locator",
+                        "arguments": [
+                            "EXPIRED99"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Promo Code"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toContainText",
+                        "arguments": [
+                            "Invalid or expired promo code"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
+                    },
+                    {
+                        "type": "method",
+                        "method": "fill",
+                        "target": "locator",
+                        "arguments": [
+                            "HEMAT20"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Promo Code"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toHaveText",
+                        "arguments": [
+                            "-Rp 100.000"
+                        ],
+                        "locator": {
+                            "method": "getByTestId",
+                            "value": "discount-amount"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toHaveText",
+                        "arguments": [
+                            "Rp 400.000"
+                        ],
+                        "locator": {
+                            "method": "getByTestId",
+                            "value": "grand-total"
+                        }
+                    }
+                ]
+            },
+            "verificationGate": {
+                "mode": "red_green",
+                "previewToggleEnabled": true,
+                "stages": [
+                    {
+                        "id": "staging-buggy",
+                        "label": {
+                            "en": "Staging v1.4.2 (Buggy)",
+                            "id": "Staging v1.4.2 (Buggy)"
+                        },
+                        "shortLabel": {
+                            "en": "Staging v1.4.2",
+                            "id": "Staging v1.4.2"
+                        },
+                        "urlPath": "staging.tokomeerkat.id/checkout",
+                        "expectedOutcome": "fail",
+                        "files": {
+                            "/app/checkout.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><span class='mono' style='font-size:11px;color:#67665f'>Order Summary</span></header><main class='shell'><section class='panel'><h1>Checkout Summary</h1><p class='sub'>Mechanical Keyboard + Desk Mat bundle</p><form id='promo-form' class='field'><label for='promo-input'>Promo Code</label><div class='inline-form'><input id='promo-input' type='text' placeholder='Enter voucher code' /><button type='submit' class='btn'>Apply</button></div></form><div id='promo-error' role='alert' class='alert-box' hidden></div><div id='promo-status' role='status' class='status-box' hidden></div><div class='summary'><div class='summary-row'><span>Subtotal</span><span data-testid='subtotal' class='mono'>Rp 500.000</span></div><div class='summary-row'><span>Discount</span><span data-testid='discount-amount' class='mono'>Rp 0</span></div><div class='summary-row summary-total'><span>Grand Total</span><span data-testid='grand-total' class='mono'>Rp 500.000</span></div></div></section></main><script>const form=document.getElementById('promo-form');const input=document.getElementById('promo-input');const errBox=document.getElementById('promo-error');const okBox=document.getElementById('promo-status');const disc=document.querySelector('[data-testid=\"discount-amount\"]');if(form&&input){form.addEventListener('submit',(e)=>{e.preventDefault();const code=input.value.trim().toUpperCase();if(code==='HEMAT20'){if(errBox){errBox.hidden=true;errBox.style.display='none';}if(okBox){okBox.hidden=false;okBox.style.display='block';okBox.textContent='Promo HEMAT20 applied — 20% off';}if(disc)disc.textContent='-Rp 100.000';/* Defect: grand-total element not recalculated */}else{if(okBox){okBox.hidden=true;okBox.style.display='none';}if(errBox){errBox.hidden=false;errBox.style.display='block';errBox.textContent='Invalid or expired promo code';}if(disc)disc.textContent='Rp 0';}});}</script>"
+                        },
+                        "mismatchMessage": {
+                            "en": "False positive: your spec passed on broken Staging v1.4.2. Assert the recalculated Grand Total (Rp 400.000) so the silent math bug is caught.",
+                            "id": "False positive: spec masih lulus di Staging v1.4.2 yang rusak. Assert nilai Grand Total (Rp 400.000) supaya bug kalkulasi benar-benar tertangkap."
+                        }
+                    },
+                    {
+                        "id": "pr-patch",
+                        "label": {
+                            "en": "PR #42 Patch (Fixed)",
+                            "id": "PR #42 Patch (Fixed)"
+                        },
+                        "shortLabel": {
+                            "en": "PR #42 Patch",
+                            "id": "PR #42 Patch"
+                        },
+                        "urlPath": "pr-42.tokomeerkat.id/checkout",
+                        "expectedOutcome": "pass",
+                        "mismatchMessage": {
+                            "en": "Verification failed on PR #42 Patch. Ensure both EXPIRED99 error handling and HEMAT20 totals match.",
+                            "id": "Verifikasi gagal di PR #42 Patch. Pastikan handling error EXPIRED99 dan angka total HEMAT20 sesuai."
+                        }
+                    }
+                ]
+            },
+            "tags": [
+                "playwright",
+                "e2e",
+                "sprint-1",
+                "bug-hunt",
+                "regression"
+            ]
+        },
+        {
+            "slug": "sprint1-tme-103-resilient-login",
+            "type": "PLAYWRIGHT",
+            "difficulty": "MEDIUM",
+            "category": "e2e-sprint",
+            "xpReward": 70,
+            "order": 4903,
+            "title": {
+                "en": "Refactor brittle auth spec with invalid-to-valid recovery flow",
+                "id": "Refactor spec auth rapuh dengan alur recovery login gagal ke sukses"
+            },
+            "description": {
+                "en": "PR #44 review blocked generated CSS IDs and missing negative coverage. Switch to accessible locators and verify wrong-password recovery across Build A and regenerated Build B.",
+                "id": "Review PR #44 menolak selector CSS hash dan cakupan negatif yang kurang. Refactor ke locator aksesibel dan verifikasi recovery password salah di Build A serta Build B."
+            },
+            "instructions": {
+                "en": "# TME-103: PR #44 review changes requested\n\n`tests/auth.spec.ts` relies on generated CSS IDs (`#u-x8f3`, `#p-k2q9`, `.btn-legacy-submit`) that change on every CSS-modules build, and it only tests the happy path.\n\nRefactor it to resilient accessible locators and prove recovery from an invalid password (`wrong-pass`) before logging in with `ekki@tokomeerkat.id` / `meerkat-2026`.",
+                "id": "# TME-103: PR #44 request changes\n\n`tests/auth.spec.ts` masih memakai CSS ID hasil generate (`#u-x8f3`, `#p-k2q9`, `.btn-legacy-submit`) yang selalu berubah tiap rebuild, dan hanya menguji happy path.\n\nRefactor ke locator aksesibel dan buktikan alur recovery dari password salah (`wrong-pass`) sebelum login valid memakai `ekki@tokomeerkat.id` / `meerkat-2026`."
+            },
+            "hints": {
+                "en": [
+                    "Use `page.getByLabel('Work Email')`, `page.getByLabel('Password')`, and `page.getByRole('button', { name: 'Sign In' })` with zero `page.locator(...)` calls.",
+                    "Submit `wrong-pass` first, assert `role=\"alert\"` contains `Invalid email or password` and URL stays `/app/login.html`. Then fill `meerkat-2026`, click `Sign In`, and assert `/app/dashboard.html`, `Merchant Dashboard`, and `ekki@tokomeerkat.id`."
+                ],
+                "id": [
+                    "Gunakan `page.getByLabel('Work Email')`, `page.getByLabel('Password')`, dan `page.getByRole('button', { name: 'Sign In' })` tanpa memanggil `page.locator(...)`.",
+                    "Submit `wrong-pass` dulu, pastikan `role=\"alert\"` memuat `Invalid email or password` dan URL tetap `/app/login.html`. Lalu isi `meerkat-2026`, klik `Sign In`, dan verifikasi `/app/dashboard.html`, `Merchant Dashboard`, serta `ekki@tokomeerkat.id`."
+                ]
+            },
+            "sprint": {
+                "sprintId": "tokomeerkat-sprint-1",
+                "sprintTitle": {
+                    "en": "TokoMeerkat Release v1.4.3",
+                    "id": "Rilis TokoMeerkat v1.4.3"
+                },
+                "releaseVersion": "v1.4.3",
+                "ticketKey": "TME-103",
+                "ticketOrder": 3,
+                "ticketType": "pr_refactor",
+                "severity": "high",
+                "environmentLabel": "ci-build-b.tokomeerkat.id/login",
+                "branchName": "refactor/auth-resilience",
+                "prNumber": "PR #44",
+                "reporter": {
+                    "name": "Dina Kusuma",
+                    "role": "Staff QA Automation · PR #44"
+                },
+                "contextNote": {
+                    "en": "Changes requested on PR #44: remove generated CSS selectors and assert failed login stays on /login before recovering into /dashboard.",
+                    "id": "Request changes di PR #44: hapus selector CSS hasil generate dan pastikan login gagal tetap di /login sebelum recovery masuk ke /dashboard."
+                },
+                "reproSteps": {
+                    "en": [
+                        "Open PR-44-review.diff and compare Build A vs Build B in the Browser preview.",
+                        "Replace brittle selectors in tests/auth.spec.ts with accessible role/label queries.",
+                        "Cover invalid password error + staying on /login, followed by valid login redirect."
+                    ],
+                    "id": [
+                        "Baca PR-44-review.diff lalu bandingkan Build A vs Build B di panel Browser.",
+                        "Ganti selector rapuh di tests/auth.spec.ts ke query role/label yang aksesibel.",
+                        "Cakup skenario password salah + URL tetap di /login, lalu recovery ke dashboard."
+                    ]
+                },
+                "acceptanceCriteria": {
+                    "en": [
+                        "Zero structural CSS or XPath selector calls",
+                        "Wrong password shows error alert and keeps URL on /app/login.html",
+                        "Valid credentials (ekki@tokomeerkat.id / meerkat-2026) redirect to /app/dashboard.html",
+                        "Pass cleanly on both Build A and Build B DOM builds"
+                    ],
+                    "id": [
+                        "Tanpa panggilan selector CSS atau XPath struktural",
+                        "Password salah memunculkan alert error dan URL tetap di /app/login.html",
+                        "Kredensial valid (ekki@tokomeerkat.id / meerkat-2026) mengarahkan ke /app/dashboard.html",
+                        "Lulus bersih di kedua build DOM Build A dan Build B"
+                    ]
+                },
+                "failureLog": "PR Review [request-changes]: Build B regenerated #u-x8f3 → #fld-91az, #p-k2q9 → #fld-77mk, .btn-legacy-submit → .btn-primary-v2. Add negative login recovery check before merge.",
+                "passNote": {
+                    "en": "PR #44 approved — semantic locators survive DOM hash regeneration and recovery assertions pass on both builds.",
+                    "id": "PR #44 approved — locator semantik tahan regenerasi DOM hash dan alur recovery lulus di kedua build."
+                }
+            },
+            "files": {
+                "/tests/auth.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('merchant can sign in', async ({ page }) => {\n  await page.goto('/app/login.html');\n\n  await page.locator('#u-x8f3').fill('ekki@tokomeerkat.id');\n  await page.locator('#p-k2q9').fill('meerkat-2026');\n  await page.locator('.btn-legacy-submit').click();\n\n  await expect(page).toHaveURL('/app/dashboard.html');\n});",
+                "/PR-44-review.diff": "diff --git a/tests/auth.spec.ts b/tests/auth.spec.ts\n--- a/tests/auth.spec.ts\n+++ b/tests/auth.spec.ts\n@@ Review comment (@dina-qa)\n-  await page.locator('#u-x8f3').fill('ekki@tokomeerkat.id');\n-  await page.locator('#p-k2q9').fill('meerkat-2026');\n-  await page.locator('.btn-legacy-submit').click();\n+  // Build B bundler output renames IDs & classes:\n+  //   #u-x8f3 -> #fld-91az\n+  //   #p-k2q9 -> #fld-77mk\n+  //   .btn-legacy-submit -> .btn-primary-v2\n+  //\n+  // 1. Replace CSS selectors with accessible label/role queries\n+  // 2. Assert wrong password shows alert & stays on /app/login.html\n+  // 3. Recover with valid credentials (ekki@tokomeerkat.id / meerkat-2026)",
+                "/app/login.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><span class='mono' style='font-size:11px;color:#67665f'>Merchant Portal</span></header><main class='shell'><section class='panel'><h1>Merchant Sign In</h1><p class='sub'>Manage catalog inventory and fulfillment.</p><form id='login-form'><div class='field'><label for='u-x8f3'>Work Email</label><input id='u-x8f3' type='email' placeholder='name@tokomeerkat.id' /></div><div class='field'><label for='p-k2q9'>Password</label><input id='p-k2q9' type='password' placeholder='Enter password' /></div><button type='submit' class='btn btn-full btn-legacy-submit'>Sign In</button></form><div id='login-alert' role='alert' class='alert-box' hidden></div></section></main><script>const form=document.getElementById('login-form');const email=document.getElementById('u-x8f3');const pwd=document.getElementById('p-k2q9');const alertBox=document.getElementById('login-alert');if(form&&email&&pwd){form.addEventListener('submit',(e)=>{e.preventDefault();const eVal=email.value.trim();const pVal=pwd.value;if(eVal==='ekki@tokomeerkat.id'&&pVal==='meerkat-2026'){if(alertBox){alertBox.hidden=true;alertBox.style.display='none';}const state=window.__APP_STATE__||(window.__APP_STATE__={});state.userEmail=eVal;if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/dashboard.html');}else{if(alertBox){alertBox.hidden=false;alertBox.style.display='block';alertBox.textContent='Invalid email or password';}}});}</script>",
+                "/app/dashboard.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><a id='logout-link' class='nav-link' href='/app/login.html'>Sign Out</a></header><main class='shell'><section class='panel'><h1>Merchant Dashboard</h1><p class='sub'>Active session verified for merchant operations.</p><dl class='kv'><dt>Signed in as</dt><dd id='merchant-email' class='mono'>ekki@tokomeerkat.id</dd><dt>Store status</dt><dd>Online</dd></dl></section></main><script>const state=window.__APP_STATE__||{};const emailEl=document.getElementById('merchant-email');if(state.userEmail&&emailEl)emailEl.textContent=state.userEmail;const out=document.getElementById('logout-link');if(out){out.addEventListener('click',(e)=>{e.preventDefault();if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/login.html');});}</script>"
+            },
+            "editableFiles": [
+                "/tests/auth.spec.ts"
+            ],
+            "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('merchant can sign in', async ({ page }) => {\n  await page.goto('/app/login.html');\n\n  await page.locator('#u-x8f3').fill('ekki@tokomeerkat.id');\n  await page.locator('#p-k2q9').fill('meerkat-2026');\n  await page.locator('.btn-legacy-submit').click();\n\n  await expect(page).toHaveURL('/app/dashboard.html');\n});",
+            "testCases": [],
+            "solution": "import { test, expect } from '@playwright/test';\n\ntest('recovers from invalid password and signs into merchant dashboard', async ({ page }) => {\n  await page.goto('/app/login.html');\n\n  await page.getByLabel('Work Email').fill('ekki@tokomeerkat.id');\n  await page.getByLabel('Password').fill('wrong-pass');\n  await page.getByRole('button', { name: 'Sign In' }).click();\n\n  await expect(page.getByRole('alert')).toContainText('Invalid email or password');\n  await expect(page).toHaveURL('/app/login.html');\n\n  await page.getByLabel('Password').fill('meerkat-2026');\n  await page.getByRole('button', { name: 'Sign In' }).click();\n\n  await expect(page).toHaveURL('/app/dashboard.html');\n  await expect(page.getByRole('heading', { name: 'Merchant Dashboard' })).toBeVisible();\n  await expect(page.getByText('ekki@tokomeerkat.id')).toBeVisible();\n});",
+            "validation": {
+                "requiredAssertions": [
+                    "toContainText",
+                    "toHaveURL",
+                    "toBeVisible"
+                ],
+                "requiredMethods": [
+                    "goto",
+                    "getByLabel",
+                    "fill",
+                    "getByRole",
+                    "click",
+                    "getByText"
+                ],
+                "policy": {
+                    "requireExecutedEvidence": true,
+                    "forbidStructuralLocators": true,
+                    "forbidForcedActions": true,
+                    "forbidDirectDomAccess": true,
+                    "forbidSwallowedErrors": true
+                },
+                "requiredEvidenceSequence": [
+                    {
+                        "type": "method",
+                        "method": "goto",
+                        "target": "page",
+                        "arguments": [
+                            "/app/login.html"
+                        ]
+                    },
+                    {
+                        "type": "method",
+                        "method": "fill",
+                        "target": "locator",
+                        "arguments": [
+                            "ekki@tokomeerkat.id"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Work Email"
+                        }
+                    },
+                    {
+                        "type": "method",
+                        "method": "click",
+                        "target": "locator",
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "button",
+                            "name": "Sign In"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toContainText",
+                        "arguments": [
+                            "Invalid email or password"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toHaveURL",
+                        "arguments": [
+                            "/app/login.html"
+                        ]
+                    },
+                    {
+                        "type": "method",
+                        "method": "fill",
+                        "target": "locator",
+                        "arguments": [
+                            "meerkat-2026"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Password"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toHaveURL",
+                        "arguments": [
+                            "/app/dashboard.html"
+                        ]
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toBeVisible",
+                        "locator": {
+                            "method": "getByText",
+                            "value": "ekki@tokomeerkat.id"
+                        }
+                    }
+                ]
+            },
+            "verificationGate": {
+                "mode": "resilience_ab",
+                "previewToggleEnabled": true,
+                "stages": [
+                    {
+                        "id": "build-a",
+                        "label": {
+                            "en": "Build A (Current DOM)",
+                            "id": "Build A (DOM Saat Ini)"
+                        },
+                        "shortLabel": {
+                            "en": "Build A",
+                            "id": "Build A"
+                        },
+                        "urlPath": "build-a.tokomeerkat.id/login",
+                        "expectedOutcome": "pass",
+                        "mismatchMessage": {
+                            "en": "Build A check failed. Replace structural locators and verify invalid-to-valid login recovery.",
+                            "id": "Build A gagal. Hapus locator struktural dan verifikasi alur recovery login gagal ke sukses."
+                        }
+                    },
+                    {
+                        "id": "build-b",
+                        "label": {
+                            "en": "Build B (Regenerated DOM)",
+                            "id": "Build B (DOM Regenerasi)"
+                        },
+                        "shortLabel": {
+                            "en": "Build B",
+                            "id": "Build B"
+                        },
+                        "urlPath": "build-b.tokomeerkat.id/login",
+                        "expectedOutcome": "pass",
+                        "files": {
+                            "/app/login.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><span class='mono' style='font-size:11px;color:#67665f'>Merchant Portal</span></header><main class='shell'><section class='panel'><div class='auth-wrap'><h1>Merchant Sign In</h1><p class='sub'>Manage catalog inventory and fulfillment.</p></div><form id='auth-v2-form'><fieldset style='border:0;padding:0;margin:0'><div class='field'><label for='fld-91az'>Work Email</label><input id='fld-91az' type='email' placeholder='name@tokomeerkat.id' /></div><div class='field'><label for='fld-77mk'>Password</label><input id='fld-77mk' type='password' placeholder='Enter password' /></div><button type='submit' class='btn btn-full btn-primary-v2'>Sign In</button></fieldset></form><div id='v2-error' role='alert' class='alert-box' hidden></div></section></main><script>const form=document.getElementById('auth-v2-form');const email=document.getElementById('fld-91az');const pwd=document.getElementById('fld-77mk');const alertBox=document.getElementById('v2-error');if(form&&email&&pwd){form.addEventListener('submit',(e)=>{e.preventDefault();const eVal=email.value.trim();const pVal=pwd.value;if(eVal==='ekki@tokomeerkat.id'&&pVal==='meerkat-2026'){if(alertBox){alertBox.hidden=true;alertBox.style.display='none';}const state=window.__APP_STATE__||(window.__APP_STATE__={});state.userEmail=eVal;if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/dashboard.html');}else{if(alertBox){alertBox.hidden=false;alertBox.style.display='block';alertBox.textContent='Invalid email or password';}}});}</script>"
+                        },
+                        "mismatchMessage": {
+                            "en": "Build B failed because IDs, classes, and wrappers changed. Rely strictly on accessible labels and roles.",
+                            "id": "Build B gagal karena ID, class, dan struktur wrapper berubah. Andalkan label serta role aksesibel."
+                        }
+                    }
+                ]
+            },
+            "tags": [
+                "playwright",
+                "e2e",
+                "sprint-1",
+                "locators",
+                "auth-recovery"
+            ]
+        },
+        {
+            "slug": "sprint1-tme-104-order-network",
+            "type": "PLAYWRIGHT",
+            "difficulty": "HARD",
+            "category": "e2e-sprint",
+            "xpReward": 80,
+            "order": 4904,
+            "title": {
+                "en": "Deflake order tracking with deterministic 503 → 200 route mocking",
+                "id": "Eliminasi flaky order tracking lewat mocking jaringan 503 → 200"
+            },
+            "description": {
+                "en": "CI Flake Tracker quarantined order-tracking.spec.ts (42% flake rate). Remove hardcoded sleeps and intercept GET /api/orders/TME-8821 to verify 503 recovery deterministically.",
+                "id": "CI Flake Tracker mengarantina order-tracking.spec.ts (flake rate 42%). Hapus sleep tetap dan intercept GET /api/orders/TME-8821 untuk menguji recovery 503 secara deterministik."
+            },
+            "instructions": {
+                "en": "# TME-104: Quarantined flaky spec (`order-tracking.spec.ts`)\n\nCI Flake Tracker flagged this spec at a **42% failure rate** due to fixed timing sleeps and an unmocked dependency on `GET /api/orders/TME-8821`.\n\nReplace the sleep with deterministic route interception: return **HTTP 503** on the first request, verify the alert and Retry affordance, then return **HTTP 200** (`{ status: 'Packed', courier: 'JNE Express' }`) on retry and assert the alert clears while status renders.",
+                "id": "# TME-104: Spec flaky dikarantina (`order-tracking.spec.ts`)\n\nCI Flake Tracker menandai spec ini dengan **failure rate 42%** akibat sleep tetap dan ketergantungan tanpa mock ke `GET /api/orders/TME-8821`.\n\nGanti sleep dengan mocking route deterministik: balas **HTTP 503** pada request pertama, verifikasi alert error & tombol Retry, lalu balas **HTTP 200** (`{ status: 'Packed', courier: 'JNE Express' }`) saat retry dan pastikan alert menghilang."
+            },
+            "hints": {
+                "en": [
+                    "Track request attempts with `let attempts = 0;` inside `await page.route('/api/orders/TME-8821', async (route) => { ... })`. Fulfill attempt 1 with `status: 503` and attempt 2 with `status: 200, json: { status: 'Packed', courier: 'JNE Express' }`.",
+                    "After clicking `Retry`, assert `await expect(page.getByRole('alert')).toBeHidden()`, then assert `page.getByRole('status')` contains both `Packed` and `JNE Express`."
+                ],
+                "id": [
+                    "Simpan hitungan request lewat `let attempts = 0;` di dalam `await page.route('/api/orders/TME-8821', async (route) => { ... })`. Balas percobaan 1 dengan `status: 503` dan percobaan 2 dengan `status: 200, json: { status: 'Packed', courier: 'JNE Express' }`.",
+                    "Setelah klik `Retry`, jalankan `await expect(page.getByRole('alert')).toBeHidden()`, lalu pastikan `page.getByRole('status')` memuat `Packed` dan `JNE Express`."
+                ]
+            },
+            "sprint": {
+                "sprintId": "tokomeerkat-sprint-1",
+                "sprintTitle": {
+                    "en": "TokoMeerkat Release v1.4.3",
+                    "id": "Rilis TokoMeerkat v1.4.3"
+                },
+                "releaseVersion": "v1.4.3",
+                "ticketKey": "TME-104",
+                "ticketOrder": 4,
+                "ticketType": "flaky_fix",
+                "severity": "high",
+                "environmentLabel": "staging.tokomeerkat.id/orders/TME-8821",
+                "branchName": "fix/deflake-order-tracking",
+                "prNumber": "PR #45",
+                "reporter": {
+                    "name": "GitHub Actions",
+                    "role": "CI · Flake Tracker (42%)"
+                },
+                "contextNote": {
+                    "en": "Spec hit 4/10 intermittent failures this week because staging courier API returns 503 under load. Mock both outage and recovery paths instead of sleeping.",
+                    "id": "Spec gagal 4 dari 10 run minggu ini karena API kurir di staging sering membalas 503. Mock kedua path error dan recovery, jangan pakai sleep."
+                },
+                "reproSteps": {
+                    "en": [
+                        "Inspect ci-output.log to review the flake report and JSON response contract.",
+                        "Click Check Order Status and Retry inside the live Browser to observe the outage flow.",
+                        "Intercept GET /api/orders/TME-8821 in tests/order-tracking.spec.ts and verify both requests in the Network tab."
+                    ],
+                    "id": [
+                        "Baca ci-output.log untuk melihat laporan flake dan kontrak JSON endpoint.",
+                        "Klik Check Order Status lalu Retry di panel Browser untuk melihat alur error dan recovery.",
+                        "Intercept GET /api/orders/TME-8821 di tests/order-tracking.spec.ts lalu cek tab Network."
+                    ]
+                },
+                "acceptanceCriteria": {
+                    "en": [
+                        "Intercept GET /api/orders/TME-8821 with no fixed sleeps or instant visibility checks",
+                        "Return HTTP 503 first and verify the temporary outage alert appears",
+                        "Trigger Retry, return HTTP 200 with Packed and JNE Express",
+                        "Verify the alert hides and the delivered status renders"
+                    ],
+                    "id": [
+                        "Intercept GET /api/orders/TME-8821 tanpa sleep tetap maupun pengecekan visibility instan",
+                        "Balas HTTP 503 dulu lalu pastikan alert gangguan muncul",
+                        "Klik Retry, balas HTTP 200 berisi Packed dan JNE Express",
+                        "Pastikan alert menghilang dan status terbaru tampil"
+                    ]
+                },
+                "failureLog": "FLAKE REPORT [42% failed · 4/10 runs]\nSpec: tests/order-tracking.spec.ts\nEndpoint: GET /api/orders/TME-8821\nError: Assertion Error: Expected true, got false (checked +100ms before API settled)",
+                "passNote": {
+                    "en": "Deterministic recovery verified — check the Network tab to see both mocked 503 and 200 calls captured in sequence.",
+                    "id": "Recovery deterministik terverifikasi — buka tab Network untuk melihat urutan panggilan mock 503 lalu 200."
+                }
+            },
+            "files": {
+                "/tests/order-tracking.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('recovers from temporary order tracking outage', async ({ page }) => {\n  await page.goto('/app/order-tracking.html');\n\n  await page.getByRole('button', { name: 'Check Order Status' }).click();\n  await page.waitForTimeout(100);\n  const isShown = await page.getByRole('status').isVisible();\n  expect(isShown).toBe(true);\n});",
+                "/ci-output.log": "Flake Tracker · quarantine alert · order-tracking.spec.ts\nFailure rate (last 10 PR runs): 42% (4 failed / 6 passed)\n\nRoot cause signals:\n  - Hard-coded waitForTimeout(100) races upstream courier response\n  - No route mock on GET /api/orders/TME-8821\n\nExpected API contract:\n  GET /api/orders/TME-8821\n  503 Service Unavailable: { \"error\": \"upstream_timeout\" }\n  200 OK:                  { \"status\": \"Packed\", \"courier\": \"JNE Express\" }",
+                "/app/order-tracking.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><span class='mono' style='font-size:11px;color:#67665f'>Track Shipment</span></header><main class='shell'><section class='panel'><h1>Order Tracking</h1><p class='sub'>Live fulfillment lookup for your recent purchase.</p><dl class='kv'><dt>Order ID</dt><dd class='mono'>TME-8821</dd><dt>Item</dt><dd>Mechanical Keyboard</dd></dl><div class='row-between' style='justify-content:flex-start'><button id='check-btn' type='button' class='btn'>Check Order Status</button><button id='retry-btn' type='button' class='btn btn-secondary' hidden style='display:none'>Retry</button></div><div id='loading-box' class='loading-box' hidden style='display:none'>Checking courier status...</div><div id='order-alert' role='alert' class='alert-box' hidden style='display:none'></div><div id='order-status' role='status' class='status-box' hidden style='display:none'></div></section></main><script>(function(){const checkBtn=document.getElementById('check-btn');const retryBtn=document.getElementById('retry-btn');const loading=document.getElementById('loading-box');const alertBox=document.getElementById('order-alert');const statusBox=document.getElementById('order-status');let previewAttempts=0;function setVis(el,show){if(!el)return;el.hidden=!show;el.style.display=show?'block':'none';}async function fetchStatus(){setVis(loading,true);setVis(alertBox,false);setVis(statusBox,false);try{if(window.__TWE_PREVIEW_MODE__){previewAttempts+=1;await new Promise((r)=>setTimeout(r,260));setVis(loading,false);if(previewAttempts===1){if(alertBox)alertBox.textContent='Order service temporarily unavailable. Please retry.';setVis(alertBox,true);setVis(retryBtn,true);return;}if(statusBox)statusBox.textContent='Status: Packed · Courier: JNE Express';setVis(statusBox,true);setVis(retryBtn,false);return;}const res=await window.fetch('/api/orders/TME-8821');setVis(loading,false);if(!res.ok){if(alertBox)alertBox.textContent='Order service temporarily unavailable. Please retry.';setVis(alertBox,true);setVis(retryBtn,true);return;}const data=await res.json();if(statusBox)statusBox.textContent='Status: '+data.status+' · Courier: '+data.courier;setVis(statusBox,true);setVis(retryBtn,false);}catch(err){setVis(loading,false);if(alertBox)alertBox.textContent='Order service temporarily unavailable. Please retry.';setVis(alertBox,true);setVis(retryBtn,true);}}if(checkBtn)checkBtn.addEventListener('click',fetchStatus);if(retryBtn)retryBtn.addEventListener('click',fetchStatus);})();</script>"
+            },
+            "editableFiles": [
+                "/tests/order-tracking.spec.ts"
+            ],
+            "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('recovers from temporary order tracking outage', async ({ page }) => {\n  await page.goto('/app/order-tracking.html');\n\n  await page.getByRole('button', { name: 'Check Order Status' }).click();\n  await page.waitForTimeout(100);\n  const isShown = await page.getByRole('status').isVisible();\n  expect(isShown).toBe(true);\n});",
+            "testCases": [],
+            "solution": "import { test, expect } from '@playwright/test';\n\ntest('recovers from temporary order tracking outage', async ({ page }) => {\n  await page.goto('/app/order-tracking.html');\n\n  let attempts = 0;\n  await page.route('/api/orders/TME-8821', async (route) => {\n    attempts += 1;\n    if (attempts === 1) {\n      await route.fulfill({\n        status: 503,\n        json: { error: 'upstream_timeout' },\n      });\n      return;\n    }\n    await route.fulfill({\n      status: 200,\n      json: { status: 'Packed', courier: 'JNE Express' },\n    });\n  });\n\n  await page.getByRole('button', { name: 'Check Order Status' }).click();\n  await expect(page.getByRole('alert')).toContainText('temporarily unavailable');\n\n  await page.getByRole('button', { name: 'Retry' }).click();\n  await expect(page.getByRole('alert')).toBeHidden();\n  await expect(page.getByRole('status')).toContainText('Packed');\n  await expect(page.getByRole('status')).toContainText('JNE Express');\n});",
+            "validation": {
+                "requiredAssertions": [
+                    "toContainText",
+                    "toBeHidden"
+                ],
+                "requiredMethods": [
+                    "goto",
+                    "route",
+                    "getByRole",
+                    "click"
+                ],
+                "forbiddenMethods": [
+                    "waitForTimeout",
+                    "isVisible",
+                    "toBeTruthy"
+                ],
+                "policy": {
+                    "requireExecutedEvidence": true,
+                    "forbidStructuralLocators": true,
+                    "forbidForcedActions": true,
+                    "forbidDirectDomAccess": true,
+                    "forbidSwallowedErrors": true
+                },
+                "requiredEvidenceSequence": [
+                    {
+                        "type": "method",
+                        "method": "goto",
+                        "target": "page",
+                        "arguments": [
+                            "/app/order-tracking.html"
+                        ]
+                    },
+                    {
+                        "type": "method",
+                        "method": "route",
+                        "target": "page",
+                        "arguments": [
+                            "/api/orders/TME-8821"
+                        ]
+                    },
+                    {
+                        "type": "method",
+                        "method": "click",
+                        "target": "locator",
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "button",
+                            "name": "Check Order Status"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toContainText",
+                        "arguments": [
+                            "temporarily unavailable"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
+                    },
+                    {
+                        "type": "method",
+                        "method": "click",
+                        "target": "locator",
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "button",
+                            "name": "Retry"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toBeHidden",
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toContainText",
+                        "arguments": [
+                            "Packed"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "status"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toContainText",
+                        "arguments": [
+                            "JNE Express"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "status"
+                        }
+                    }
+                ]
+            },
+            "tags": [
+                "playwright",
+                "e2e",
+                "sprint-1",
+                "network",
+                "flaky"
+            ]
+        },
+        {
+            "slug": "sprint1-tme-105-checkout-e2e",
+            "type": "PLAYWRIGHT",
+            "difficulty": "HARD",
+            "category": "e2e-sprint",
+            "xpReward": 100,
+            "order": 4905,
+            "title": {
+                "en": "Automate full cart recalculation and checkout release gate",
+                "id": "Otomasi kalkulasi ulang cart dan release gate checkout E2E"
+            },
+            "description": {
+                "en": "QA Lead flagged checkout as manual-only before v1.4.3 freeze. Automate multi-item add, item removal recalculation, empty-form validation, express shipping selection, and confirmation.",
+                "id": "QA Lead menandai flow checkout masih manual sebelum freeze v1.4.3. Otomasi tambah multi-item, hapus item & hitung ulang subtotal, validasi form kosong, pilih kurir express, hingga konfirmasi."
+            },
+            "instructions": {
+                "en": "# TME-105: Pre-release E2E coverage gap\n\nThis critical path is still verified manually before deployment. Review `qa-test-plan.log` and automate the entire flow across `/app/products.html`, `/app/cart.html`, and `/app/checkout.html`.\n\nCover multi-item selection, cart item removal with subtotal recalculation, invalid empty checkout submission, courier selection (`express` adds Rp 20.000), terms acceptance, and order confirmation.",
+                "id": "# TME-105: Gap coverage E2E pra-rilis\n\nCritical path ini masih dites manual sebelum deploy. Cek `qa-test-plan.log` lalu otomasi seluruh alurnya lintas `/app/products.html`, `/app/cart.html`, dan `/app/checkout.html`.\n\nCakup pemilihan multi-item, hapus item beserta recalculation subtotal, penolakan form kosong, pemilihan kurir (`express` +Rp 20.000), centang S&K, serta konfirmasi pesanan."
+            },
+            "hints": {
+                "en": [
+                    "Use `page.getByRole('listitem').filter({ hasText: '...' })` to click `Add to Cart` on Mechanical Keyboard and USB-C Hub, then `Remove` USB-C Hub in `/app/cart.html`.",
+                    "On `/app/checkout.html`, submit once while empty to assert `role=\"alert\"`. Then fill Recipient Name, Shipping Address, call `selectOption('express')` on Courier, `.check()` the terms checkbox, click `Place Order`, and assert `Order #TME-9042 confirmed` and `Rp 470.000`."
+                ],
+                "id": [
+                    "Gunakan `page.getByRole('listitem').filter({ hasText: '...' })` untuk klik `Add to Cart` pada Mechanical Keyboard & USB-C Hub, lalu `Remove` USB-C Hub di `/app/cart.html`.",
+                    "Di `/app/checkout.html`, submit sekali saat kosong untuk assert `role=\"alert\"`. Lalu isi Recipient Name, Shipping Address, `selectOption('express')` pada Courier, `.check()` checkbox S&K, klik `Place Order`, dan verifikasi `Order #TME-9042 confirmed` serta `Rp 470.000`."
+                ]
+            },
+            "sprint": {
+                "sprintId": "tokomeerkat-sprint-1",
+                "sprintTitle": {
+                    "en": "TokoMeerkat Release v1.4.3",
+                    "id": "Rilis TokoMeerkat v1.4.3"
+                },
+                "releaseVersion": "v1.4.3",
+                "ticketKey": "TME-105",
+                "ticketOrder": 5,
+                "ticketType": "e2e_release",
+                "severity": "critical",
+                "environmentLabel": "staging.tokomeerkat.id/products → /checkout",
+                "branchName": "test/v1.4.3-checkout-gate",
+                "prNumber": "PR #48",
+                "reporter": {
+                    "name": "Dina Kusuma",
+                    "role": "QA Lead · Release v1.4.3 Freeze"
+                },
+                "contextNote": {
+                    "en": "Release freeze is today at 17:00 WIB. Close the manual-only checkout gap so v1.4.3 has automated end-to-end coverage.",
+                    "id": "Release freeze hari ini jam 17:00 WIB. Tutup gap test checkout yang masih manual supaya v1.4.3 punya coverage E2E otomatis."
+                },
+                "reproSteps": {
+                    "en": [
+                        "Read qa-test-plan.log for all required checkpoints and pricing rules.",
+                        "Walk through products → cart → checkout in the live Browser panel.",
+                        "Implement the complete end-to-end spec inside tests/checkout-e2e.spec.ts."
+                    ],
+                    "id": [
+                        "Baca qa-test-plan.log untuk melihat seluruh checkpoint dan aturan ongkir.",
+                        "Coba langsung alur products → cart → checkout di panel Browser.",
+                        "Tulis end-to-end spec lengkap di dalam tests/checkout-e2e.spec.ts."
+                    ]
+                },
+                "acceptanceCriteria": {
+                    "en": [
+                        "Add Mechanical Keyboard and USB-C Hub, then verify Cart shows 2 items",
+                        "Remove USB-C Hub on cart page and verify subtotal recalculates to Rp 450.000",
+                        "Submit empty checkout form and verify validation alert blocks submission",
+                        "Fill shipping details, pick Express (+Rp 20.000), accept terms, and verify Order #TME-9042 total Rp 470.000"
+                    ],
+                    "id": [
+                        "Tambahkan Mechanical Keyboard dan USB-C Hub, pastikan cart berisi 2 item",
+                        "Hapus USB-C Hub di halaman cart dan pastikan subtotal berubah jadi Rp 450.000",
+                        "Submit form checkout kosong dan pastikan alert validasi memblokir pengiriman",
+                        "Isi data pengiriman, pilih Express (+Rp 20.000), setujui S&K, dan pastikan Order #TME-9042 total Rp 470.000"
+                    ]
+                },
+                "passNote": {
+                    "en": "All 5 release checks are green. Return to Release v1.4.3 to review and share your QA Sign-Off Report.",
+                    "id": "Kelima release check sudah hijau. Kembali ke Rilis v1.4.3 untuk meninjau dan membagikan Laporan QA Sign-Off."
+                }
+            },
+            "files": {
+                "/tests/checkout-e2e.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('completes multi-page cart and checkout flow', async ({ page }) => {\n  await page.goto('/app/products.html');\n\n});",
+                "/qa-test-plan.log": "QA Release Test Plan · v1.4.3 · TC-CHK-001\nOwner: QA Automation Guild\n\nScenario: Multi-item cart edit + shipping validation + order placement\n  1. Start on /app/products.html (3 catalog items)\n  2. Add \"Mechanical Keyboard\" (Rp 450.000) and \"USB-C Hub\" (Rp 150.000)\n  3. Open /app/cart.html -> assert 2 list items\n  4. Remove \"USB-C Hub\" -> assert 1 item & subtotal Rp 450.000\n  5. Continue to /app/checkout.html\n  6. Submit empty form -> expect validation alert (stays on checkout)\n  7. Complete Recipient Name, Shipping Address, Courier = Express (+Rp 20.000), accept Terms\n  8. Place Order -> alert clears, confirmation shows Order #TME-9042 & total Rp 470.000",
+                "/app/products.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><a id='nav-cart' class='nav-link' href='/app/cart.html'>Cart (<span id='cart-count'>0</span>)</a></header><main class='shell'><section class='panel'><h1>Hardware Catalog</h1><p class='sub'>Select accessories for your desk setup.</p><ul class='product-list'><li class='product-card'><div class='product-meta'><span class='product-name'>Mechanical Keyboard</span><span class='product-price'>Rp 450.000</span></div><button type='button' class='btn' data-add='Mechanical Keyboard' data-price='450000'>Add to Cart</button></li><li class='product-card'><div class='product-meta'><span class='product-name'>USB-C Hub</span><span class='product-price'>Rp 150.000</span></div><button type='button' class='btn' data-add='USB-C Hub' data-price='150000'>Add to Cart</button></li><li class='product-card'><div class='product-meta'><span class='product-name'>Desk Mat</span><span class='product-price'>Rp 120.000</span></div><button type='button' class='btn' data-add='Desk Mat' data-price='120000'>Add to Cart</button></li></ul></section></main><script>const state=window.__APP_STATE__||(window.__APP_STATE__={});const cart=Array.isArray(state.cart)?state.cart:[];const navCart=document.getElementById('nav-cart');function syncHeader(){if(navCart)navCart.textContent='Cart ('+cart.length+')';}syncHeader();document.querySelectorAll('[data-add]').forEach((btn)=>{btn.addEventListener('click',()=>{const name=btn.getAttribute('data-add');const price=Number(btn.getAttribute('data-price')||0);cart.push({name,price});state.cart=cart;syncHeader();});});if(navCart){navCart.addEventListener('click',(e)=>{e.preventDefault();if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/cart.html');});}</script>",
+                "/app/cart.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><a id='nav-products' class='nav-link' href='/app/products.html'>Catalog</a></header><main class='shell'><section class='panel'><h1>Your Cart</h1><p class='sub'>Adjust items before proceeding to shipping.</p><ul id='cart-list' class='product-list'></ul><p id='empty-cart' class='sub' hidden>Cart is empty.</p><div class='summary'><div class='summary-row summary-total'><span>Subtotal</span><span id='cart-subtotal' data-testid='cart-subtotal' class='mono'>Rp 0</span></div></div><div style='margin-top:14px'><a id='proceed-link' class='btn btn-full' href='/app/checkout.html' style='text-decoration:none'>Proceed to Checkout</a></div></section></main><script>const state=window.__APP_STATE__||(window.__APP_STATE__={});if(!Array.isArray(state.cart))state.cart=[];const list=document.getElementById('cart-list');const empty=document.getElementById('empty-cart');const subtotalEl=document.getElementById('cart-subtotal');function fmt(n){return 'Rp '+n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.');}function render(){if(!list)return;list.innerHTML='';let total=0;if(state.cart.length===0){if(empty){empty.hidden=false;empty.style.display='block';}}else{if(empty){empty.hidden=true;empty.style.display='none';}}state.cart.forEach((item,idx)=>{total+=item.price;const li=document.createElement('li');li.className='product-card';const meta=document.createElement('div');meta.className='product-meta';meta.innerHTML='<span class=\"product-name\">'+item.name+'</span><span class=\"product-price\">'+fmt(item.price)+'</span>';const rm=document.createElement('button');rm.type='button';rm.className='btn btn-danger';rm.textContent='Remove';rm.addEventListener('click',()=>{state.cart.splice(idx,1);render();});li.appendChild(meta);li.appendChild(rm);list.appendChild(li);});if(subtotalEl)subtotalEl.textContent=fmt(total);}render();const back=document.getElementById('nav-products');if(back){back.addEventListener('click',(e)=>{e.preventDefault();if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/products.html');});}const proceed=document.getElementById('proceed-link');if(proceed){proceed.addEventListener('click',(e)=>{e.preventDefault();if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/checkout.html');});}</script>",
+                "/app/checkout.html": "<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #171715; margin: 0; padding: 0; line-height: 1.45; }\n  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #ffffff; border-bottom: 1px solid #e5e4df; }\n  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #171715; }\n  .brand-dot { width: 8px; height: 8px; border-radius: 2px; background: #d9522d; display: inline-block; }\n  .nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #171715; text-decoration: none; padding: 6px 12px; border: 1px solid #d4d3cc; border-radius: 6px; background: #ffffff; }\n  .nav-link:hover { background: #f3f2ee; }\n  .shell { max-width: 560px; margin: 20px auto; padding: 0 16px 24px; }\n  .panel { background: #ffffff; border: 1px solid #e5e4df; border-radius: 8px; padding: 18px; }\n  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; color: #171715; }\n  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #171715; }\n  .sub { margin: 0 0 16px; font-size: 12px; color: #67665f; }\n  .product-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }\n  .product-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #e5e4df; border-radius: 6px; background: #ffffff; }\n  .product-meta { min-width: 0; }\n  .product-name { font-size: 13px; font-weight: 600; color: #171715; display: block; }\n  .product-price { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #52514c; margin-top: 2px; display: block; }\n  .badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid #d4d3cc; background: #f5f4f0; color: #4f4e48; margin-top: 5px; }\n  .badge-stock { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }\n  .badge-oos { border-color: #fecaca; background: #fef2f2; color: #991b1b; }\n  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #171715; background: #171715; color: #ffffff; cursor: pointer; white-space: nowrap; }\n  .btn:hover:not(:disabled) { background: #2d2d29; }\n  .btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f2ee; color: #6b6a63; border-color: #d4d3cc; }\n  .btn-secondary { background: #ffffff; color: #171715; border-color: #d4d3cc; }\n  .btn-secondary:hover:not(:disabled) { background: #f3f2ee; }\n  .btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }\n  .btn-danger:hover:not(:disabled) { background: #fef2f2; }\n  .btn-full { width: 100%; }\n  .field { margin-bottom: 12px; }\n  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #2b2a26; }\n  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; background: #ffffff; font-size: 12px; color: #171715; font-family: inherit; }\n  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #d9522d33; border-color: #d9522d; }\n  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; font-size: 12px; color: #2b2a26; }\n  .checkbox-row input { width: 14px; height: 14px; margin: 0; }\n  .inline-form { display: flex; gap: 8px; margin-bottom: 12px; }\n  .inline-form input { flex: 1; padding: 8px 10px; border: 1px solid #cfcec6; border-radius: 6px; font-size: 12px; }\n  .summary { border-top: 1px solid #e5e4df; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }\n  .summary-row { display: flex; justify-content: space-between; align-items: center; }\n  .summary-total { border-top: 1px solid #e5e4df; margin-top: 4px; padding-top: 8px; font-size: 13px; font-weight: 700; color: #171715; }\n  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }\n  .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; }\n  .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }\n  .loading-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid #e5e4df; background: #f5f4f0; color: #52514c; }\n  .divider { height: 1px; background: #e5e4df; margin: 14px 0; }\n  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px; margin: 10px 0 14px; }\n  .kv dt { color: #67665f; }\n  .kv dd { margin: 0; font-weight: 600; color: #171715; }\n  .link-inline { font-size: 12px; font-weight: 600; color: #b23f1c; text-decoration: none; }\n</style><header class='topbar'><span class='brand'><span class='brand-dot'></span>TokoMeerkat</span><a id='back-cart' class='nav-link' href='/app/cart.html'>Back to Cart</a></header><main class='shell'><section class='panel'><h1>Shipping & Confirmation</h1><p class='sub'>Complete delivery details to place your order.</p><form id='checkout-form'><div class='field'><label for='recipient-name'>Recipient Name</label><input id='recipient-name' type='text' placeholder='Full name' /></div><div class='field'><label for='shipping-address'>Shipping Address</label><input id='shipping-address' type='text' placeholder='Street, city, postal code' /></div><div class='field'><label for='courier-select'>Courier</label><select id='courier-select'><option value='regular'>Regular (Free)</option><option value='express'>Express (+Rp 20.000)</option></select></div><label class='checkbox-row'><input id='terms-check' type='checkbox' /><span>I agree to terms and conditions</span></label><button type='submit' class='btn btn-full'>Place Order</button></form><div id='checkout-alert' role='alert' class='alert-box' hidden></div><div id='order-status' role='status' class='status-box' hidden></div></section></main><script>const state=window.__APP_STATE__||{};const cart=Array.isArray(state.cart)?state.cart:[];function fmt(n){return 'Rp '+n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.');}function setVis(el,show){if(!el)return;el.hidden=!show;el.style.display=show?'block':'none';}const form=document.getElementById('checkout-form');const nameEl=document.getElementById('recipient-name');const addrEl=document.getElementById('shipping-address');const courierEl=document.getElementById('courier-select');const termsEl=document.getElementById('terms-check');const alertBox=document.getElementById('checkout-alert');const statusBox=document.getElementById('order-status');if(form){form.addEventListener('submit',(e)=>{e.preventDefault();const name=nameEl?nameEl.value.trim():'';const addr=addrEl?addrEl.value.trim():'';const accepted=termsEl?termsEl.checked:false;if(!name||!addr||!accepted){if(alertBox)alertBox.textContent='Please complete shipping details and accept terms.';setVis(alertBox,true);setVis(statusBox,false);return;}const subtotal=cart.reduce((s,i)=>s+i.price,0);const shipping=courierEl&&courierEl.value==='express'?20000:0;const total=subtotal+shipping;setVis(alertBox,false);if(statusBox)statusBox.textContent='Order #TME-9042 confirmed for '+name+' — Total '+fmt(total);setVis(statusBox,true);});}const back=document.getElementById('back-cart');if(back){back.addEventListener('click',(e)=>{e.preventDefault();if(window.__VFS_NAVIGATE__)window.__VFS_NAVIGATE__('/app/cart.html');});}</script>"
+            },
+            "editableFiles": [
+                "/tests/checkout-e2e.spec.ts"
+            ],
+            "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('completes multi-page cart and checkout flow', async ({ page }) => {\n  await page.goto('/app/products.html');\n\n});",
+            "testCases": [],
+            "solution": "import { test, expect } from '@playwright/test';\n\ntest('completes multi-page cart and checkout flow', async ({ page }) => {\n  await page.goto('/app/products.html');\n\n  await page.getByRole('listitem').filter({ hasText: 'Mechanical Keyboard' }).getByRole('button', { name: 'Add to Cart' }).click();\n  await page.getByRole('listitem').filter({ hasText: 'USB-C Hub' }).getByRole('button', { name: 'Add to Cart' }).click();\n\n  await page.getByRole('link', { name: 'Cart (2)' }).click();\n  await expect(page).toHaveURL('/app/cart.html');\n  await expect(page.getByRole('listitem')).toHaveCount(2);\n\n  await page.getByRole('listitem').filter({ hasText: 'USB-C Hub' }).getByRole('button', { name: 'Remove' }).click();\n  await expect(page.getByRole('listitem')).toHaveCount(1);\n  await expect(page.getByTestId('cart-subtotal')).toHaveText('Rp 450.000');\n\n  await page.getByRole('link', { name: 'Proceed to Checkout' }).click();\n  await expect(page).toHaveURL('/app/checkout.html');\n\n  await page.getByRole('button', { name: 'Place Order' }).click();\n  await expect(page.getByRole('alert')).toContainText('complete shipping details');\n\n  await page.getByLabel('Recipient Name').fill('Ekki Syam');\n  await page.getByLabel('Shipping Address').fill('Jl. Sudirman 10, Jakarta');\n  await page.getByLabel('Courier').selectOption('express');\n  await page.getByLabel('I agree to terms and conditions').check();\n  await page.getByRole('button', { name: 'Place Order' }).click();\n\n  await expect(page.getByRole('alert')).toBeHidden();\n  await expect(page.getByRole('status')).toContainText('Order #TME-9042 confirmed');\n  await expect(page.getByRole('status')).toContainText('Rp 470.000');\n});",
+            "validation": {
+                "requiredAssertions": [
+                    "toHaveURL",
+                    "toHaveCount",
+                    "toHaveText",
+                    "toContainText",
+                    "toBeHidden"
+                ],
+                "requiredMethods": [
+                    "goto",
+                    "getByRole",
+                    "filter",
+                    "click",
+                    "getByTestId",
+                    "getByLabel",
+                    "fill",
+                    "selectOption",
+                    "check"
+                ],
+                "policy": {
+                    "requireExecutedEvidence": true,
+                    "forbidStructuralLocators": true,
+                    "forbidForcedActions": true,
+                    "forbidDirectDomAccess": true,
+                    "forbidSwallowedErrors": true
+                },
+                "requiredEvidenceSequence": [
+                    {
+                        "type": "method",
+                        "method": "goto",
+                        "target": "page",
+                        "arguments": [
+                            "/app/products.html"
+                        ]
+                    },
+                    {
+                        "type": "method",
+                        "method": "click",
+                        "target": "locator",
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "link",
+                            "name": "Cart (2)"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toHaveCount",
+                        "arguments": [
+                            2
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "listitem"
+                        }
+                    },
+                    {
+                        "type": "method",
+                        "method": "click",
+                        "target": "locator",
+                        "locator": {
+                            "scope": {
+                                "method": "getByRole",
+                                "value": "listitem",
+                                "filters": [
+                                    {
+                                        "hasText": "USB-C Hub"
+                                    }
+                                ]
+                            },
+                            "method": "getByRole",
+                            "value": "button",
+                            "name": "Remove"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toHaveText",
+                        "arguments": [
+                            "Rp 450.000"
+                        ],
+                        "locator": {
+                            "method": "getByTestId",
+                            "value": "cart-subtotal"
+                        }
+                    },
+                    {
+                        "type": "method",
+                        "method": "click",
+                        "target": "locator",
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "link",
+                            "name": "Proceed to Checkout"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toContainText",
+                        "arguments": [
+                            "complete shipping details"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
+                    },
+                    {
+                        "type": "method",
+                        "method": "selectOption",
+                        "target": "locator",
+                        "arguments": [
+                            "express"
+                        ],
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "Courier"
+                        }
+                    },
+                    {
+                        "type": "method",
+                        "method": "check",
+                        "target": "locator",
+                        "locator": {
+                            "method": "getByLabel",
+                            "value": "I agree to terms and conditions"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toBeHidden",
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "alert"
+                        }
+                    },
+                    {
+                        "type": "assertion",
+                        "matcher": "toContainText",
+                        "arguments": [
+                            "Rp 470.000"
+                        ],
+                        "locator": {
+                            "method": "getByRole",
+                            "value": "status"
+                        }
+                    }
+                ]
+            },
+            "tags": [
+                "playwright",
+                "e2e",
+                "sprint-1",
+                "checkout",
+                "release-gate"
             ]
         }
     ]

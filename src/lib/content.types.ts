@@ -294,6 +294,100 @@ export interface ChallengeValidationDefinition {
   requiredEvidenceSequence?: RequiredEvidenceSequenceStep[];
 }
 
+export type SprintTicketType =
+  | 'ci_triage'
+  | 'bug_hunt'
+  | 'pr_refactor'
+  | 'flaky_fix'
+  | 'e2e_release';
+
+export type SprintTicketSeverity = 'critical' | 'high' | 'medium';
+
+export interface SprintTicketReporter {
+  name: string;
+  role: string;
+}
+
+export interface SprintTicketMetadataDefinition {
+  sprintId: string;
+  sprintTitle: LocalizedString;
+  releaseVersion: string;
+  ticketKey: string;
+  ticketOrder: number;
+  ticketType: SprintTicketType;
+  severity: SprintTicketSeverity;
+  environmentLabel: string;
+  branchName: string;
+  prNumber?: string;
+  reporter: SprintTicketReporter;
+  contextNote: LocalizedString;
+  reproSteps: LocalizedArray;
+  acceptanceCriteria: LocalizedArray;
+  failureLog?: string;
+  passNote: LocalizedString;
+}
+
+export interface SprintTicketMetadata {
+  sprintId: string;
+  sprintTitle: string;
+  releaseVersion: string;
+  ticketKey: string;
+  ticketOrder: number;
+  ticketType: SprintTicketType;
+  severity: SprintTicketSeverity;
+  environmentLabel: string;
+  branchName: string;
+  prNumber?: string;
+  reporter: SprintTicketReporter;
+  contextNote: string;
+  reproSteps: string[];
+  acceptanceCriteria: string[];
+  failureLog?: string;
+  passNote: string;
+}
+
+export interface VerificationStageDefinition {
+  id: string;
+  label: LocalizedString;
+  shortLabel: LocalizedString;
+  urlPath?: string;
+  expectedOutcome: 'fail' | 'pass';
+  htmlContent?: string;
+  files?: Record<string, string>;
+  mismatchMessage: LocalizedString;
+}
+
+export interface VerificationStage {
+  id: string;
+  label: string;
+  shortLabel: string;
+  urlPath?: string;
+  expectedOutcome: 'fail' | 'pass';
+  htmlContent?: string;
+  files?: Record<string, string>;
+  mismatchMessage: string;
+}
+
+export interface VerificationGateDefinition {
+  mode: 'red_green' | 'resilience_ab';
+  previewToggleEnabled?: boolean;
+  stages: VerificationStageDefinition[];
+}
+
+export interface VerificationGate {
+  mode: 'red_green' | 'resilience_ab';
+  previewToggleEnabled?: boolean;
+  stages: VerificationStage[];
+}
+
+export interface SprintTicketNavItem {
+  slug: string;
+  ticketKey: string;
+  ticketOrder: number;
+  title: string;
+  isCompleted: boolean;
+}
+
 /**
  * Challenge definition from tier JSON files
  */
@@ -326,6 +420,8 @@ export interface ChallengeDefinition {
   status?: ContentStatus;
   expectedState?: ExpectedStateRule[]; // DOM state validation rules
   validation?: ChallengeValidationDefinition;
+  sprint?: SprintTicketMetadataDefinition;
+  verificationGate?: VerificationGateDefinition;
 }
 
 /**
@@ -367,6 +463,8 @@ export interface Challenge {
   tags?: string[];
   expectedState?: ExpectedStateRule[]; // DOM state validation rules
   validation?: ChallengeValidationDefinition;
+  sprint?: SprintTicketMetadata;
+  verificationGate?: VerificationGate;
   // Dynamic fields (from DB)
   completionCount?: number;
   isCompleted?: boolean;

@@ -366,7 +366,15 @@ function ChallengeDetailPage() {
                     },
                   });
                 }
-              : undefined,
+              : challenge.sprint
+                ? () => {
+                    setShowSuccessDialog(false);
+                    void navigate({
+                      to: '/$locale/practice',
+                      params: { locale },
+                    });
+                  }
+                : undefined,
           })}
         />
       )}

@@ -10,6 +10,7 @@ import type {
 import type { TestResult } from '../test-results';
 import type { LogEntry } from '../console-output';
 import type { FormattedTraceStep } from '@/lib/execution-trace';
+import type { VerificationGateSummary } from '@/core/executor/verification-gate';
 
 export function usePlaygroundState({
     challenge,
@@ -42,6 +43,10 @@ export function usePlaygroundState({
 
     const [revealedHintsCount, setRevealedHintsCount] = useState(0);
     const [traceSteps, setTraceSteps] = useState<FormattedTraceStep[]>([]);
+    const [networkLogs, setNetworkLogs] = useState<
+        import('@/core/executor').NetworkLogEntry[]
+    >([]);
+    const [pickedLocator, setPickedLocator] = useState<string | null>(null);
     const [executionHtmlSnapshot, setExecutionHtmlSnapshot] = useState<
         string | null
     >(null);
@@ -51,6 +56,11 @@ export function usePlaygroundState({
     );
     const [hasRevealedSolution, setHasRevealedSolution] = useState(false);
     const [isSolutionConfirmOpen, setIsSolutionConfirmOpen] = useState(false);
+    const [activeStageId, setActiveStageId] = useState<string | null>(
+        challenge.verificationGate?.stages[0]?.id ?? null,
+    );
+    const [verificationGateSummary, setVerificationGateSummary] =
+        useState<VerificationGateSummary | null>(null);
 
     // Keep this in sync with the playground's responsive CSS without a resize listener.
     const isMobile = useMediaQuery('(max-width: 1023px)');
@@ -93,17 +103,29 @@ export function usePlaygroundState({
         setHintUsed(initialHintUsed);
         setRevealedHintsCount(0);
         setTraceSteps([]);
+        setNetworkLogs([]);
+        setPickedLocator(null);
         setExecutionHtmlSnapshot(null);
         setFailedAttempts(0);
         setRevealedSolution(null);
         setHasRevealedSolution(false);
         setIsSolutionConfirmOpen(false);
+        setActiveStageId(challenge.verificationGate?.stages[0]?.id ?? null);
+        setVerificationGateSummary(null);
 
         if (challenge.files) {
             setFileContents({ ...challenge.files });
-            const firstFile = Object.keys(challenge.files)[0];
+            const allKeys = Object.keys(challenge.files);
+            const firstFile = allKeys[0];
             const editable = challenge.editableFiles ?? (firstFile ? [firstFile] : []);
-            setOpenFiles([...editable]);
+            const artifactTabs = challenge.sprint
+                ? allKeys.filter(
+                      (key) =>
+                          !editable.includes(key) &&
+                          (key.endsWith('.diff') || key.endsWith('.log')),
+                  )
+                : [];
+            setOpenFiles([...editable, ...artifactTabs]);
             setSelectedFile(editable[0] ?? '');
         } else {
             setFileContents({});
@@ -198,6 +220,10 @@ export function usePlaygroundState({
         setRevealedHintsCount,
         traceSteps,
         setTraceSteps,
+        networkLogs,
+        setNetworkLogs,
+        pickedLocator,
+        setPickedLocator,
         executionHtmlSnapshot,
         setExecutionHtmlSnapshot,
         failedAttempts,
@@ -208,6 +234,10 @@ export function usePlaygroundState({
         setHasRevealedSolution,
         isSolutionConfirmOpen,
         setIsSolutionConfirmOpen,
+        activeStageId,
+        setActiveStageId,
+        verificationGateSummary,
+        setVerificationGateSummary,
         isCodeChallenge,
         isSelectorChallenge,
         ...omitUndefined({ extraLibs }),

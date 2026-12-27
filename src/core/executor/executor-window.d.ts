@@ -13,6 +13,7 @@ declare global {
     ) => Promise<unknown>;
     __MOCK_FETCH_PATCHED__?: boolean;
     __MOCK_ROUTES__?: RouteMatcher[];
+    __NETWORK_LOGS__?: import('./executor.types').NetworkLogEntry[];
     __VFS_NAVIGATE__?: (path: string) => void;
     __executionError?: string;
     __returnValue?: unknown;

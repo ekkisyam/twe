@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Play,
@@ -31,6 +32,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import {
+  getGuestCompletedSprintSlugs,
+  isSprintTicketCompleted,
+} from '@/lib/sprint-progress';
 import { localeParams, localeSlugParams, LocaleRoutes } from '@/lib/navigation';
 import type { Challenge } from './types';
 
@@ -68,48 +73,85 @@ export function PlaygroundHeader({
   setRevealedHintsCount,
 }: PlaygroundHeaderProps) {
   const { t } = useTranslation(['challenges', 'common']);
+  const [guestCompletedSlugs, setGuestCompletedSlugs] = useState<string[]>([]);
+
+  useEffect(() => {
+    setGuestCompletedSlugs(getGuestCompletedSprintSlugs());
+  }, [challenge.slug, hasPassed]);
+
+  const sprint = challenge.sprint;
+  const backLabel = sprint
+    ? t('challenges:sprint.workspace.backToSprint', 'Sprint 1')
+    : t('common:actions.backToChallenges');
 
   return (
-    <div className="workspace-panel border-b border-workspace-border px-3 md:px-4 py-2 md:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
-      <div className="flex items-center gap-2 md:gap-4 min-w-0 flex-1">
+    <div className="workspace-panel border-b border-workspace-border px-3 md:px-4 py-2 md:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="flex items-center gap-2 md:gap-3.5 min-w-0 flex-1">
         <Link
           to={LocaleRoutes.practice}
           params={localeParams(locale)}
-          aria-label={t('common:actions.backToChallenges')}
-          title={t('common:actions.backToChallenges')}
+          aria-label={backLabel}
+          title={backLabel}
           className="inline-flex shrink-0 items-center gap-1 rounded-md p-1.5 text-workspace-muted transition-colors hover:bg-workspace-elevated hover:text-workspace-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span className="hidden text-xs font-medium md:inline">
-            {t('common:actions.backToChallenges')}
+            {backLabel}
           </span>
         </Link>
+        {sprint && (
+          <div className="hidden h-4 w-px bg-workspace-border md:block" aria-hidden="true" />
+        )}
         <div className="min-w-0">
-          <h1 className="font-bold text-base md:text-xl tracking-tight text-workspace-text truncate">
-            {challenge.title}
-          </h1>
-          <div className="flex items-center gap-1.5 md:gap-2 text-[10px] md:text-xs text-workspace-muted mt-0.5 md:mt-1 flex-wrap">
-            <Badge
-              variant="secondary"
-              className="font-bold border border-workspace-border bg-workspace-elevated text-workspace-text"
-            >
-              {t(`challenges:difficulty.${challenge.difficulty.toUpperCase()}`)}
-            </Badge>
-            <Badge
-              variant="outline"
-              className="font-bold border-workspace-border bg-workspace-background text-workspace-text"
-            >
-              {t(
-                `challenges:types.${challenge.type?.toLowerCase() || 'unknown'}`,
-              )}
-            </Badge>
-            <span className="text-[var(--brand-orange-text)] flex items-center gap-1 font-bold">
-              <Zap className="h-3 w-3 fill-current" />
-              {challenge.xp} XP
-            </span>
+          <div className="flex items-center gap-2 min-w-0">
+            {sprint && (
+              <span className="shrink-0 font-mono text-xs font-semibold text-[var(--brand-orange-text)]">
+                {sprint.ticketKey}
+              </span>
+            )}
+            <h1 className="font-bold text-base md:text-lg tracking-tight text-workspace-text truncate">
+              {challenge.title}
+            </h1>
           </div>
-          {(challenge.type === 'PLAYWRIGHT' ||
-            challenge.type === 'TYPESCRIPT') && (
+          {sprint ? (
+            <div className="flex items-center gap-2 text-[11px] font-mono text-workspace-muted mt-0.5 flex-wrap">
+              <span>{t(`challenges:sprint.types.${sprint.ticketType}`)}</span>
+              {sprint.prNumber && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{sprint.prNumber}</span>
+                </>
+              )}
+              <span aria-hidden="true">·</span>
+              <span className="text-[var(--brand-orange-text)] font-medium tabular-nums">
+                +{challenge.xp} XP
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 md:gap-2 text-[10px] md:text-xs text-workspace-muted mt-0.5 md:mt-1 flex-wrap">
+              <Badge
+                variant="secondary"
+                className="font-bold border border-workspace-border bg-workspace-elevated text-workspace-text"
+              >
+                {t(`challenges:difficulty.${challenge.difficulty.toUpperCase()}`)}
+              </Badge>
+              <Badge
+                variant="outline"
+                className="font-bold border-workspace-border bg-workspace-background text-workspace-text"
+              >
+                {t(
+                  `challenges:types.${challenge.type?.toLowerCase() || 'unknown'}`,
+                )}
+              </Badge>
+              <span className="text-[var(--brand-orange-text)] flex items-center gap-1 font-bold">
+                <Zap className="h-3 w-3 fill-current" />
+                {challenge.xp} XP
+              </span>
+            </div>
+          )}
+          {!sprint &&
+            (challenge.type === 'PLAYWRIGHT' ||
+              challenge.type === 'TYPESCRIPT') && (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -140,7 +182,52 @@ export function PlaygroundHeader({
           )}
         </div>
       </div>
-      <div className="flex items-center gap-1.5 md:gap-3 flex-shrink-0">
+      <div className="flex items-center gap-1.5 md:gap-2.5 flex-shrink-0">
+        {sprint && challenge.sprintTickets && challenge.sprintTickets.length > 0 && (
+          <nav
+            aria-label={t('challenges:sprint.workspace.ticketSwitcher', 'Sprint 1 tickets')}
+            className="hidden xl:flex items-center border border-workspace-border rounded-md p-0.5 bg-workspace-elevated"
+          >
+            {challenge.sprintTickets.map((item) => {
+              const isCurrent = item.slug === challenge.slug;
+              const isTicketDone =
+                isSprintTicketCompleted(
+                  item.slug,
+                  item.isCompleted,
+                  guestCompletedSlugs,
+                ) || (isCurrent && hasPassed);
+              const shortNum = item.ticketKey.replace(/^TME-/, '');
+              return (
+                <Link
+                  key={item.slug}
+                  to={LocaleRoutes.practiceDetail}
+                  params={localeSlugParams(locale, item.slug)}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  title={`${item.ticketKey}: ${item.title}`}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-sm px-2 py-1 font-mono text-[11px] transition-colors',
+                    isCurrent
+                      ? 'bg-workspace-background font-semibold text-workspace-text border border-workspace-border'
+                      : 'text-workspace-muted hover:text-workspace-text border border-transparent',
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'h-1.5 w-1.5 rounded-full',
+                      isTicketDone
+                        ? 'bg-brand-success'
+                        : isCurrent
+                          ? 'bg-brand-orange'
+                          : 'bg-workspace-border',
+                    )}
+                  />
+                  {shortNum}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
         <div className="flex items-center mr-1 md:mr-2 bg-workspace-elevated rounded-md p-0.5 border border-workspace-border">
           {challenge.prevChallenge ? (
             <Button

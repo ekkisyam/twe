@@ -645,7 +645,7 @@ export class MockedPlaywrightPage {
     attachOnclickHandlers({
       document: this.targetDocument,
       window: win,
-      excludeKeys: ['__MOCK_ROUTES__', '__VFS_NAVIGATE__', 'page'],
+      excludeKeys: ['__MOCK_ROUTES__', '__NETWORK_LOGS__', '__VFS_NAVIGATE__', 'page'],
       errorPrefix: 'VFS',
     });
   }

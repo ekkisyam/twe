@@ -39,6 +39,7 @@ export function ResultsPanel({
     testResults,
     isRunning,
     traceSteps,
+    verificationGateSummary,
     failedAttempts,
     revealedHintsCount,
     revealedSolution,
@@ -47,6 +48,9 @@ export function ResultsPanel({
 
   const hints = challenge.hints ?? [];
   const revealedHints = hints.slice(0, revealedHintsCount);
+  const runButtonLabel = challenge.verificationGate
+    ? t('challenges:sprint.workspace.runCiCheck', 'Run CI Check')
+    : t('common:actions.run');
 
   return (
     <div className="workspace-panel flex h-full flex-col">
@@ -93,7 +97,7 @@ export function ResultsPanel({
           ) : (
             <Play className="h-3 w-3 mr-1" />
           )}
-          {t('common:actions.run')}
+          {runButtonLabel}
         </Button>
       </div>
       <div
@@ -112,6 +116,7 @@ export function ResultsPanel({
               xpReward={hasRevealedSolution ? 0 : challenge.xp}
               className="border-0 shadow-none bg-transparent"
               traceSteps={traceSteps}
+              verificationGateSummary={verificationGateSummary}
               failedAttempts={failedAttempts}
               hintsCount={hints.length}
               revealedHintsCount={revealedHintsCount}

@@ -222,6 +222,7 @@
     "playwright-integration-patterns": "Integration Patterns",
     "e2e-pom": "Page Object Model",
     "e2e-integration": "Integration Patterns",
+    "e2e-sprint": "Sprint Simulations",
     "e2e-testing": "Simulations",
     "page-object-model": "Page Object Model"
   },
@@ -266,5 +267,142 @@
     "description": "Run real Playwright tests in the browser right away—no setup or login needed to try.",
     "stepLabel": "Step {{number}}",
     "duration": "~3 min"
+  },
+  "sprint": {
+    "modes": {
+      "label": "Practice mode",
+      "sprints": "Real QA Sprints",
+      "sprintsMeta": "v1.4.3 · {{count}}",
+      "drills": "Skill Drills",
+      "drillsMeta": "{{count}}"
+    },
+    "hub": {
+      "eyebrow": "SPRINT 01 · TOKOMEERKAT · RELEASE {{version}}",
+      "title": "Pre-Release QA Verification",
+      "description": "Ship TokoMeerkat v1.4.3 like a real QA automation engineer: triage broken CI, catch a silent regression before merge, harden brittle locators, stabilize network mocking, and sign off the release.",
+      "checksPassing": "{{completed}}/{{total}} checks green",
+      "statusBlocked": "BLOCKED · {{completed}}/{{total}} GREEN",
+      "statusReady": "READY TO SHIP · {{completed}}/{{total}} GREEN",
+      "startTicket": "Start {{key}}",
+      "continueTicket": "Continue {{key}}",
+      "openNextCheck": "Open Next Check: {{key}}",
+      "inspectTicket": "Inspect",
+      "viewSignoff": "View Sign-Off Report",
+      "totalXp": "+{{xp}} XP total",
+      "columns": {
+        "ticket": "Ticket",
+        "summary": "Check & Source",
+        "gate": "Gate",
+        "severity": "Severity",
+        "xp": "XP",
+        "action": "Action"
+      },
+      "statusVerified": "Verified",
+      "statusOpen": "Open",
+      "blockedTitle": "Release {{version}} blocked",
+      "blockedDescription": "{{remaining}} verification check(s) remaining before QA sign-off.",
+      "needDrillsLink": "Want fundamentals first? Browse {{count}} Skill Drills",
+      "resetGuestProgress": "Reset local sprint progress"
+    },
+    "types": {
+      "ci_triage": "CI Triage",
+      "bug_hunt": "Red → Green",
+      "pr_refactor": "Build A/B",
+      "flaky_fix": "Network / Flake",
+      "e2e_release": "E2E Gate"
+    },
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium"
+    },
+    "workspace": {
+      "backToSprint": "Sprint 1",
+      "tabTicket": "Ticket",
+      "tabBrowser": "Browser",
+      "runCiCheck": "Run CI Check",
+      "statusVerified": "Verified",
+      "statusOpen": "Open",
+      "branch": "Branch",
+      "environment": "Environment",
+      "reporter": "Reporter",
+      "source": "Source",
+      "failureLog": "CI Failure Log",
+      "reproSteps": "Steps to reproduce & verify",
+      "acceptanceCriteria": "Acceptance criteria",
+      "openBrowser": "Inspect in Browser",
+      "engineeringTips": "Engineering tips",
+      "revealTip": "Reveal tip {{current}}/{{total}}",
+      "postPassTitle": "Ticket verified",
+      "nextTicket": "Next ticket: {{key}}",
+      "returnToSignoff": "Open Release Sign-Off",
+      "environmentLabel": "Build",
+      "ticketSwitcher": "Sprint 1 tickets",
+      "pickLocator": "Pick Locator",
+      "pickingLocator": "Picking...",
+      "reloadPreview": "Reload Preview",
+      "appSource": "Files",
+      "editorTabs": "Editor files"
+    },
+    "workstation": {
+      "backToRelease": "Release {{version}}",
+      "runPlaywright": "Run Playwright",
+      "runCiGate": "Run CI Gate",
+      "approveGate": "Approve QA Gate",
+      "statusRunning": "RUNNING",
+      "statusGreen": "CHECKS GREEN",
+      "statusFailing": "CI FAILING",
+      "statusOpen": "OPEN TRIAGE",
+      "activityBar": "Workstation tools",
+      "toggleBrief": "Toggle Incident Brief",
+      "incidentBrief": "Incident Brief",
+      "hideBrief": "Hide brief",
+      "runningSpec": "Executing Playwright spec in sandbox...",
+      "idlePrompt": "Run Playwright (Ctrl/Cmd + Enter) to execute this spec against the live sandbox and inspect trace + network telemetry.",
+      "specPassed": "PASS — Ready for QA Gate approval",
+      "specFailed": "FAIL — Assertion or policy check failed",
+      "emptyTrace": "No runtime steps recorded yet. Run the spec to capture Playwright actions and assertions.",
+      "emptyNetwork": "No HTTP requests intercepted during the last run.",
+      "tabs": {
+        "checks": "CI Checks",
+        "trace": "Step Trace",
+        "network": "Network",
+        "console": "Console"
+      }
+    },
+    "gate": {
+      "title": "CI Verification Gate",
+      "redGreen": "Red → Green",
+      "resilienceAb": "Build A / Build B",
+      "expectedFail": "Expected: FAIL",
+      "expectedPass": "Expected: PASS",
+      "badges": {
+        "bug_caught": "BUG CAUGHT",
+        "false_positive": "FALSE POSITIVE",
+        "verified": "FIX VERIFIED",
+        "build_passed": "BUILD PASSED",
+        "build_broken": "BUILD BROKEN",
+        "syntax_error": "SYNTAX ERROR"
+      }
+    },
+    "signoff": {
+      "eyebrow": "QA RELEASE SIGN-OFF · {{version}}",
+      "title": "TokoMeerkat {{version}} approved for release",
+      "description": "All 5 pre-release verification gates are green. You caught the staging regression, eliminated brittle selectors across builds, and verified the checkout path.",
+      "stampApproved": "APPROVED",
+      "metrics": {
+        "checks": "CI checks",
+        "bugCaught": "Bug caught",
+        "resilience": "Build A/B",
+        "xp": "XP available"
+      },
+      "guestNote": "Progress is saved in this browser. Sign in to record XP and verified tickets to your profile.",
+      "summaryTitle": "Release summary",
+      "copySummary": "Copy summary",
+      "copied": "Copied",
+      "shareLinkedIn": "Share on LinkedIn",
+      "shareX": "Share on X",
+      "shareText": "Completed Sprint 1 QA Simulation at TokoMeerkat ({{version}}) on TestingWithEkki: 5/5 CI checks green, 1 staging bug caught via Red→Green, Build A/B selector resilience verified."
+    }
   }
 }

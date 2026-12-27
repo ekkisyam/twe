@@ -28,6 +28,12 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
     executionSnapshotHtml,
     onResetSnapshot,
     inspectorMode = 'selector',
+    displayUrl,
+    environmentOptions,
+    activeEnvironmentId,
+    onEnvironmentChange,
+    interactivePickerToggle = false,
+    onReloadPreview,
   } = props;
 
   const internalIframeRef = useRef<HTMLIFrameElement>(null);
@@ -42,6 +48,9 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
     setViewMode,
     isFullscreen,
     setIsFullscreen,
+    pickLocatorActive,
+    handleTogglePickLocator,
+    handleReload,
     handleZoomIn,
     handleZoomOut,
   } = usePreviewState(props, iframeRef);
@@ -61,6 +70,20 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
           files,
           targetElementId,
           onResetSnapshot,
+          displayUrl,
+          environmentOptions,
+          activeEnvironmentId,
+          onEnvironmentChange,
+          pickLocatorActive: interactivePickerToggle ? pickLocatorActive : undefined,
+          onTogglePickLocator: interactivePickerToggle
+            ? handleTogglePickLocator
+            : undefined,
+          onReloadPreview: interactivePickerToggle
+            ? () => {
+                onReloadPreview?.();
+                handleReload();
+              }
+            : onReloadPreview,
         })}
         isSnapshotActive={Boolean(executionSnapshotHtml)}
         viewMode={viewMode}

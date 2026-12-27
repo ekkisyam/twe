@@ -23,6 +23,7 @@ import {
   PracticeChallengeGridCard,
   PracticeChallengeRow,
 } from '@/components/challenges/practice-challenge-item';
+import { SprintReleaseHub } from '@/components/challenges/sprint/sprint-release-hub';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -192,7 +193,27 @@ export function ChallengesPage() {
   const hasCatalogResponseError = Boolean(
     challengesResponse && !challengesResponse.success,
   );
-  const filteredChallenges = filterPracticeChallenges(challenges, {
+  const sprintChallenges = challenges
+    .filter((challenge) => challenge.sprint?.sprintId === 'tokomeerkat-sprint-1')
+    .sort(
+      (a, b) =>
+        (a.sprint?.ticketOrder ?? a.order) - (b.sprint?.ticketOrder ?? b.order) ||
+        a.slug.localeCompare(b.slug),
+    );
+  const hasSprints = sprintChallenges.length > 0;
+  const drillChallenges = challenges.filter((challenge) => !challenge.sprint);
+  const hasDrillFilterParams = Boolean(
+    q ||
+      tier ||
+      difficulty ||
+      hideCompleted ||
+      (searchParams.track && searchParams.track !== 'all'),
+  );
+  const activeMode: 'sprints' | 'drills' =
+    searchParams.mode ??
+    (hasDrillFilterParams || !hasSprints ? 'drills' : 'sprints');
+
+  const filteredChallenges = filterPracticeChallenges(drillChallenges, {
     query: q,
     track: activeTrackId,
     tier,
@@ -204,6 +225,7 @@ export function ChallengesPage() {
   const clearFilters = () => {
     setCollapsedGroups(new Set());
     updateSearch({
+      mode: activeMode === 'drills' && hasSprints ? 'drills' : undefined,
       q: undefined,
       track: undefined,
       tier: undefined,
@@ -217,7 +239,7 @@ export function ChallengesPage() {
   );
 
   const starterChallenges = STARTER_CHALLENGE_SLUGS.map((slug) =>
-    challenges.find((challenge) => challenge.slug === slug),
+    drillChallenges.find((challenge) => challenge.slug === slug),
   ).filter((challenge): challenge is PracticeChallenge => Boolean(challenge));
 
   const handleSearchChange = (value: string) => {
@@ -329,6 +351,72 @@ export function ChallengesPage() {
           </p>
         </section>
 
+        {hasSprints && (
+          <div
+            role="group"
+            aria-label={t('sprint.modes.label')}
+            className="mb-6 inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1 lg:mb-8"
+          >
+            <button
+              type="button"
+              data-testid="practice-mode-sprints"
+              aria-pressed={activeMode === 'sprints'}
+              onClick={() =>
+                updateSearch({
+                  mode: undefined,
+                  q: undefined,
+                  track: undefined,
+                  tier: undefined,
+                  difficulty: undefined,
+                  hideCompleted: undefined,
+                })
+              }
+              className={cn(
+                'inline-flex min-h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                activeMode === 'sprints'
+                  ? 'bg-background text-foreground border border-border'
+                  : 'border border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <span>{t('sprint.modes.sprints')}</span>
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {t('sprint.modes.sprintsMeta', {
+                  count: sprintChallenges.length,
+                })}
+              </span>
+            </button>
+            <button
+              type="button"
+              data-testid="practice-mode-drills"
+              aria-pressed={activeMode === 'drills'}
+              onClick={() => updateSearch({ mode: 'drills' })}
+              className={cn(
+                'inline-flex min-h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                activeMode === 'drills'
+                  ? 'bg-background text-foreground border border-border'
+                  : 'border border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <span>{t('sprint.modes.drills')}</span>
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {t('sprint.modes.drillsMeta', {
+                  count: drillChallenges.length,
+                })}
+              </span>
+            </button>
+          </div>
+        )}
+
+        {activeMode === 'sprints' && hasSprints ? (
+          <SprintReleaseHub
+            tickets={sprintChallenges}
+            drillCount={drillChallenges.length}
+            locale={locale}
+            isAuthenticated={Boolean(auth?.user)}
+            onSwitchToDrills={() => updateSearch({ mode: 'drills' })}
+          />
+        ) : (
+        <>
         <section
           aria-labelledby="how-practice-works"
           style={stagger(3)}
@@ -378,7 +466,7 @@ export function ChallengesPage() {
           </div>
         </section>
 
-        {!hasActiveFilters && starterChallenges.length > 0 && (
+        {!hasSprints && !hasActiveFilters && starterChallenges.length > 0 && (
           <section
             aria-labelledby="practice-starter-title"
             data-testid="practice-starter-strip"
@@ -784,6 +872,8 @@ export function ChallengesPage() {
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
     </div>
   );

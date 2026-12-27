@@ -222,6 +222,7 @@
     "playwright-integration-patterns": "Pola Integrasi",
     "e2e-pom": "Page Object Model",
     "e2e-integration": "Pola Integrasi",
+    "e2e-sprint": "Simulasi Sprint",
     "e2e-testing": "Simulasi",
     "page-object-model": "Page Object Model"
   },
@@ -266,5 +267,142 @@
     "description": "Jalankan test Playwright langsung di browser—tanpa setup lokal dan bisa dicoba sebelum login.",
     "stepLabel": "Langkah {{number}}",
     "duration": "~3 mnt"
+  },
+  "sprint": {
+    "modes": {
+      "label": "Mode latihan",
+      "sprints": "Sprint QA Nyata",
+      "sprintsMeta": "v1.4.3 · {{count}}",
+      "drills": "Skill Drills",
+      "drillsMeta": "{{count}}"
+    },
+    "hub": {
+      "eyebrow": "SPRINT 01 · TOKOMEERKAT · RILIS {{version}}",
+      "title": "Verifikasi QA Pra-Rilis",
+      "description": "Rilis TokoMeerkat v1.4.3 seperti QA automation engineer sungguhan: triage CI merah, tangkap regresi tersembunyi sebelum merge, perkuat locator rapuh, stabilkan mocking jaringan, lalu sign-off rilis.",
+      "checksPassing": "{{completed}}/{{total}} check hijau",
+      "statusBlocked": "TERBLOKIR · {{completed}}/{{total}} HIJAU",
+      "statusReady": "SIAP RILIS · {{completed}}/{{total}} HIJAU",
+      "startTicket": "Mulai {{key}}",
+      "continueTicket": "Lanjut {{key}}",
+      "openNextCheck": "Buka Check Berikutnya: {{key}}",
+      "inspectTicket": "Inspeksi",
+      "viewSignoff": "Lihat Laporan Sign-Off",
+      "totalXp": "Total +{{xp}} XP",
+      "columns": {
+        "ticket": "Tiket",
+        "summary": "Check & Sumber",
+        "gate": "Gate",
+        "severity": "Severity",
+        "xp": "XP",
+        "action": "Aksi"
+      },
+      "statusVerified": "Terverifikasi",
+      "statusOpen": "Terbuka",
+      "blockedTitle": "Rilis {{version}} masih diblokir",
+      "blockedDescription": "Tersisa {{remaining}} verification check sebelum QA sign-off.",
+      "needDrillsLink": "Mau latihan dasar dulu? Buka {{count}} Skill Drills",
+      "resetGuestProgress": "Reset progres sprint lokal"
+    },
+    "types": {
+      "ci_triage": "CI Triage",
+      "bug_hunt": "Red → Green",
+      "pr_refactor": "Build A/B",
+      "flaky_fix": "Network / Flake",
+      "e2e_release": "E2E Gate"
+    },
+    "severity": {
+      "critical": "Kritis",
+      "high": "Tinggi",
+      "medium": "Sedang"
+    },
+    "workspace": {
+      "backToSprint": "Sprint 1",
+      "tabTicket": "Tiket",
+      "tabBrowser": "Browser",
+      "runCiCheck": "Jalankan CI Check",
+      "statusVerified": "Terverifikasi",
+      "statusOpen": "Terbuka",
+      "branch": "Branch",
+      "environment": "Environment",
+      "reporter": "Pelapor",
+      "source": "Sumber",
+      "failureLog": "Log Kegagalan CI",
+      "reproSteps": "Langkah reproduksi & verifikasi",
+      "acceptanceCriteria": "Kriteria penerimaan",
+      "openBrowser": "Inspeksi di Browser",
+      "engineeringTips": "Catatan teknis",
+      "revealTip": "Buka tip {{current}}/{{total}}",
+      "postPassTitle": "Tiket terverifikasi",
+      "nextTicket": "Tiket berikutnya: {{key}}",
+      "returnToSignoff": "Buka Sign-Off Rilis",
+      "environmentLabel": "Build",
+      "ticketSwitcher": "Tiket Sprint 1",
+      "pickLocator": "Pick Locator",
+      "pickingLocator": "Pilih elemen...",
+      "reloadPreview": "Muat Ulang Preview",
+      "appSource": "File",
+      "editorTabs": "File editor"
+    },
+    "workstation": {
+      "backToRelease": "Rilis {{version}}",
+      "runPlaywright": "Jalankan Playwright",
+      "runCiGate": "Jalankan CI Gate",
+      "approveGate": "Approve QA Gate",
+      "statusRunning": "BERJALAN",
+      "statusGreen": "CHECK HIJAU",
+      "statusFailing": "CI GAGAL",
+      "statusOpen": "TRIAGE TERBUKA",
+      "activityBar": "Alat workstation",
+      "toggleBrief": "Buka/tutup Incident Brief",
+      "incidentBrief": "Incident Brief",
+      "hideBrief": "Tutup brief",
+      "runningSpec": "Menjalankan spec Playwright di sandbox...",
+      "idlePrompt": "Jalankan Playwright (Ctrl/Cmd + Enter) untuk mengeksekusi spec terhadap sandbox live dan melihat trace serta telemetri jaringan.",
+      "specPassed": "LULUS — Siap approve QA Gate",
+      "specFailed": "GAGAL — Assertion atau policy check belum lolos",
+      "emptyTrace": "Belum ada langkah runtime tercatat. Jalankan spec untuk merekam aksi dan assertion Playwright.",
+      "emptyNetwork": "Tidak ada HTTP request yang di-intercept pada run terakhir.",
+      "tabs": {
+        "checks": "CI Checks",
+        "trace": "Step Trace",
+        "network": "Network",
+        "console": "Console"
+      }
+    },
+    "gate": {
+      "title": "CI Verification Gate",
+      "redGreen": "Red → Green",
+      "resilienceAb": "Build A / Build B",
+      "expectedFail": "Target: FAIL",
+      "expectedPass": "Target: PASS",
+      "badges": {
+        "bug_caught": "BUG TERTANGKAP",
+        "false_positive": "FALSE POSITIVE",
+        "verified": "FIX TERVERIFIKASI",
+        "build_passed": "BUILD HIJAU",
+        "build_broken": "BUILD GAGAL",
+        "syntax_error": "ERROR SINTAKS"
+      }
+    },
+    "signoff": {
+      "eyebrow": "QA RELEASE SIGN-OFF · {{version}}",
+      "title": "TokoMeerkat {{version}} disetujui untuk rilis",
+      "description": "Semua 5 verification gate pra-rilis sudah hijau. Bug regresi di staging tertangkap, selector rapuh sudah lolos uji Build A/B, dan alur checkout terverifikasi.",
+      "stampApproved": "DISETUJUI",
+      "metrics": {
+        "checks": "CI checks",
+        "bugCaught": "Bug tertangkap",
+        "resilience": "Build A/B",
+        "xp": "Total XP"
+      },
+      "guestNote": "Progres disimpan di browser ini. Masuk untuk mencatat XP dan tiket terverifikasi ke profil kamu.",
+      "summaryTitle": "Ringkasan rilis",
+      "copySummary": "Salin ringkasan",
+      "copied": "Disalin",
+      "shareLinkedIn": "Bagikan ke LinkedIn",
+      "shareX": "Bagikan ke X",
+      "shareText": "Selesai Sprint 1 QA Simulation di TokoMeerkat ({{version}}) di TestingWithEkki: 5/5 CI check hijau, 1 bug staging tertangkap lewat Red→Green, dan ketahanan selector Build A/B terverifikasi."
+    }
   }
 }
