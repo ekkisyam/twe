@@ -15,6 +15,7 @@ interface MultiTabEditorProps {
   onRun?: () => void;
   onReady?: () => void;
   storageKeyPrefix?: string;
+  fallbackStorageKeyPrefix?: string;
   className?: string;
   extraLibs?: { content: string; filePath?: string }[];
 }
@@ -30,6 +31,7 @@ export function MultiTabEditor({
   onRun,
   onReady,
   storageKeyPrefix,
+  fallbackStorageKeyPrefix,
   className,
   extraLibs,
 }: MultiTabEditorProps) {
@@ -127,6 +129,10 @@ export function MultiTabEditor({
             storageKey:
               isEditable && storageKeyPrefix
                 ? `${storageKeyPrefix}-${selectedFile}`
+                : undefined,
+            fallbackStorageKey:
+              isEditable && fallbackStorageKeyPrefix
+                ? `${fallbackStorageKeyPrefix}-${selectedFile}`
                 : undefined,
           })}
           height="100%"

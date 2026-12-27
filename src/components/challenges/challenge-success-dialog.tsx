@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, Link } from '@tanstack/react-router';
 import {
@@ -9,9 +10,20 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Trophy, Star, ArrowRight, RotateCw, Swords } from 'lucide-react';
+import {
+  Trophy,
+  Star,
+  ArrowRight,
+  RotateCw,
+  Swords,
+  Share2,
+  Check,
+  Copy,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { trackEvent } from '@/lib/analytics';
 import { localeParams, LocaleRoutes } from '@/lib/navigation';
+import { BASE_URL } from '@/lib/seo';
 
 export interface Achievement {
   id: string;
@@ -31,6 +43,8 @@ export interface ChallengeSuccessDialogProps {
   onNextChallenge?: () => void;
   onRetry?: () => void;
   isBoss?: boolean;
+  challengeTitle?: string;
+  challengeSlug?: string;
 }
 
 export function ChallengeSuccessDialog({
@@ -42,10 +56,46 @@ export function ChallengeSuccessDialog({
   onNextChallenge,
   onRetry,
   isBoss = false,
+  challengeTitle,
+  challengeSlug,
 }: ChallengeSuccessDialogProps) {
   const { t } = useTranslation(['challenges', 'common']);
   const params = useParams({ strict: false });
   const locale = params.locale || 'en';
+  const [copied, setCopied] = useState(false);
+
+  const shareUrl = challengeSlug
+    ? `${BASE_URL}/${locale}/practice/${challengeSlug}`
+    : '';
+  const shareText = challengeTitle
+    ? t(
+        isBoss ? 'challenges:success.shareBossText' : 'challenges:success.shareText',
+        { title: challengeTitle },
+      )
+    : '';
+  const linkedInUrl = shareUrl
+    ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`
+    : '';
+  const xShareUrl = shareUrl
+    ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`
+    : '';
+
+  const handleCopyLink = async () => {
+    if (!shareUrl || !challengeSlug) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      trackEvent('share_clicked', {
+        kind: 'challenge',
+        platform: 'copy',
+        slug: challengeSlug,
+      });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="workspace-shell sm:max-w-md border border-workspace-border bg-workspace-panel text-workspace-text">
@@ -115,6 +165,69 @@ export function ChallengeSuccessDialog({
                     <span className="font-semibold">{achievement.name}</span>
                   </Badge>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Share Loop */}
+          {challengeSlug && (
+            <div
+              data-testid="challenge-share-actions"
+              className="space-y-2.5 border-t border-workspace-border pt-4"
+            >
+              <p className="flex items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-workspace-muted">
+                <Share2 className="h-3 w-3" aria-hidden="true" />
+                {t('challenges:success.shareTitle')}
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                <Button asChild variant="outline" size="sm" className="text-xs">
+                  <a
+                    href={linkedInUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent('share_clicked', {
+                        kind: 'challenge',
+                        platform: 'linkedin',
+                        slug: challengeSlug,
+                      })
+                    }
+                  >
+                    {t('challenges:success.shareLinkedIn')}
+                  </a>
+                </Button>
+                <Button asChild variant="outline" size="sm" className="text-xs">
+                  <a
+                    href={xShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent('share_clicked', {
+                        kind: 'challenge',
+                        platform: 'x',
+                        slug: challengeSlug,
+                      })
+                    }
+                  >
+                    {t('challenges:success.shareX')}
+                  </a>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 text-xs"
+                  onClick={() => void handleCopyLink()}
+                >
+                  {copied ? (
+                    <Check className="h-3 w-3 text-brand-success" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  {copied
+                    ? t('challenges:success.copied')
+                    : t('challenges:success.copyLink')}
+                </Button>
               </div>
             </div>
           )}

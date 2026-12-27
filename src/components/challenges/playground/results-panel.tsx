@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Loader2, Play } from 'lucide-react';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { TestResults } from '../test-results';
@@ -10,12 +11,16 @@ interface ResultsPanelProps {
   challenge: Challenge;
   state: PlaygroundState;
   onRunCode: () => void;
+  onSubmit?: () => void;
+  isAuthenticated?: boolean;
 }
 
 export function ResultsPanel({
   challenge,
   state,
   onRunCode,
+  onSubmit,
+  isAuthenticated,
 }: ResultsPanelProps) {
   const { t } = useTranslation(['challenges', 'common']);
   const {
@@ -87,7 +92,10 @@ export function ResultsPanel({
               results={testResults}
               isRunning={isRunning}
               challengeType={challenge.type}
+              isCompleted={Boolean(challenge.isCompleted)}
+              xpReward={challenge.xp}
               className="border-0 shadow-none bg-transparent"
+              {...omitUndefined({ onSubmit, isAuthenticated })}
             />
           </div>
         ) : (

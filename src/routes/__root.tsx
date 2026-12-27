@@ -151,6 +151,17 @@ export const Route = createRootRouteWithContext<RootContext>()({
           type: 'application/ld+json',
           children: JSON.stringify(organizationSchema),
         },
+        ...(import.meta.env['VITE_CF_BEACON_TOKEN']
+          ? [
+              {
+                defer: true,
+                src: 'https://static.cloudflareinsights.com/beacon.min.js',
+                'data-cf-beacon': JSON.stringify({
+                  token: import.meta.env['VITE_CF_BEACON_TOKEN'],
+                }),
+              },
+            ]
+          : []),
       ],
     };
   },

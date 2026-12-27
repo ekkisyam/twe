@@ -122,7 +122,10 @@
     "tryPrereq": "Try {{missingName}} first",
     "shimNote": "Simulated Environment",
     "shimDescription": "Runs in a browser-based simulator for instant feedback. Native events and some advanced behaviors may differ from Node.js Playwright.",
-    "shimDescriptionTS": "Runs in a browser-based simulator. Standard browser APIs are available, but Node.js specific modules (fs, path, etc.) are not."
+    "shimDescriptionTS": "Runs in a browser-based simulator. Standard browser APIs are available, but Node.js specific modules (fs, path, etc.) are not.",
+    "submitWithXp": "Submit (+{{xp}} XP)",
+    "signInToSaveXp": "Sign in to Save (+{{xp}} XP)",
+    "completePractice": "Finish Practice"
   },
   "success": {
     "title": "Challenge Complete!",
@@ -133,7 +136,14 @@
     "achievementsUnlocked": "Achievements Unlocked",
     "nextChallenge": "Next Challenge",
     "retry": "Again",
-    "browseList": "Browse List"
+    "browseList": "Browse List",
+    "shareTitle": "Share your win",
+    "shareText": "I just solved \"{{title}}\" in the browser on TestingWithEkki!",
+    "shareBossText": "I just beat the boss challenge \"{{title}}\" on TestingWithEkki!",
+    "shareLinkedIn": "LinkedIn",
+    "shareX": "X",
+    "copyLink": "Copy link",
+    "copied": "Copied!"
   },
   "practice": {
     "badge": "Practice Mode",
@@ -230,5 +240,12 @@
         "description": "Check the result and improve"
       }
     }
+  },
+  "starter": {
+    "eyebrow": "START HERE · FIRST 5 MINUTES",
+    "title": "New to Practice? Try these 3 first.",
+    "description": "Run real Playwright tests in the browser right away—no setup or login needed to try.",
+    "stepLabel": "Step {{number}}",
+    "duration": "~3 min"
   }
 }

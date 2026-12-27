@@ -241,15 +241,69 @@ async function projectTutorialSummary(
   };
 }
 
+const CATEGORY_DEFAULT_TUTORIAL_SLUG: Readonly<Record<string, string>> = {
+  'css-basics': 'css-selector-strategies',
+  'xpath-basics': 'xpath-strategies',
+  'xpath-advanced': 'xpath-strategies',
+  'selector-comparison': 'xpath-strategies',
+  'js-fundamentals': 'javascript-fundamentals-for-qa',
+  'js-dom': 'dom-tree-hierarchy',
+  'js-async': 'async-await-basics',
+  'ts-fundamentals': 'typescript-for-qa',
+  'playwright-locators': 'playwright-locator-strategy',
+  'playwright-assertions': 'assertions-verify',
+  'playwright-navigation': 'element-interactions',
+  'playwright-waits': 'playwright-actionability',
+  'playwright-debugging': 'debugging-flaky-tests',
+  'e2e-pom': 'page-object-model',
+  'e2e-integration': 'capstone-web-automation',
+};
+
+function resolveTutorialSlugForChallenge(
+  definition: ChallengeDefinition,
+  registry: TutorialRegistry,
+): string | undefined {
+  if (definition.tutorialSlug) return definition.tutorialSlug;
+
+  const publishedTutorials = registry.tutorials.filter((entry) =>
+    isPublished(entry.status),
+  );
+
+  let fallbackMatch: string | undefined;
+  for (const entry of publishedTutorials) {
+    const matched = entry.practice?.find(
+      (practice) => practice.slug === definition.slug,
+    );
+    if (!matched) continue;
+    if (matched.role === 'core') return entry.slug;
+    fallbackMatch ??= entry.slug;
+  }
+  if (fallbackMatch) return fallbackMatch;
+
+  const categoryDefault = Object.entries(CATEGORY_DEFAULT_TUTORIAL_SLUG).find(
+    ([category]) => category === definition.category,
+  )?.[1];
+  if (
+    categoryDefault &&
+    publishedTutorials.some((entry) => entry.slug === categoryDefault)
+  ) {
+    return categoryDefault;
+  }
+
+  return undefined;
+}
+
 function projectChallengeSummary(
   definition: ChallengeDefinition,
   locale: string,
+  resolvedTutorialSlug?: string,
 ): ChallengeCatalogListItem {
   const categoryLabel: unknown = i18n.getResource(
     locale === 'id' ? 'id' : 'en',
     'challenges',
     `categories.${definition.category}`,
   );
+  const tutorialSlug = resolvedTutorialSlug ?? definition.tutorialSlug;
 
   return {
     slug: definition.slug,
@@ -263,7 +317,7 @@ function projectChallengeSummary(
     title: resolveLocale(definition.title, locale),
     description: resolveLocale(definition.description, locale),
     tags: definition.tags ?? [],
-    ...omitUndefined({ tutorialSlug: definition.tutorialSlug }),
+    ...omitUndefined({ tutorialSlug }),
   };
 }
 
@@ -351,11 +405,17 @@ export async function getTutorialCatalogDetail(
 export async function getChallengeCatalogList(
   locale: string,
 ): Promise<ChallengeCatalogList> {
-  const { challenges } = await loadCatalogSources();
+  const { challenges, registry } = await loadCatalogSources();
   return sortByOrder(
     [...challenges.values()]
       .filter((definition) => isPublished(definition.status))
-      .map((definition) => projectChallengeSummary(definition, locale)),
+      .map((definition) =>
+        projectChallengeSummary(
+          definition,
+          locale,
+          resolveTutorialSlugForChallenge(definition, registry),
+        ),
+      ),
   );
 }
 
@@ -364,12 +424,16 @@ export async function getChallengeCatalogDetail(
   slug: string,
   locale: string,
 ): Promise<ChallengeCatalogDetail | null> {
-  const { challenges } = await loadCatalogSources();
+  const { challenges, registry } = await loadCatalogSources();
   const definition = challenges.get(slug);
   if (!definition || !isPublished(definition.status)) return null;
 
   return {
-    ...projectChallengeSummary(definition, locale),
+    ...projectChallengeSummary(
+      definition,
+      locale,
+      resolveTutorialSlugForChallenge(definition, registry),
+    ),
     instructions: resolveLocale(definition.instructions, locale),
     hints: resolveLocaleArray(definition.hints, locale),
     ...omitUndefined({

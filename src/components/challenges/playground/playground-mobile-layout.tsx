@@ -22,6 +22,7 @@ interface PlaygroundMobileLayoutProps {
   state: PlaygroundState;
   execution: ChallengeExecution;
   previewIframeRef: React.RefObject<HTMLIFrameElement | null>;
+  userId?: string;
 }
 
 export function PlaygroundMobileLayout({
@@ -29,6 +30,7 @@ export function PlaygroundMobileLayout({
   state,
   execution,
   previewIframeRef,
+  userId,
 }: PlaygroundMobileLayoutProps) {
   const { t } = useTranslation(['challenges']);
   const {
@@ -232,6 +234,8 @@ export function PlaygroundMobileLayout({
                     state={state}
                     onSelectorChange={handleSelectorChange}
                     onValidate={handleValidateSelector}
+                    onSubmit={execution.handleSubmit}
+                    isAuthenticated={Boolean(userId)}
                   />
                 </div>
               ) : (
@@ -239,6 +243,7 @@ export function PlaygroundMobileLayout({
                   <EditorPanel
                     challenge={challenge}
                     state={state}
+                    {...omitUndefined({ userId })}
                     isMobile={true}
                     onRunCode={() => void handleRunCode()}
                     onReset={handleReset}
@@ -262,6 +267,8 @@ export function PlaygroundMobileLayout({
                       ? () => void handleRunCode()
                       : handleValidateSelector
                   }
+                  onSubmit={execution.handleSubmit}
+                  isAuthenticated={Boolean(userId)}
                 />
               </div>
             )}

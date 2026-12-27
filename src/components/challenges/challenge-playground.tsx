@@ -140,6 +140,7 @@ export function ChallengePlayground(props: ChallengePlaygroundProps) {
               state={state}
               execution={execution}
               previewIframeRef={previewIframeRef}
+              {...omitUndefined({ userId: props.userId })}
             />
           ) : (
             <PlaygroundDesktopLayout

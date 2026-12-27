@@ -201,6 +201,8 @@ export function PlaygroundDesktopLayout({
               state={state}
               onSelectorChange={handleSelectorChange}
               onValidate={handleValidateSelector}
+              onSubmit={execution.handleSubmit}
+              isAuthenticated={Boolean(userId)}
             />
           )}
         </div>
@@ -213,6 +215,8 @@ export function PlaygroundDesktopLayout({
               onRunCode={() => {
                 void handleRunCode();
               }}
+              onSubmit={execution.handleSubmit}
+              isAuthenticated={Boolean(userId)}
             />
           </div>
         )}

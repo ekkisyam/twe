@@ -225,13 +225,19 @@ export function PlaygroundHeader({
           <Link
             to={LocaleRoutes.learnDetail}
             params={localeSlugParams(locale, challenge.tutorial.slug)}
+            title={t('challenges:page.reviewTutorial', {
+              title: challenge.tutorial.title,
+            })}
+            aria-label={t('challenges:page.reviewTutorial', {
+              title: challenge.tutorial.title,
+            })}
           >
             <Button
               variant="ghost"
               size="sm"
               className="font-bold text-workspace-muted hover:text-workspace-text"
             >
-              <BookOpen className="h-4 w-4 mr-2" />
+              <BookOpen className="h-4 w-4 mr-2" aria-hidden="true" />
               <span className="hidden md:inline">
                 {t('common:navigation.learn')}
               </span>

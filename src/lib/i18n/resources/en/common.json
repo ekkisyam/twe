@@ -145,5 +145,12 @@
       "unauthorized": "You must be signed in to perform this action",
       "notFound": "Resource not found"
     }
+  },
+  "cookieConsent": {
+    "title": "We value your privacy",
+    "description": "We use cookies to improve your experience and understand how lessons and practice are used. Review our",
+    "privacyPolicy": "Privacy Policy",
+    "decline": "Decline",
+    "accept": "Accept All"
   }
 }

@@ -62,5 +62,37 @@
     "description": "Bangun fondasi Web Automation, pelajari Playwright, dan terus berlatih.",
     "primary": "Mulai Web Automation",
     "secondary": "Lihat tantangan"
+  },
+  "interactiveDemo": {
+    "header": "COBA LANGSUNG · SANDBOX PLAYWRIGHT MINI",
+    "targetLabel": "Target / Toko Mini",
+    "cartEmpty": "Keranjang masih kosong",
+    "cartAdded": "Masuk: Mechanical Keyboard (1)",
+    "addToCartButton": "Tambah ke keranjang",
+    "cartLink": "Cart",
+    "cartHeading": "Your cart",
+    "chooseSnippetLabel": "Pilih pendekatan test lalu jalankan:",
+    "runButton": "Jalankan Test",
+    "running": "Menjalankan...",
+    "passedTitle": "1 test lulus",
+    "failedTitle": "Cek masih kurang kuat",
+    "tryRealChallengeCta": "Coba tantangan Playwright asli (3 mnt)",
+    "options": {
+      "good": {
+        "label": "Role locator + assertion",
+        "code": "await page.getByRole('link', { name: 'Cart' }).click();\nawait expect(page.getByRole('heading', { name: 'Your cart' })).toBeVisible();",
+        "feedback": "Rapi dan andal: locator ramah pengguna menemukan link-nya, dan assertion membuktikan halaman tujuan benar-benar muncul."
+      },
+      "actionOnly": {
+        "label": "Klik saja (tanpa assertion)",
+        "code": "await page.getByRole('link', { name: 'Cart' }).click();",
+        "feedback": "Klik saja belum membuktikan halaman berjalan benar. Meski halaman cart rusak, test ini bisa tetap hijau."
+      },
+      "brittle": {
+        "label": "CSS path rapuh",
+        "code": "await page.locator('div > div:nth-child(2) > a.btn-orange').click();\nawait expect(page.locator('#cart-title')).toHaveText('Cart');",
+        "feedback": "Gampang pecah saat class layout berubah, dan teks heading sebenarnya adalah 'Your cart', bukan 'Cart'."
+      }
+    }
   }
 }

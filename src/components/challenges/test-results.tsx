@@ -8,7 +8,8 @@
  * - Animation for results
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { stagger } from '@/lib/motion';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ import {
   Clock,
   AlertTriangle,
   Loader2,
+  Send,
 } from 'lucide-react';
 import type { ChallengeType } from './playground';
 import type { JsonValue } from '@/lib/content.types';
@@ -35,6 +37,12 @@ export interface TestResult {
   error?: string;
   executionTime?: number;
   isHidden?: boolean;
+}
+
+function getFailedIdsWithError(items: TestResult[]): Set<string> {
+  return new Set(
+    items.filter((r) => !r.passed && Boolean(r.error)).map((r) => r.id),
+  );
 }
 
 // Copy configuration for different challenge types
@@ -86,6 +94,11 @@ export interface TestResultsProps {
   hiddenTestsPassed?: number;
   challengeType?: ChallengeType;
   className?: string;
+  onSubmit?: () => void;
+  isAuthenticated?: boolean;
+  isCompleted?: boolean;
+  xpReward?: number;
+  submitLabel?: string;
 }
 
 export function TestResults({
@@ -95,8 +108,20 @@ export function TestResults({
   hiddenTestsPassed = 0,
   challengeType,
   className,
+  onSubmit,
+  isAuthenticated = false,
+  isCompleted = false,
+  xpReward,
+  submitLabel,
 }: TestResultsProps) {
-  const [expandedTests, setExpandedTests] = useState<Set<string>>(new Set());
+  const { t } = useTranslation(['challenges', 'common']);
+  const [expandedTests, setExpandedTests] = useState<Set<string>>(() =>
+    getFailedIdsWithError(results),
+  );
+
+  useEffect(() => {
+    setExpandedTests(getFailedIdsWithError(results));
+  }, [results]);
 
   // Get copy based on challenge type
   const copy = COPY_CONFIG[challengeType || 'DEFAULT'] || COPY_CONFIG.DEFAULT;
@@ -107,6 +132,17 @@ export function TestResults({
   const totalPassed = visiblePassed + hiddenTestsPassed;
   const totalTests = results.length + totalHiddenTests;
   const allPassed = totalPassed === totalTests && totalTests > 0;
+  const hasCollapsedFailures = results.some(
+    (r) => !r.passed && Boolean(r.error) && !expandedTests.has(r.id),
+  );
+
+  const resolvedSubmitLabel =
+    submitLabel ??
+    (isCompleted
+      ? t('challenges:playground.completePractice')
+      : isAuthenticated
+        ? t('challenges:playground.submitWithXp', { xp: xpReward ?? 0 })
+        : t('challenges:playground.signInToSaveXp', { xp: xpReward ?? 0 }));
 
   // Toggle test expansion
   const toggleExpand = (id: string) => {
@@ -121,10 +157,7 @@ export function TestResults({
 
   // Expand/collapse all
   const expandAll = () => {
-    const failedIds = results
-      .filter((r) => !r.passed && r.error)
-      .map((r) => r.id);
-    setExpandedTests(new Set(failedIds));
+    setExpandedTests(getFailedIdsWithError(results));
   };
 
   const collapseAll = () => {
@@ -178,7 +211,7 @@ export function TestResults({
       {/* Header with Summary */}
       <div
         className={cn(
-          'reveal-fade px-4 py-3 border-b border-workspace-border flex items-center justify-between',
+          'reveal-fade px-4 py-3 border-b border-workspace-border flex flex-wrap items-center justify-between gap-2',
           allPassed ? 'bg-brand-success/10' : 'bg-brand-error/10',
         )}
       >
@@ -208,8 +241,20 @@ export function TestResults({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {results.some((r) => !r.passed && r.error) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {allPassed && onSubmit && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={onSubmit}
+              data-testid="results-submit-cta"
+              className="h-8 gap-1.5 bg-brand-success px-3 text-xs font-semibold text-white hover:bg-brand-success/90"
+            >
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              {resolvedSubmitLabel}
+            </Button>
+          )}
+          {hasCollapsedFailures && (
             <Button
               variant="ghost"
               size="sm"

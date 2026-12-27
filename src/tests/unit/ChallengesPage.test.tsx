@@ -285,4 +285,41 @@ describe('ChallengesPage', () => {
     // Should show clear filter button or link
     expect(screen.getByRole('button', { name: /clear/i })).toBeTruthy();
   });
+
+  it('shows the starter strip when unfiltered and hides it when a filter is active', async () => {
+    const withStarterChallenges = [
+      ...mockChallenges,
+      {
+        id: 'starter-1',
+        slug: 'pw-first-test',
+        title: 'Open Cart and Prove Result',
+        description: 'Run your first Playwright test.',
+        type: 'PLAYWRIGHT',
+        difficulty: 'EASY',
+        category: 'playwright-locators',
+        xpReward: 15,
+        order: 0,
+        completionCount: 0,
+        isCompleted: false,
+        tags: [],
+      },
+    ];
+    globalThis.mockUseQuery.mockImplementation((options) => {
+      if (options.queryKey?.[0] === 'auth') {
+        return { data: { user: null } };
+      }
+      return { data: { success: true, data: withStarterChallenges } };
+    });
+
+    await renderPage();
+    expect(screen.getByTestId('practice-starter-strip')).toBeTruthy();
+
+    cleanup();
+    globalThis.mockSearchParams = {
+      ...globalThis.mockSearchParams,
+      q: 'Cart',
+    };
+    await renderPage();
+    expect(screen.queryByTestId('practice-starter-strip')).toBeNull();
+  });
 });

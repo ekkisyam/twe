@@ -7,6 +7,7 @@ import {
 } from '@/core/executor';
 import type { ChallengeValidationFailure } from '@/core/executor';
 import { generatePreloadCode } from '@/core/executor/module-preloader';
+import { trackEvent } from '@/lib/analytics';
 import { storage } from '@/lib/storage-adapter';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
@@ -255,6 +256,12 @@ export function useChallengeExecution(
 
             setTestResults([testResult]);
             setHasPassed(validationPassed);
+            trackEvent('challenge_run', {
+                slug: challenge.slug,
+                type: challenge.type,
+                passed: validationPassed,
+                authenticated: Boolean(userId),
+            });
 
             if (result.logs) {
                 setConsoleLogs(
@@ -392,6 +399,12 @@ export function useChallengeExecution(
         }
 
         setHasPassed(isValid);
+        trackEvent('challenge_run', {
+            slug: challenge.slug,
+            type: challenge.type,
+            passed: isValid,
+            authenticated: Boolean(userId),
+        });
 
         if (isValid) {
             setTestResults([
@@ -413,11 +426,14 @@ export function useChallengeExecution(
         }
     }, [
         selector,
+        challenge.slug,
+        challenge.type,
         challenge.targetSelector,
         isSelectorChallenge,
         previewValidation,
         setHasPassed,
         setTestResults,
+        userId,
         t,
     ]);
 

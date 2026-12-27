@@ -108,14 +108,21 @@ export function EditorPanel({
                   : `challenge-${challenge.id}`
               }
               className="flex-1"
-              {...omitUndefined({ extraLibs })}
+              {...omitUndefined({
+                fallbackStorageKeyPrefix: userId
+                  ? `challenge-${challenge.id}`
+                  : undefined,
+                extraLibs,
+              })}
             />
           </div>
         ) : (
           <CodeEditor
             initialCode={challenge.starterCode}
             language={
-              challenge.type === 'TYPESCRIPT' ? 'typescript' : 'javascript'
+              challenge.type === 'TYPESCRIPT' || challenge.type === 'PLAYWRIGHT'
+                ? 'typescript'
+                : 'javascript'
             }
             onChange={onCodeChange}
             onRun={onRunCode}
@@ -128,7 +135,12 @@ export function EditorPanel({
             height="100%"
             className="h-full"
             key={`${challenge.id}-${resetCount}`}
-            {...omitUndefined({ extraLibs })}
+            {...omitUndefined({
+              fallbackStorageKey: userId
+                ? `challenge-${challenge.id}`
+                : undefined,
+              extraLibs,
+            })}
           />
         )}
       </div>

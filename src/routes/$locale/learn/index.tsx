@@ -158,6 +158,21 @@ function LearnPage() {
 
   const hasActiveFilters = Boolean(query.trim() || hideCompleted);
 
+  const nextRecommendedLesson = tutorialsResponse.success
+    ? (tutorialsResponse.data.find(
+        (lesson) => !lesson.isCompleted && lesson.kind === 'core',
+      ) ?? tutorialsResponse.data[0])
+    : undefined;
+  const hasStarted =
+    Boolean(auth?.user) &&
+    tutorialsResponse.success &&
+    tutorialsResponse.data.some((lesson) => lesson.isCompleted);
+  const hasFirstPlaywrightLesson =
+    tutorialsResponse.success &&
+    tutorialsResponse.data.some(
+      (lesson) => lesson.slug === 'first-playwright-test',
+    );
+
   const learningPathSteps: LearningPathStep[] = tutorialsResponse.success
     ? tutorialsResponse.meta.modules
         .slice(0, 4)
@@ -221,14 +236,51 @@ function LearnPage() {
               ))}
             </div>
 
-            <a
-              href="#web-automation-lessons"
+            <div
+              className="reveal mt-9 flex flex-col items-start gap-3"
               style={stagger(4)}
-              className="reveal motion-hover-lift motion-press mt-9 inline-flex min-h-11 items-center gap-3 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {t('learn.primaryCta')}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+              {nextRecommendedLesson ? (
+                <Link
+                  to="/$locale/learn/$slug"
+                  params={{ locale, slug: nextRecommendedLesson.slug }}
+                  data-testid="learn-primary-cta"
+                  className="motion-hover-lift motion-press inline-flex min-h-11 max-w-full items-center gap-3 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="truncate">
+                    {hasStarted
+                      ? t('learn.continueCta', {
+                          title: nextRecommendedLesson.title,
+                        })
+                      : t('learn.primaryCta')}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              ) : (
+                <a
+                  href="#web-automation-lessons"
+                  data-testid="learn-primary-cta"
+                  className="motion-hover-lift motion-press inline-flex min-h-11 items-center gap-3 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t('learn.primaryCta')}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
+              {hasFirstPlaywrightLesson && (
+                <Link
+                  to="/$locale/learn/$slug"
+                  params={{ locale, slug: 'first-playwright-test' }}
+                  data-testid="learn-fast-track-cta"
+                  className="motion-hover-arrow-group inline-flex min-h-10 items-center gap-2 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t('learn.fastTrackCta')}
+                  <ArrowRight
+                    className="motion-hover-arrow h-4 w-4"
+                    aria-hidden="true"
+                  />
+                </Link>
+              )}
+            </div>
           </div>
 
           <div className="relative md:pt-2">

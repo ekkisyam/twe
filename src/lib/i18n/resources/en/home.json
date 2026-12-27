@@ -62,5 +62,37 @@
     "description": "Build the foundations, learn Playwright, and practice as you go.",
     "primary": "Start Web Automation",
     "secondary": "Browse Practice"
+  },
+  "interactiveDemo": {
+    "header": "TRY IT NOW · MINI PLAYWRIGHT SANDBOX",
+    "targetLabel": "Target / Mini Shop",
+    "cartEmpty": "Cart is empty",
+    "cartAdded": "Added: Mechanical Keyboard (1)",
+    "addToCartButton": "Add to cart",
+    "cartLink": "Cart",
+    "cartHeading": "Your cart",
+    "chooseSnippetLabel": "Pick a test approach and run it:",
+    "runButton": "Run Test",
+    "running": "Running...",
+    "passedTitle": "1 test passed",
+    "failedTitle": "Check needs improvement",
+    "tryRealChallengeCta": "Try a real Playwright challenge (3 min)",
+    "options": {
+      "good": {
+        "label": "Role locator + assertion",
+        "code": "await page.getByRole('link', { name: 'Cart' }).click();\nawait expect(page.getByRole('heading', { name: 'Your cart' })).toBeVisible();",
+        "feedback": "Clean and reliable: user-facing locator finds the link, and web-first assertion proves the destination actually appeared."
+      },
+      "actionOnly": {
+        "label": "Click only (no assertion)",
+        "code": "await page.getByRole('link', { name: 'Cart' }).click();",
+        "feedback": "Clicking alone doesn't prove the page worked. Even if the cart screen is broken, this test could pass silently."
+      },
+      "brittle": {
+        "label": "Fragile CSS path",
+        "code": "await page.locator('div > div:nth-child(2) > a.btn-orange').click();\nawait expect(page.locator('#cart-title')).toHaveText('Cart');",
+        "feedback": "This breaks easily when layout classes change, and the heading text is 'Your cart', not 'Cart'."
+      }
+    }
   }
 }

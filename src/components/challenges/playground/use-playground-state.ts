@@ -54,9 +54,9 @@ export function usePlaygroundState({
 
     // Generate type definitions for the editor
     const extraLibs = useMemo(() => {
-        if (!challenge.files) return undefined;
-        return generateTypeDefinitions(challenge.files, challenge.preloadModules);
-    }, [challenge.files, challenge.preloadModules]);
+        if (!challenge.files && challenge.type !== 'PLAYWRIGHT') return undefined;
+        return generateTypeDefinitions(challenge.files ?? {}, challenge.preloadModules);
+    }, [challenge.files, challenge.preloadModules, challenge.type]);
 
     const [isLayoutReady, setIsLayoutReady] = useState(!isCodeChallenge);
 

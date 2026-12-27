@@ -90,6 +90,14 @@ export function generateTypeDefinitions(
       press(key: string, options?: ActionOptions): Promise<void>;
       hover(options?: ActionOptions): Promise<void>;
       filter(options: LocatorFilterOptions): Locator;
+      type(text: string, options?: ActionOptions): Promise<void>;
+      setInputFiles(files: string | string[]): Promise<void>;
+      locator(selector: string): Locator;
+      getByRole(role: string, options?: RoleQueryOptions): Locator;
+      getByText(text: string | RegExp, options?: LocatorQueryOptions): Locator;
+      getByLabel(text: string | RegExp, options?: LocatorQueryOptions): Locator;
+      getByPlaceholder(text: string | RegExp, options?: LocatorQueryOptions): Locator;
+      getByTestId(testId: string): Locator;
       waitFor(options?: { state?: 'attached' | 'detached' | 'visible' | 'hidden'; timeout?: number }): Promise<void>;
     }
 
@@ -118,10 +126,17 @@ export function generateTypeDefinitions(
       toContain(expected: unknown): Promise<void>;
       toContainText(expected: string): Promise<void>;
       toHaveText(expected: string | RegExp): Promise<void>;
+      toHaveValue(expected: string | RegExp): Promise<void>;
+      toBeChecked(): Promise<void>;
+      toBeDisabled(): Promise<void>;
+      toBeEnabled(): Promise<void>;
+      toBeFocused(): Promise<void>;
       toBeVisible(): Promise<void>;
       toBeHidden(): Promise<void>;
       toHaveCount(count: number): Promise<void>;
       toHaveAttribute(name: string, value: string | RegExp): Promise<void>;
+      toHaveURL(url: string | RegExp): Promise<void>;
+      toHaveTitle(title: string | RegExp): Promise<void>;
       toBeTruthy(): Promise<void>;
       toBeFalsy(): Promise<void>;
     }

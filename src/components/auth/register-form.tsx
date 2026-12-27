@@ -1,12 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useParams } from '@tanstack/react-router';
 import { signUp } from '@/lib/auth.client';
 import { resendVerification } from '@/server/auth.fn';
+import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
+import { trackEvent } from '@/lib/analytics';
 import {
   formatValidationErrors,
   signUpSchema,
   type SignUpInput,
 } from '@/lib/validations';
+import { GoogleOAuthButton } from '@/components/auth/google-oauth-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,14 +28,20 @@ import { Mail, CheckCircle, RefreshCw } from 'lucide-react';
 interface RegisterFormProps {
   onSuccess?: () => void;
   onLoginClick?: () => void;
+  redirectTo?: string;
 }
 
 function isSignUpField(name: string): name is keyof SignUpInput {
   return name === 'email' || name === 'password' || name === 'name';
 }
 
-export function RegisterForm({ onSuccess, onLoginClick }: RegisterFormProps) {
+export function RegisterForm({
+  onSuccess,
+  onLoginClick,
+  redirectTo,
+}: RegisterFormProps) {
   const { t } = useTranslation(['auth', 'common']);
+  const { locale } = useParams({ strict: false });
   const [formData, setFormData] = useState<SignUpInput>({
     email: '',
     password: '',
@@ -137,6 +147,7 @@ export function RegisterForm({ onSuccess, onLoginClick }: RegisterFormProps) {
       }
 
       // Show email verification message
+      trackEvent('user_registered', {});
       setRegistrationComplete(true);
       onSuccess?.();
     } catch (err) {
@@ -304,6 +315,22 @@ export function RegisterForm({ onSuccess, onLoginClick }: RegisterFormProps) {
               t('common:actions.signUp')
             )}
           </Button>
+
+          <div className="relative w-full">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">
+                {t('auth:login.orContinueWith')}
+              </span>
+            </div>
+          </div>
+
+          <GoogleOAuthButton
+            callbackURL={buildAuthCallbackUrl(redirectTo, locale || 'en')}
+            label={t('auth:login.googleButton')}
+          />
 
           {onLoginClick && (
             <p className="text-center text-sm text-muted-foreground">

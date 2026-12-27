@@ -21,6 +21,7 @@ export function CodeEditor(props: CodeEditorProps) {
     language = 'javascript',
     onChange,
     storageKey,
+    fallbackStorageKey,
     readOnly = false,
     height = '400px',
     showMinimap = true,
@@ -36,6 +37,7 @@ export function CodeEditor(props: CodeEditorProps) {
     storageKey,
     initialCode,
     onChange,
+    fallbackStorageKey,
   );
 
   // Hook: Handle Monaco lifecycle, themes, shortcuts, and typings
@@ -95,11 +97,11 @@ export function CodeEditor(props: CodeEditorProps) {
           autoClosingBrackets: 'always',
           autoClosingQuotes: 'always',
 
-          // Clean IntelliSense (as requested in original file)
-          suggestOnTriggerCharacters: false,
-          quickSuggestions: false,
+          // Helpful autocomplete for Playwright/JS/TS APIs
+          suggestOnTriggerCharacters: true,
+          quickSuggestions: { other: true, comments: false, strings: false },
           snippetSuggestions: 'none',
-          parameterHints: { enabled: false },
+          parameterHints: { enabled: true },
           hover: { enabled: true },
           contextmenu: true,
         }}

@@ -145,5 +145,12 @@
       "unauthorized": "Kamu harus masuk untuk melakukan tindakan ini",
       "notFound": "Sumber daya tidak ditemukan"
     }
+  },
+  "cookieConsent": {
+    "title": "Kami menghargai privasimu",
+    "description": "Kami menggunakan cookie untuk meningkatkan pengalaman belajar dan memahami cara materi digunakan. Baca",
+    "privacyPolicy": "Kebijakan Privasi",
+    "decline": "Tolak",
+    "accept": "Terima Semua"
   }
 }

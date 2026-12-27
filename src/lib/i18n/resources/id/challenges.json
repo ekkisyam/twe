@@ -122,7 +122,10 @@
     "tryPrereq": "Coba {{missingName}} terlebih dahulu",
     "shimNote": "Lingkungan Simulasi",
     "shimDescription": "Berjalan di simulator berbasis browser untuk umpan balik instan. Event native dan beberapa perilaku lanjutan mungkin berbeda dari Playwright Node.js.",
-    "shimDescriptionTS": "Berjalan di simulator berbasis browser. API browser standar tersedia, tetapi modul spesifik Node.js (fs, path, dll.) tidak tersedia."
+    "shimDescriptionTS": "Berjalan di simulator berbasis browser. API browser standar tersedia, tetapi modul spesifik Node.js (fs, path, dll.) tidak tersedia.",
+    "submitWithXp": "Kirim (+{{xp}} XP)",
+    "signInToSaveXp": "Masuk & Simpan (+{{xp}} XP)",
+    "completePractice": "Selesaikan Latihan"
   },
   "success": {
     "title": "Tantangan Selesai!",
@@ -133,7 +136,14 @@
     "achievementsUnlocked": "Pencapaian Terbuka",
     "nextChallenge": "Tantangan Berikutnya",
     "retry": "Lagi",
-    "browseList": "Lihat Daftar"
+    "browseList": "Lihat Daftar",
+    "shareTitle": "Bagikan pencapaianmu",
+    "shareText": "Saya baru menyelesaikan tantangan \"{{title}}\" langsung di browser di TestingWithEkki!",
+    "shareBossText": "Saya baru menaklukkan boss challenge \"{{title}}\" di TestingWithEkki!",
+    "shareLinkedIn": "LinkedIn",
+    "shareX": "X",
+    "copyLink": "Salin tautan",
+    "copied": "Tersalin!"
   },
   "practice": {
     "badge": "Mode Latihan",
@@ -230,5 +240,12 @@
         "description": "Periksa hasil dan perbaiki"
       }
     }
+  },
+  "starter": {
+    "eyebrow": "MULAI DI SINI · 5 MENIT PERTAMA",
+    "title": "Baru pertama kali? Coba 3 tantangan ini dulu.",
+    "description": "Jalankan test Playwright langsung di browser—tanpa setup lokal dan bisa dicoba sebelum login.",
+    "stepLabel": "Langkah {{number}}",
+    "duration": "~3 mnt"
   }
 }

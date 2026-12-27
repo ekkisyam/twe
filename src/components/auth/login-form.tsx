@@ -21,18 +21,25 @@ import {
 } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { localeParams, LocaleRoutes } from '@/lib/navigation';
+import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
+import { trackEvent } from '@/lib/analytics';
 import { GoogleOAuthButton } from '@/components/auth/google-oauth-button';
 
 interface LoginFormProps {
   onSuccess?: () => void;
   onRegisterClick?: () => void;
+  redirectTo?: string;
 }
 
 function isSignInField(name: string): name is keyof SignInInput {
   return name === 'email' || name === 'password';
 }
 
-export function LoginForm({ onSuccess, onRegisterClick }: LoginFormProps) {
+export function LoginForm({
+  onSuccess,
+  onRegisterClick,
+  redirectTo,
+}: LoginFormProps) {
   const { t } = useTranslation(['auth', 'common']);
   const { locale } = useParams({ strict: false });
   const queryClient = useQueryClient();
@@ -87,6 +94,7 @@ export function LoginForm({ onSuccess, onRegisterClick }: LoginFormProps) {
 
       // Invalidate auth query to trigger router re-check
       await queryClient.invalidateQueries({ queryKey: ['auth', 'session'] });
+      trackEvent('user_logged_in', {});
 
       onSuccess?.();
     } catch (err) {
@@ -184,7 +192,7 @@ export function LoginForm({ onSuccess, onRegisterClick }: LoginFormProps) {
           </div>
 
           <GoogleOAuthButton
-            callbackURL={`/${locale}`}
+            callbackURL={buildAuthCallbackUrl(redirectTo, locale || 'en')}
             label={t('auth:login.googleButton')}
           />
 

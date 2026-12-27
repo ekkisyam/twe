@@ -1,10 +1,12 @@
-import { createFileRoute, getRouteApi } from '@tanstack/react-router';
+import { createFileRoute, getRouteApi, Link } from '@tanstack/react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  CheckCircle2,
   ChevronDown,
+  Clock,
   Code2,
   LayoutGrid,
   List,
@@ -12,6 +14,7 @@ import {
   Play,
   Search,
   SlidersHorizontal,
+  Zap,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -102,6 +105,12 @@ const PRACTICE_STEPS = [
   { key: 'solve', icon: Code2 },
   { key: 'run', icon: Play },
   { key: 'review', icon: Check },
+] as const;
+
+const STARTER_CHALLENGE_SLUGS = [
+  'pw-first-test',
+  'pw-locator-intro',
+  'pw-get-by-role',
 ] as const;
 
 const routeApi = getRouteApi('/$locale/practice/');
@@ -206,6 +215,10 @@ export function ChallengesPage() {
   const hasActiveFilters = Boolean(
     q || tier || difficulty || hideCompleted || activeTrackId !== 'all',
   );
+
+  const starterChallenges = STARTER_CHALLENGE_SLUGS.map((slug) =>
+    challenges.find((challenge) => challenge.slug === slug),
+  ).filter((challenge): challenge is PracticeChallenge => Boolean(challenge));
 
   const handleSearchChange = (value: string) => {
     updateSearch({ q: value || undefined }, { replace: true });
@@ -364,6 +377,87 @@ export function ChallengesPage() {
             </ol>
           </div>
         </section>
+
+        {!hasActiveFilters && starterChallenges.length > 0 && (
+          <section
+            aria-labelledby="practice-starter-title"
+            data-testid="practice-starter-strip"
+            className="mb-8 rounded-xl border border-border bg-card p-5 sm:p-6 lg:mb-10"
+          >
+            <div className="mb-5 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--brand-orange-text)]">
+                  {t('starter.eyebrow')}
+                </p>
+                <h2
+                  id="practice-starter-title"
+                  className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl"
+                >
+                  {t('starter.title')}
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+                  {t('starter.description')}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-3">
+              {starterChallenges.map((challenge, index) => (
+                <Link
+                  key={challenge.slug}
+                  to="/$locale/practice/$slug"
+                  params={{ locale, slug: challenge.slug }}
+                  className="motion-hover-lift motion-hover-arrow-small-group group flex flex-col justify-between rounded-lg border border-border bg-background p-4 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                      <span className="text-[var(--brand-orange-text)]">
+                        {t('starter.stepLabel', { number: index + 1 })}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        {t('starter.duration')}
+                      </span>
+                    </div>
+                    <p className="mt-2.5 text-base font-semibold leading-6 text-foreground group-hover:text-primary">
+                      {challenge.title}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                      {challenge.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+                        <Zap
+                          className="h-3.5 w-3.5 text-[var(--brand-orange-text)]"
+                          aria-hidden="true"
+                        />
+                        {challenge.xpReward} XP
+                      </span>
+                      {challenge.isCompleted && (
+                        <span className="inline-flex items-center gap-1 font-medium text-brand-success">
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t('labels.completedState')}
+                        </span>
+                      )}
+                    </div>
+                    <span className="inline-flex items-center gap-1 font-medium text-primary">
+                      {challenge.isCompleted
+                        ? t('labels.review')
+                        : t('labels.start')}
+                      <ArrowRight
+                        className="motion-hover-arrow-small h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section
           aria-label={t('library.discoveryLabel')}

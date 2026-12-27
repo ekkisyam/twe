@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { QaDoodle } from '@/components/qa-illustrations';
-import { HomeHeroVisual, PracticePreview } from '@/components/rebrand-visuals';
+import { HomeHeroVisual } from '@/components/rebrand-visuals';
+import { HomeInteractiveDemo } from '@/components/home-interactive-demo';
 import { authQueryOptions } from '@/lib/auth.query';
 import { tutorialsListQueryOptions } from '@/lib/tutorials.query';
 import { BASE_URL, createSeoHead, createWebsiteSchema } from '@/lib/seo';
@@ -189,7 +190,7 @@ function HomePage() {
               })}
             </ol>
             <div className="reveal-scroll lg:pt-4" style={stagger(2)}>
-              <PracticePreview />
+              <HomeInteractiveDemo locale={locale} />
               <Link to={LocaleRoutes.practice} params={params} className="motion-hover-arrow-group mt-4 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--brand-orange-text)] hover:text-[var(--graphite)]">
                 {t('learnPractice.cta')}
                 <ArrowRight className="motion-hover-arrow h-3.5 w-3.5" aria-hidden="true" />
