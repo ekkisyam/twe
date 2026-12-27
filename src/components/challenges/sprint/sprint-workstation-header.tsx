@@ -82,6 +82,7 @@ export function SprintWorkstationHeader({
         <Link
           to={LocaleRoutes.practice}
           params={localeParams(locale)}
+          search={{ sprint: sprint.sprintId }}
           className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-workspace-border bg-workspace-elevated px-2 font-mono text-[11px] font-medium text-workspace-muted transition-colors hover:text-workspace-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -116,7 +117,7 @@ export function SprintWorkstationHeader({
       <div className="flex shrink-0 items-center gap-2">
         {challenge.sprintTickets && challenge.sprintTickets.length > 0 && (
           <nav
-            aria-label={t('challenges:sprint.workspace.ticketSwitcher', 'Sprint 1 tickets')}
+            aria-label={sprint.sprintTitle}
             className="hidden items-center rounded-sm border border-workspace-border bg-[#171918] p-0.5 xl:flex"
           >
             {challenge.sprintTickets.map((item) => {
@@ -124,7 +125,7 @@ export function SprintWorkstationHeader({
               const isDone =
                 isSprintTicketCompleted(item.slug, item.isCompleted, guestSlugs) ||
                 (isCurrent && hasPassed);
-              const shortNum = item.ticketKey.replace(/^TME-/, '');
+              const shortNum = item.ticketKey.replace(/^[A-Z]+-/, '');
 
               return (
                 <Link

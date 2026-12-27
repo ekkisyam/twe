@@ -284,6 +284,29 @@ function resolveSprintMetadata(
     ),
     passNote: resolveLocale(definition.passNote, locale),
     ...omitUndefined({
+      sprintSubtitle: definition.sprintSubtitle
+        ? resolveLocale(definition.sprintSubtitle, locale)
+        : undefined,
+      sprintLevel: definition.sprintLevel,
+      manualTestCase: definition.manualTestCase
+        ? {
+            caseId: definition.manualTestCase.caseId,
+            suite: resolveLocale(definition.manualTestCase.suite, locale),
+            priority: definition.manualTestCase.priority,
+            preconditions: resolveLocaleArray(
+              definition.manualTestCase.preconditions,
+              locale,
+            ),
+            testData: definition.manualTestCase.testData.map((item) => ({
+              label: resolveLocale(item.label, locale),
+              value: item.value,
+            })),
+            steps: definition.manualTestCase.steps.map((step) => ({
+              action: resolveLocale(step.action, locale),
+              expected: resolveLocale(step.expected, locale),
+            })),
+          }
+        : undefined,
       prNumber: definition.prNumber,
       failureLog: definition.failureLog,
     }),

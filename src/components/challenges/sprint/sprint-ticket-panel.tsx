@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { localeParams, localeSlugParams, LocaleRoutes } from '@/lib/navigation';
 import type { Challenge } from '../playground/types';
+import { ManualTestCaseView } from './manual-test-case-view';
 
 interface SprintTicketPanelProps {
   challenge: Challenge;
@@ -138,37 +139,46 @@ export function SprintTicketPanel({
         </div>
       )}
 
-      {/* Steps to reproduce & verify */}
-      <div className="py-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-workspace-muted">
-            {t('challenges:sprint.workspace.reproSteps')}
-          </p>
-          {!hideBrowserCta && (
-            <button
-              type="button"
-              onClick={onOpenBrowser}
-              className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--brand-orange-text)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-sm"
-            >
-              {t('challenges:sprint.workspace.openBrowser')}
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </button>
-          )}
+      {/* Manual Test Case Spec (TestRail-style) or generic repro steps */}
+      {sprint.manualTestCase ? (
+        <ManualTestCaseView
+          challengeSlug={challenge.slug}
+          manualTestCase={sprint.manualTestCase}
+          onOpenBrowser={onOpenBrowser}
+          hideBrowserCta={hideBrowserCta}
+        />
+      ) : (
+        <div className="py-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-workspace-muted">
+              {t('challenges:sprint.workspace.reproSteps')}
+            </p>
+            {!hideBrowserCta && (
+              <button
+                type="button"
+                onClick={onOpenBrowser}
+                className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--brand-orange-text)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-sm"
+              >
+                {t('challenges:sprint.workspace.openBrowser')}
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <ol className="space-y-2.5">
+            {sprint.reproSteps.map((step, index) => (
+              <li
+                key={index}
+                className="flex items-start gap-3 text-[13px] leading-5 text-workspace-text"
+              >
+                <span className="mt-0.5 shrink-0 font-mono text-[10px] font-medium tabular-nums text-workspace-muted">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="space-y-2.5">
-          {sprint.reproSteps.map((step, index) => (
-            <li
-              key={index}
-              className="flex items-start gap-3 text-[13px] leading-5 text-workspace-text"
-            >
-              <span className="mt-0.5 shrink-0 font-mono text-[10px] font-medium tabular-nums text-workspace-muted">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
+      )}
 
       {/* Acceptance Criteria checklist */}
       <div className="py-5 space-y-3">
@@ -240,6 +250,7 @@ export function SprintTicketPanel({
                   <Link
                     to={LocaleRoutes.practice}
                     params={localeParams(locale)}
+                    search={{ sprint: sprint.sprintId }}
                   >
                     {t('challenges:sprint.workspace.returnToSignoff')}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

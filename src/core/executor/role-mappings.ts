@@ -41,6 +41,8 @@ export const ROLE_TO_TAG: Record<string, string> = {
     contentinfo: 'footer, [role="contentinfo"]',
 
     // Widgets
+    alert: '[role="alert"]',
+    status: '[role="status"]',
     tab: '[role="tab"]',
     tablist: '[role="tablist"]',
     tabpanel: '[role="tabpanel"]',

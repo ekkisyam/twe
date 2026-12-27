@@ -277,10 +277,39 @@ const ChallengeValidationSchema = z
   })
   .strict();
 
+const ManualTestCaseSchema = z
+  .object({
+    caseId: z.string().min(1),
+    suite: LocalizedStringSchema,
+    priority: z.enum(['P0', 'P1', 'P2']),
+    preconditions: LocalizedArraySchema,
+    testData: z.array(
+      z
+        .object({
+          label: LocalizedStringSchema,
+          value: z.string().min(1),
+        })
+        .strict(),
+    ),
+    steps: z
+      .array(
+        z
+          .object({
+            action: LocalizedStringSchema,
+            expected: LocalizedStringSchema,
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict();
+
 const SprintTicketMetadataSchema = z
   .object({
     sprintId: z.string().min(1),
     sprintTitle: LocalizedStringSchema,
+    sprintSubtitle: LocalizedStringSchema.optional(),
+    sprintLevel: z.enum(['foundation', 'mid', 'senior']).optional(),
     releaseVersion: z.string().min(1),
     ticketKey: z.string().min(1),
     ticketOrder: z.number().int().positive(),
@@ -290,6 +319,7 @@ const SprintTicketMetadataSchema = z
       'pr_refactor',
       'flaky_fix',
       'e2e_release',
+      'manual_to_auto',
     ]),
     severity: z.enum(['critical', 'high', 'medium']),
     environmentLabel: z.string().min(1),
@@ -304,6 +334,7 @@ const SprintTicketMetadataSchema = z
     contextNote: LocalizedStringSchema,
     reproSteps: LocalizedArraySchema,
     acceptanceCriteria: LocalizedArraySchema,
+    manualTestCase: ManualTestCaseSchema.optional(),
     failureLog: z.string().optional(),
     passNote: LocalizedStringSchema,
   })
@@ -595,6 +626,30 @@ function normalizeSprintMetadata(
     acceptanceCriteria: normalizeLocalizedArray(value.acceptanceCriteria),
     passNote: normalizeLocalizedString(value.passNote),
     ...omitUndefined({
+      sprintSubtitle:
+        value.sprintSubtitle === undefined
+          ? undefined
+          : normalizeLocalizedString(value.sprintSubtitle),
+      sprintLevel: value.sprintLevel,
+      manualTestCase:
+        value.manualTestCase === undefined
+          ? undefined
+          : {
+              caseId: value.manualTestCase.caseId,
+              suite: normalizeLocalizedString(value.manualTestCase.suite),
+              priority: value.manualTestCase.priority,
+              preconditions: normalizeLocalizedArray(
+                value.manualTestCase.preconditions,
+              ),
+              testData: value.manualTestCase.testData.map((item) => ({
+                label: normalizeLocalizedString(item.label),
+                value: item.value,
+              })),
+              steps: value.manualTestCase.steps.map((step) => ({
+                action: normalizeLocalizedString(step.action),
+                expected: normalizeLocalizedString(step.expected),
+              })),
+            },
       prNumber: value.prNumber,
       failureLog: value.failureLog,
     }),

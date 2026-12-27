@@ -299,18 +299,61 @@ export type SprintTicketType =
   | 'bug_hunt'
   | 'pr_refactor'
   | 'flaky_fix'
-  | 'e2e_release';
+  | 'e2e_release'
+  | 'manual_to_auto';
 
 export type SprintTicketSeverity = 'critical' | 'high' | 'medium';
+export type SprintLevel = 'foundation' | 'mid' | 'senior';
+export type ManualTestCasePriority = 'P0' | 'P1' | 'P2';
 
 export interface SprintTicketReporter {
   name: string;
   role: string;
 }
 
+export interface ManualTestCaseDataItemDefinition {
+  label: LocalizedString;
+  value: string;
+}
+
+export interface ManualTestCaseDataItem {
+  label: string;
+  value: string;
+}
+
+export interface ManualTestCaseStepDefinition {
+  action: LocalizedString;
+  expected: LocalizedString;
+}
+
+export interface ManualTestCaseStep {
+  action: string;
+  expected: string;
+}
+
+export interface ManualTestCaseDefinition {
+  caseId: string;
+  suite: LocalizedString;
+  priority: ManualTestCasePriority;
+  preconditions: LocalizedArray;
+  testData: ManualTestCaseDataItemDefinition[];
+  steps: ManualTestCaseStepDefinition[];
+}
+
+export interface ManualTestCase {
+  caseId: string;
+  suite: string;
+  priority: ManualTestCasePriority;
+  preconditions: string[];
+  testData: ManualTestCaseDataItem[];
+  steps: ManualTestCaseStep[];
+}
+
 export interface SprintTicketMetadataDefinition {
   sprintId: string;
   sprintTitle: LocalizedString;
+  sprintSubtitle?: LocalizedString;
+  sprintLevel?: SprintLevel;
   releaseVersion: string;
   ticketKey: string;
   ticketOrder: number;
@@ -323,6 +366,7 @@ export interface SprintTicketMetadataDefinition {
   contextNote: LocalizedString;
   reproSteps: LocalizedArray;
   acceptanceCriteria: LocalizedArray;
+  manualTestCase?: ManualTestCaseDefinition;
   failureLog?: string;
   passNote: LocalizedString;
 }
@@ -330,6 +374,8 @@ export interface SprintTicketMetadataDefinition {
 export interface SprintTicketMetadata {
   sprintId: string;
   sprintTitle: string;
+  sprintSubtitle?: string;
+  sprintLevel?: SprintLevel;
   releaseVersion: string;
   ticketKey: string;
   ticketOrder: number;
@@ -342,6 +388,7 @@ export interface SprintTicketMetadata {
   contextNote: string;
   reproSteps: string[];
   acceptanceCriteria: string[];
+  manualTestCase?: ManualTestCase;
   failureLog?: string;
   passNote: string;
 }

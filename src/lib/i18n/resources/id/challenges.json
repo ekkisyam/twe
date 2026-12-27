@@ -272,12 +272,20 @@
     "modes": {
       "label": "Mode latihan",
       "sprints": "Sprint QA Nyata",
-      "sprintsMeta": "v1.4.3 · {{count}}",
+      "sprintsMeta": "{{sprints}} Sprint · {{count}}",
       "drills": "Skill Drills",
       "drillsMeta": "{{count}}"
     },
     "hub": {
       "eyebrow": "SPRINT 01 · TOKOMEERKAT · RILIS {{version}}",
+      "sprintEyebrow": "SPRINT {{number}} · {{title}} · RILIS {{version}}",
+      "switcherLabel": "Sprint QA Engineering",
+      "portfolioProgress": "{{completed}}/{{total}} QA check hijau",
+      "levels": {
+        "foundation": "Dasar",
+        "mid": "Mid QA",
+        "senior": "Senior SDET"
+      },
       "title": "Verifikasi QA Pra-Rilis",
       "description": "Rilis TokoMeerkat v1.4.3 seperti QA automation engineer sungguhan: triage CI merah, tangkap regresi tersembunyi sebelum merge, perkuat locator rapuh, stabilkan mocking jaringan, lalu sign-off rilis.",
       "checksPassing": "{{completed}}/{{total}} check hijau",
@@ -309,12 +317,24 @@
       "bug_hunt": "Red → Green",
       "pr_refactor": "Build A/B",
       "flaky_fix": "Network / Flake",
-      "e2e_release": "E2E Gate"
+      "e2e_release": "E2E Gate",
+      "manual_to_auto": "Manual → Auto"
     },
     "severity": {
       "critical": "Kritis",
       "high": "Tinggi",
       "medium": "Sedang"
+    },
+    "manualCase": {
+      "heading": "Manual Test Case",
+      "preconditions": "Prasyarat",
+      "testData": "Test Data (klik untuk salin)",
+      "copyData": "Salin {{value}}",
+      "copied": "Disalin",
+      "action": "Langkah Aksi",
+      "expected": "Hasil Diharapkan",
+      "progress": "{{done}}/{{total}} langkah diceklis",
+      "markStepDone": "Tandai langkah manual {{number}} selesai"
     },
     "workspace": {
       "backToSprint": "Sprint 1",
@@ -387,12 +407,13 @@
     },
     "signoff": {
       "eyebrow": "QA RELEASE SIGN-OFF · {{version}}",
-      "title": "TokoMeerkat {{version}} disetujui untuk rilis",
-      "description": "Semua 5 verification gate pra-rilis sudah hijau. Bug regresi di staging tertangkap, selector rapuh sudah lolos uji Build A/B, dan alur checkout terverifikasi.",
+      "title": "{{sprintTitle}} {{version}} disetujui untuk rilis",
+      "description": "Semua {{total}} verification gate pra-rilis untuk {{sprintTitle}} sudah hijau dan siap untuk QA release sign-off.",
       "stampApproved": "DISETUJUI",
       "metrics": {
         "checks": "CI checks",
         "bugCaught": "Bug tertangkap",
+        "manualToAuto": "Manual → Auto",
         "resilience": "Build A/B",
         "xp": "Total XP"
       },
@@ -402,7 +423,7 @@
       "copied": "Disalin",
       "shareLinkedIn": "Bagikan ke LinkedIn",
       "shareX": "Bagikan ke X",
-      "shareText": "Selesai Sprint 1 QA Simulation di TokoMeerkat ({{version}}) di TestingWithEkki: 5/5 CI check hijau, 1 bug staging tertangkap lewat Red→Green, dan ketahanan selector Build A/B terverifikasi."
+      "shareText": "Selesai simulasi QA {{sprintTitle}} ({{version}}) di TestingWithEkki: {{completed}}/{{total}} verification gate hijau."
     }
   }
 }

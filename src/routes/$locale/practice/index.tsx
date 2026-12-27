@@ -194,12 +194,18 @@ export function ChallengesPage() {
     challengesResponse && !challengesResponse.success,
   );
   const sprintChallenges = challenges
-    .filter((challenge) => challenge.sprint?.sprintId === 'tokomeerkat-sprint-1')
+    .filter((challenge) => Boolean(challenge.sprint))
     .sort(
       (a, b) =>
-        (a.sprint?.ticketOrder ?? a.order) - (b.sprint?.ticketOrder ?? b.order) ||
+        a.order - b.order ||
+        (a.sprint?.ticketOrder ?? 0) - (b.sprint?.ticketOrder ?? 0) ||
         a.slug.localeCompare(b.slug),
     );
+  const sprintCount = new Set(
+    sprintChallenges
+      .map((challenge) => challenge.sprint?.sprintId)
+      .filter((sprintId): sprintId is string => Boolean(sprintId)),
+  ).size;
   const hasSprints = sprintChallenges.length > 0;
   const drillChallenges = challenges.filter((challenge) => !challenge.sprint);
   const hasDrillFilterParams = Boolean(
@@ -381,6 +387,7 @@ export function ChallengesPage() {
               <span>{t('sprint.modes.sprints')}</span>
               <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
                 {t('sprint.modes.sprintsMeta', {
+                  sprints: sprintCount,
                   count: sprintChallenges.length,
                 })}
               </span>
@@ -410,6 +417,10 @@ export function ChallengesPage() {
         {activeMode === 'sprints' && hasSprints ? (
           <SprintReleaseHub
             tickets={sprintChallenges}
+            selectedSprintId={searchParams.sprint}
+            onSelectSprint={(sprintId) =>
+              updateSearch({ sprint: sprintId, mode: undefined })
+            }
             drillCount={drillChallenges.length}
             locale={locale}
             isAuthenticated={Boolean(auth?.user)}

@@ -27,11 +27,13 @@ const OptionalModeSearchParam = z
   .enum(['sprints', 'drills'])
   .optional()
   .catch(undefined);
+const OptionalSprintSearchParam = z.string().min(1).optional().catch(undefined);
 
 /** Public Practice discovery state. */
 export const PracticeSearchSchema = z
   .object({
     mode: OptionalModeSearchParam,
+    sprint: OptionalSprintSearchParam,
     track: OptionalTrackSearchParam,
     q: OptionalQuerySearchParam,
     tier: OptionalTierSearchParam,

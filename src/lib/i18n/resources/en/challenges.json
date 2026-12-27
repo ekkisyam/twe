@@ -272,12 +272,20 @@
     "modes": {
       "label": "Practice mode",
       "sprints": "Real QA Sprints",
-      "sprintsMeta": "v1.4.3 · {{count}}",
+      "sprintsMeta": "{{sprints}} Sprints · {{count}}",
       "drills": "Skill Drills",
       "drillsMeta": "{{count}}"
     },
     "hub": {
       "eyebrow": "SPRINT 01 · TOKOMEERKAT · RELEASE {{version}}",
+      "sprintEyebrow": "SPRINT {{number}} · {{title}} · RELEASE {{version}}",
+      "switcherLabel": "QA Engineering Sprints",
+      "portfolioProgress": "{{completed}}/{{total}} QA checks green",
+      "levels": {
+        "foundation": "Foundation",
+        "mid": "Mid QA",
+        "senior": "Senior SDET"
+      },
       "title": "Pre-Release QA Verification",
       "description": "Ship TokoMeerkat v1.4.3 like a real QA automation engineer: triage broken CI, catch a silent regression before merge, harden brittle locators, stabilize network mocking, and sign off the release.",
       "checksPassing": "{{completed}}/{{total}} checks green",
@@ -309,12 +317,24 @@
       "bug_hunt": "Red → Green",
       "pr_refactor": "Build A/B",
       "flaky_fix": "Network / Flake",
-      "e2e_release": "E2E Gate"
+      "e2e_release": "E2E Gate",
+      "manual_to_auto": "Manual → Auto"
     },
     "severity": {
       "critical": "Critical",
       "high": "High",
       "medium": "Medium"
+    },
+    "manualCase": {
+      "heading": "Manual Test Case",
+      "preconditions": "Preconditions",
+      "testData": "Test Data (click to copy)",
+      "copyData": "Copy {{value}}",
+      "copied": "Copied",
+      "action": "Step Action",
+      "expected": "Expected Result",
+      "progress": "{{done}}/{{total}} steps checked",
+      "markStepDone": "Mark manual step {{number}} complete"
     },
     "workspace": {
       "backToSprint": "Sprint 1",
@@ -387,12 +407,13 @@
     },
     "signoff": {
       "eyebrow": "QA RELEASE SIGN-OFF · {{version}}",
-      "title": "TokoMeerkat {{version}} approved for release",
-      "description": "All 5 pre-release verification gates are green. You caught the staging regression, eliminated brittle selectors across builds, and verified the checkout path.",
+      "title": "{{sprintTitle}} {{version}} approved for release",
+      "description": "All {{total}} pre-release verification gates for {{sprintTitle}} are green and ready for QA release sign-off.",
       "stampApproved": "APPROVED",
       "metrics": {
         "checks": "CI checks",
-        "bugCaught": "Bug caught",
+        "bugCaught": "Bugs caught",
+        "manualToAuto": "Manual → Auto",
         "resilience": "Build A/B",
         "xp": "XP available"
       },
@@ -402,7 +423,7 @@
       "copied": "Copied",
       "shareLinkedIn": "Share on LinkedIn",
       "shareX": "Share on X",
-      "shareText": "Completed Sprint 1 QA Simulation at TokoMeerkat ({{version}}) on TestingWithEkki: 5/5 CI checks green, 1 staging bug caught via Red→Green, Build A/B selector resilience verified."
+      "shareText": "Completed {{sprintTitle}} ({{version}}) QA Simulation on TestingWithEkki: {{completed}}/{{total}} verification gates green."
     }
   }
 }

@@ -349,11 +349,42 @@ describe('ChallengesPage', () => {
           severity: 'medium',
           environmentLabel: 'staging.tokomeerkat.id/products',
           branchName: 'fix/smoke-cart-link',
-          reporter: { name: 'Rani Pratama', role: 'Product Manager' },
+          reporter: { name: 'QA Automation Lead', role: 'Staff QA Engineer' },
           contextNote: 'Check the renamed navbar link.',
           reproSteps: ['Inspect header link.'],
           acceptanceCriteria: ['Click Cart link.'],
           passNote: 'Smoke test green.',
+        },
+      },
+      {
+        id: 'sprint-2',
+        slug: 'sprint2-kk-201-invoice-table',
+        title: 'Automate invoice table filtering',
+        description: 'Translate TC-201 into Playwright.',
+        type: 'PLAYWRIGHT',
+        difficulty: 'MEDIUM',
+        category: 'e2e-sprint',
+        xpReward: 60,
+        order: 4911,
+        completionCount: 0,
+        isCompleted: false,
+        tags: ['sprint-2'],
+        sprint: {
+          sprintId: 'kasirkilat-sprint-2',
+          sprintTitle: 'KasirKilat Billing & Ops',
+          sprintLevel: 'mid',
+          releaseVersion: 'v2.1.0',
+          ticketKey: 'KK-201',
+          ticketOrder: 1,
+          ticketType: 'manual_to_auto',
+          severity: 'high',
+          environmentLabel: 'staging.kasirkilat.id/invoices',
+          branchName: 'test/tc-201-invoice-settlement',
+          reporter: { name: 'Nisa Wulandari', role: 'Manual QA Specialist' },
+          contextNote: 'Translate TC-201.',
+          reproSteps: ['Filter Overdue.'],
+          acceptanceCriteria: ['Mark Paid.'],
+          passNote: 'TC-201 green.',
         },
       },
     ];
@@ -366,8 +397,20 @@ describe('ChallengesPage', () => {
 
     await renderPage();
     expect(screen.getByTestId('sprint-release-queue')).toBeTruthy();
+    expect(screen.getByTestId('sprint-switcher')).toBeTruthy();
+    expect(screen.getByTestId('sprint-card-tokomeerkat-sprint-1')).toBeTruthy();
+    expect(screen.getByTestId('sprint-card-kasirkilat-sprint-2')).toBeTruthy();
     expect(screen.getByTestId('practice-mode-sprints')).toBeTruthy();
     expect(screen.queryByTestId('challenge-library-grid')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('sprint-card-kasirkilat-sprint-2'));
+    expect(globalThis.mockSearchParams).toMatchObject({
+      sprint: 'kasirkilat-sprint-2',
+    });
+
+    cleanup();
+    await renderPage();
+    expect(screen.getByTestId('sprint-ticket-row-kk-201')).toBeTruthy();
 
     fireEvent.click(screen.getByTestId('practice-mode-drills'));
     expect(globalThis.mockNavigate).toHaveBeenCalled();

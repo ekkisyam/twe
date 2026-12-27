@@ -334,6 +334,40 @@ export function generateFetchPolyfillCode(options: {
             };`;
 }
 
+function matchGlobUrl(pattern: string, url: string): boolean {
+  const m = pattern.length;
+  const n = url.length;
+  let prev: boolean[] = Array.from({ length: n + 1 }, (_, j) => j === 0);
+  let i = 0;
+  while (i < m) {
+    const curr: boolean[] = [];
+    if (pattern.startsWith('**', i)) {
+      while (pattern.charAt(i) === '*') i++;
+      let seen = false;
+      for (let j = 0; j <= n; j++) {
+        seen = seen || Boolean(prev.at(j));
+        curr.push(seen);
+      }
+    } else if (pattern.charAt(i) === '*') {
+      i++;
+      curr.push(Boolean(prev.at(0)));
+      for (let j = 1; j <= n; j++) {
+        const canExtend = Boolean(curr.at(j - 1)) && url.charAt(j - 1) !== '/';
+        curr.push(Boolean(prev.at(j)) || canExtend);
+      }
+    } else {
+      const ch = pattern.charAt(i);
+      i++;
+      curr.push(false);
+      for (let j = 1; j <= n; j++) {
+        curr.push(Boolean(prev.at(j - 1)) && url.charAt(j - 1) === ch);
+      }
+    }
+    prev = curr;
+  }
+  return Boolean(prev.at(n));
+}
+
 /**
  * Create a runtime fetch wrapper for the shim's route method.
  *
@@ -364,7 +398,14 @@ export function createRouteFetchWrapper(
       for (const route of routes) {
         let isMatch = false;
         if (typeof route.matcher === 'string') {
-          isMatch = url.includes(route.matcher);
+          if (route.matcher.includes('*')) {
+            isMatch =
+              matchGlobUrl(route.matcher, url) ||
+              (url.startsWith('http://localhost') &&
+                matchGlobUrl(route.matcher, url.slice('http://localhost'.length)));
+          } else {
+            isMatch = url.includes(route.matcher);
+          }
         } else if (route.matcher instanceof RegExp) {
           isMatch = route.matcher.test(url);
         } else if (typeof route.matcher === 'function') {

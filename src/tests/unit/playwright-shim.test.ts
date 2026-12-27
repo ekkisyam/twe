@@ -303,4 +303,71 @@ describe('Playwright Shim', () => {
     expect(await page.getByLabel('Counter Value').count()).toBe(1);
     expect(await page.getByLabel('Counter Value').textContent()).toBe('0');
   });
+
+  test('should reload active VFS page clearing __APP_STATE__ while keeping localStorage', async () => {
+    const iframe = document.createElement('iframe');
+    document.body.appendChild(iframe);
+    try {
+      const iframeDoc = iframe.contentDocument;
+      const iframeWin = iframeDoc?.defaultView;
+      if (!iframeDoc || !iframeWin) {
+        throw new Error('Expected temporary iframe document and window');
+      }
+
+      const iframePage = new MockedPlaywrightPage(iframeDoc);
+      iframeWin.localStorage.setItem('persisted_key', 'kept');
+      iframeWin.__APP_STATE__ = { ephemeral: 'gone' };
+      iframePage.setVFS({
+        '/app/home.html':
+          '<main><p id="state-check">ready</p><script>(function(){document.getElementById("state-check").textContent = (window.__APP_STATE__.ephemeral || "none") + "|" + (window.localStorage.getItem("persisted_key") || "missing");})();</script></main>',
+      });
+
+      await iframePage.goto('/app/home.html');
+      expect(await iframePage.locator('#state-check').textContent()).toBe(
+        'gone|kept',
+      );
+
+      await iframePage.reload();
+      expect(await iframePage.locator('#state-check').textContent()).toBe(
+        'none|kept',
+      );
+      iframeWin.localStorage.removeItem('persisted_key');
+    } finally {
+      iframe.remove();
+    }
+  });
+
+  test('should support semantic getByRole and getByLabel inside frameLocator', async () => {
+    const iframe = document.createElement('iframe');
+    iframe.title = '3DS Bank Verification';
+    document.body.appendChild(iframe);
+
+    const frameDoc = iframe.contentDocument || iframe.contentWindow?.document;
+    if (frameDoc) {
+      frameDoc.open();
+      frameDoc.write(
+        '<!doctype html><html><body><label for="otp">OTP Code</label><input id="otp" type="text" /><button type="submit">Verify OTP</button><div role="alert">Invalid</div></body></html>',
+      );
+      frameDoc.close();
+
+      const frame = page.frameLocator('iframe[title="3DS Bank Verification"]');
+      expect(await frame.getByLabel('OTP Code').count()).toBe(1);
+      expect(await frame.getByRole('button', { name: 'Verify OTP' }).count()).toBe(1);
+      expect(await frame.getByRole('alert').textContent()).toBe('Invalid');
+    }
+  });
+
+  test('should infer MIME types for string filenames in setInputFiles', async () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.id = 'tax-doc';
+    document.body.appendChild(input);
+
+    await page.locator('#tax-doc').setInputFiles('report.pdf');
+    expect(input.files?.[0]?.name).toBe('report.pdf');
+    expect(input.files?.[0]?.type).toBe('application/pdf');
+
+    await page.locator('#tax-doc').setInputFiles('notes.txt');
+    expect(input.files?.[0]?.type).toBe('text/plain');
+  });
 });

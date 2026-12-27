@@ -38,8 +38,50 @@ export async function readContentSources() {
     const file = join(repositoryRoot, 'content', 'challenges', `${tier}.json`);
     sourceFiles.push(file);
     try {
-      // eslint-disable-next-line security/detect-object-injection -- tier comes from the explicit active-tier allowlist.
-      manifest.tiers[tier] = await readFile(file, 'utf8');
+      const raw = await readFile(file, 'utf8');
+      if (tier === 'e2e') {
+        const parsedBase = JSON.parse(raw) as {
+          tier: string;
+          challenges: unknown[];
+        };
+        const mergedChallenges = [...parsedBase.challenges];
+        const sprintsDir = join(repositoryRoot, 'content', 'challenges', 'sprints');
+        try {
+          const sprintEntries = await readdir(sprintsDir, { withFileTypes: true });
+          const sprintFiles = sprintEntries
+            .filter(
+              (entry) =>
+                entry.isFile() &&
+                entry.name.endsWith('.json') &&
+                !entry.name.startsWith('_'),
+            )
+            .map((entry) => entry.name)
+            .sort();
+          for (const name of sprintFiles) {
+            const sprintFile = join(sprintsDir, name);
+            sourceFiles.push(sprintFile);
+            const sprintRaw = await readFile(sprintFile, 'utf8');
+            const parsedSprint = JSON.parse(sprintRaw) as {
+              tier?: string;
+              challenges?: unknown[];
+            };
+            if (Array.isArray(parsedSprint.challenges)) {
+              mergedChallenges.push(...parsedSprint.challenges);
+            }
+          }
+        } catch (error) {
+          if (!isMissingFile(error)) throw error;
+        }
+        // eslint-disable-next-line security/detect-object-injection -- tier comes from the explicit active-tier allowlist.
+        manifest.tiers[tier] = JSON.stringify(
+          { ...parsedBase, challenges: mergedChallenges },
+          null,
+          2,
+        );
+      } else {
+        // eslint-disable-next-line security/detect-object-injection -- tier comes from the explicit active-tier allowlist.
+        manifest.tiers[tier] = raw;
+      }
     } catch (error) {
       // Match the catalog's existing behavior for an absent optional tier.
       if (!isMissingFile(error)) throw error;

@@ -15,6 +15,8 @@ export interface SprintSignoffTicketItem {
 }
 
 interface SprintSignoffPanelProps {
+  sprintId: string;
+  sprintTitle: string;
   releaseVersion: string;
   locale: string;
   tickets: SprintSignoffTicketItem[];
@@ -27,6 +29,8 @@ interface SprintSignoffPanelProps {
 }
 
 export function SprintSignoffPanel({
+  sprintId,
+  sprintTitle,
   releaseVersion,
   locale,
   tickets,
@@ -44,10 +48,16 @@ export function SprintSignoffPanel({
   const completedCount = tickets.filter((ticket) => ticket.isCompleted).length;
   const remainingCount = Math.max(0, totalCount - completedCount);
   const allApproved = totalCount > 0 && completedCount === totalCount;
+  const bugCatchCount = tickets.filter((ticket) => ticket.ticketType === 'bug_hunt').length;
+  const manualToAutoCount = tickets.filter((ticket) => ticket.ticketType === 'manual_to_auto').length;
+  const hasAbResilience = tickets.some((ticket) => ticket.ticketType === 'pr_refactor');
 
-  const shareUrl = `${BASE_URL}/${locale}/practice`;
+  const shareUrl = `${BASE_URL}/${locale}/practice?sprint=${encodeURIComponent(sprintId)}`;
   const shareText = t('challenges:sprint.signoff.shareText', {
+    sprintTitle,
     version: releaseVersion,
+    completed: completedCount,
+    total: totalCount,
   });
   const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
   const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
@@ -59,7 +69,7 @@ export function SprintSignoffPanel({
       trackEvent('share_clicked', {
         kind: 'track',
         platform: 'copy',
-        slug: 'tokomeerkat-sprint-1',
+        slug: sprintId,
       });
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -136,11 +146,15 @@ export function SprintSignoffPanel({
             className="text-xl font-semibold tracking-[-0.025em] text-foreground sm:text-2xl"
           >
             {t('challenges:sprint.signoff.title', {
+              sprintTitle,
               version: releaseVersion,
             })}
           </h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            {t('challenges:sprint.signoff.description')}
+            {t('challenges:sprint.signoff.description', {
+              total: totalCount,
+              sprintTitle,
+            })}
           </p>
         </div>
 
@@ -163,15 +177,21 @@ export function SprintSignoffPanel({
             {t('challenges:sprint.signoff.metrics.bugCaught')}
           </dt>
           <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-brand-success">
-            1
+            {bugCatchCount}
           </dd>
         </div>
         <div className="bg-background/60 px-4 py-3.5">
           <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-            {t('challenges:sprint.signoff.metrics.resilience')}
+            {manualToAutoCount > 0
+              ? t('challenges:sprint.signoff.metrics.manualToAuto')
+              : t('challenges:sprint.signoff.metrics.resilience')}
           </dt>
-          <dd className="mt-1 font-mono text-lg font-semibold text-foreground">
-            A / B
+          <dd className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
+            {manualToAutoCount > 0
+              ? manualToAutoCount
+              : hasAbResilience
+                ? 'A / B'
+                : '—'}
           </dd>
         </div>
         <div className="bg-background/60 px-4 py-3.5">
@@ -238,7 +258,7 @@ export function SprintSignoffPanel({
                   trackEvent('share_clicked', {
                     kind: 'track',
                     platform: 'linkedin',
-                    slug: 'tokomeerkat-sprint-1',
+                    slug: sprintId,
                   })
                 }
               >
@@ -260,7 +280,7 @@ export function SprintSignoffPanel({
                   trackEvent('share_clicked', {
                     kind: 'track',
                     platform: 'x',
-                    slug: 'tokomeerkat-sprint-1',
+                    slug: sprintId,
                   })
                 }
               >
