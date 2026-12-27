@@ -257,6 +257,7 @@ function ChallengeDetailPage() {
       passed: boolean;
       testResults: TestResult[];
       executionTime?: number;
+      revealedSolution?: boolean;
     }) => {
       if (!challenge) return;
 
@@ -280,7 +281,10 @@ function ChallengeDetailPage() {
         code: data.code,
         isPractice: challenge.isCompleted, // Auto-detect practice mode
         testResults: data.testResults,
-        ...omitUndefined({ executionTime: data.executionTime }),
+        ...omitUndefined({
+          revealedSolution: data.revealedSolution,
+          executionTime: data.executionTime,
+        }),
         locale,
       });
 

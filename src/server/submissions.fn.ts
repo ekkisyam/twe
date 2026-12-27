@@ -42,6 +42,7 @@ export const CreateSubmissionSchema = z.object({
   challengeSlug: z.string().min(1, 'Challenge slug is required'),
   code: z.string().min(1, 'Code is required'),
   isPractice: z.boolean().optional().default(false),
+  revealedSolution: z.boolean().optional(),
   testResults: z.array(
     z.object({
       testCaseId: z.string().uuid().optional(),
@@ -70,8 +71,14 @@ export const challengeSubmissionHandler = async ({
         error: getErrorMessage('unauthorized', locale),
       };
     }
-    const { challengeSlug, code, testResults, executionTime, isPractice } =
-      input;
+    const {
+      challengeSlug,
+      code,
+      testResults,
+      executionTime,
+      isPractice,
+      revealedSolution,
+    } = input;
 
     // Practice mode: skip all DB writes and return lightweight response
     if (isPractice) {
@@ -212,7 +219,7 @@ export const challengeSubmissionHandler = async ({
       target: {
         kind: 'challenge',
         challengeId: challenge.id,
-        xpReward: challenge.xpReward,
+        xpReward: revealedSolution ? 0 : challenge.xpReward,
       },
       shouldComplete: isPassed,
       locale,

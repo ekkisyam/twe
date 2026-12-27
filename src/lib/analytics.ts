@@ -52,6 +52,10 @@ export type AnalyticsEvent =
         platform: 'linkedin' | 'x' | 'copy';
         slug: string;
       };
+    }
+  | {
+      name: 'solution_revealed';
+      params: { slug: string; failedAttempts: number };
     };
 
 /**

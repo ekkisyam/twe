@@ -8,6 +8,7 @@ import { logger } from '@/lib/logger';
 import { obfuscate } from '@/lib/obfuscator';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { auth } from './auth.server';
+import { getRawChallengeContent } from './content.server';
 import {
   getChallengeCatalogDetail,
   getChallengeCatalogList,
@@ -332,5 +333,69 @@ export const getChallenge = createServerFn({ method: 'GET' })
     } catch (error) {
       logger.error('Error fetching challenge detail:', error);
       return practiceDetailOperationalFailure();
+    }
+  });
+
+// ----------------------------------------------------------------------------
+// GET CHALLENGE SOLUTION (REFERENCE ESCAPE HATCH)
+// ----------------------------------------------------------------------------
+
+const ChallengeSolutionSchema = z.object({
+  slug: z.string().min(1),
+  locale: z.string().min(1).default('en'),
+});
+
+export const getChallengeSolution = createServerFn({ method: 'GET' })
+  .inputValidator((data: unknown) => ChallengeSolutionSchema.parse(data))
+  .handler(async ({ data: { slug } }) => {
+    try {
+      const challengeContent = await getRawChallengeContent(slug);
+      if (!challengeContent || challengeContent.tags?.includes('coming-soon')) {
+        return {
+          success: false as const,
+          error: 'Challenge not found',
+        };
+      }
+
+      const dbChallenge = await db.query.challenges.findFirst({
+        where: eq(challenges.slug, slug),
+        columns: { isPublished: true },
+      });
+      if (dbChallenge && !dbChallenge.isPublished) {
+        return {
+          success: false as const,
+          error: 'Challenge not found',
+        };
+      }
+
+      let solution = challengeContent.solution?.trim() ?? '';
+      if (
+        !solution &&
+        (challengeContent.type === 'CSS_SELECTOR' ||
+          challengeContent.type === 'XPATH_SELECTOR')
+      ) {
+        const selectorOutput = getSelectorInput(
+          challengeContent.testCases[0]?.expectedOutput,
+        );
+        solution = selectorOutput?.selector ?? selectorOutput?.xpath ?? '';
+      }
+
+      if (!solution) {
+        return {
+          success: false as const,
+          error: 'Reference solution is not available for this challenge.',
+        };
+      }
+
+      return {
+        success: true as const,
+        solution,
+      };
+    } catch (error) {
+      logger.error('Error fetching challenge solution:', error);
+      return {
+        success: false as const,
+        error: 'Unable to load reference solution right now.',
+      };
     }
   });

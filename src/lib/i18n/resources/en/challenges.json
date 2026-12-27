@@ -125,7 +125,15 @@
     "shimDescriptionTS": "Runs in a browser-based simulator. Standard browser APIs are available, but Node.js specific modules (fs, path, etc.) are not.",
     "submitWithXp": "Submit (+{{xp}} XP)",
     "signInToSaveXp": "Sign in to Save (+{{xp}} XP)",
-    "completePractice": "Finish Practice"
+    "completePractice": "Finish Practice",
+    "previewVisualLabel": "Preview",
+    "previewHtmlLabel": "HTML",
+    "afterRunBadge": "After Run",
+    "resetPreview": "Reset Preview",
+    "inspectPlaywrightPrompt": "Hover elements to inspect Playwright locators",
+    "clickToCopyLocator": "Click to copy",
+    "locatorCopied": "Copied: {{locator}}",
+    "executionTraceTitle": "Executed Steps"
   },
   "success": {
     "title": "Challenge Complete!",
@@ -167,7 +175,18 @@
     "revealNext": "Reveal Next Tip",
     "noneAvailable": "No specific tips available for this challenge.",
     "unlockPrereq": "Reveal all tips first to unlock AI help.",
-    "penalty": "-50% XP"
+    "penalty": "-50% XP",
+    "coachStuckTitle": "Stuck? Here are your next steps.",
+    "coachRevealTip": "Reveal Tip {{current}}/{{total}} (Free)",
+    "coachViewSolution": "View Reference Solution (0 XP)",
+    "solutionConfirmTitle": "View Reference Solution?",
+    "solutionConfirmDescription": "Seeing the reference solution helps you learn and keep moving forward, even if you are stuck.",
+    "solutionConfirmAction": "Show Solution (0 XP)",
+    "solutionBoxTitle": "Reference Solution",
+    "copySolution": "Copy",
+    "loadIntoEditor": "Load into Editor",
+    "solutionLoaded": "Solution loaded into editor.",
+    "solutionZeroXpNote": "Revealing the solution sets XP for this challenge to 0."
   },
   "types": {
     "css_selector": "CSS Selector",

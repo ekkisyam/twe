@@ -25,6 +25,9 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
     files,
     currentPath,
     targetElementId,
+    executionSnapshotHtml,
+    onResetSnapshot,
+    inspectorMode = 'selector',
   } = props;
 
   const internalIframeRef = useRef<HTMLIFrameElement>(null);
@@ -34,6 +37,7 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
   const {
     zoom,
     hoveredElement,
+    hoveredInspector,
     viewMode,
     setViewMode,
     isFullscreen,
@@ -52,7 +56,13 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
     >
       {/* Browser Window Frame with Toolbar */}
       <PreviewHeader
-        {...omitUndefined({ currentPath, files, targetElementId })}
+        {...omitUndefined({
+          currentPath,
+          files,
+          targetElementId,
+          onResetSnapshot,
+        })}
+        isSnapshotActive={Boolean(executionSnapshotHtml)}
         viewMode={viewMode}
         setViewMode={setViewMode}
         zoom={zoom}
@@ -73,6 +83,8 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
       {viewMode === 'preview' && (
         <PreviewFooter
           hoveredElement={hoveredElement}
+          hoveredInspector={hoveredInspector}
+          inspectorMode={inspectorMode}
           zoom={zoom}
         />
       )}

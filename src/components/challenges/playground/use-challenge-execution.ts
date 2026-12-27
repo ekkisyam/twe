@@ -8,10 +8,11 @@ import {
 import type { ChallengeValidationFailure } from '@/core/executor';
 import { generatePreloadCode } from '@/core/executor/module-preloader';
 import { trackEvent } from '@/lib/analytics';
+import { formatRuntimeTraceSteps } from '@/lib/execution-trace';
 import { storage } from '@/lib/storage-adapter';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
-import { INJECTED_SCRIPTS, HIGHLIGHT_STYLES } from '../preview/constants';
+import type { ElementInspectorInfo } from '../preview/types';
 import type { ChallengePlaygroundProps, PlaygroundState } from './types';
 import type { TestResult } from '../test-results';
 import type { SelectorType } from '../selector-input';
@@ -30,7 +31,14 @@ export interface ChallengeExecution {
         isValid: boolean;
         matchCount: number;
     }) => void;
+    handleInspectElementClick: (info: ElementInspectorInfo) => void;
+    handleRevealNextHint: () => void;
+    handleApplySolution: (solution: string) => void;
     hintMutation: {
+        isPending: boolean;
+        mutate: () => void;
+    };
+    solutionMutation: {
         isPending: boolean;
         mutate: () => void;
     };
@@ -78,6 +86,7 @@ export function useChallengeExecution(
     props: ChallengePlaygroundProps,
     previewIframeRef: React.RefObject<HTMLIFrameElement | null>,
 ): ChallengeExecution {
+    void previewIframeRef;
     const { challenge, onSubmit, userId } = props;
     const {
         code,
@@ -121,13 +130,14 @@ export function useChallengeExecution(
         // Initial path is set by usePlaygroundState. We don't reset it here
         // to avoid blank previews for challenges starting on /app/ or other paths.
 
-        if (needsHtmlRun) {
+        if (needsHtmlRun && !state.isMobile) {
             setActiveTab('preview');
         }
 
         setIsRunning(true);
         setTestResults([]);
         setConsoleLogs([]);
+        state.setTraceSteps([]);
 
         await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -174,6 +184,13 @@ export function useChallengeExecution(
                         challenge.type === 'TYPESCRIPT' ||
                         challenge.type === 'PLAYWRIGHT',
                 },
+            );
+
+            state.setTraceSteps(formatRuntimeTraceSteps(result.runtimeTrace));
+            state.setExecutionHtmlSnapshot(
+                needsHtmlRun && result.finalHtmlSnapshot
+                    ? result.finalHtmlSnapshot
+                    : null,
             );
 
             const grading = validateChallengeExecution(
@@ -256,6 +273,9 @@ export function useChallengeExecution(
 
             setTestResults([testResult]);
             setHasPassed(validationPassed);
+            if (!validationPassed) {
+                state.setFailedAttempts((prev) => prev + 1);
+            }
             trackEvent('challenge_run', {
                 slug: challenge.slug,
                 type: challenge.type,
@@ -284,43 +304,25 @@ export function useChallengeExecution(
                 },
             ]);
             setHasPassed(false);
+            state.setFailedAttempts((prev) => prev + 1);
         } finally {
             setIsRunning(false);
-
-            // Re-inject inspector scripts after execution
-            // This is necessary because executePlaywrightCode overwrites the iframe content
-            const iframe = previewIframeRef.current;
-            if (iframe?.contentDocument) {
-                const doc = iframe.contentDocument;
-
-                // Re-inject styles if not present
-                if (!doc.querySelector('style[data-twe-inspector]')) {
-                    const style = doc.createElement('style');
-                    style.setAttribute('data-twe-inspector', 'true');
-                    style.textContent = HIGHLIGHT_STYLES;
-                    doc.head?.appendChild(style);
-                }
-
-                // Re-inject scripts
-                if (!doc.querySelector('script[data-twe-inspector]')) {
-                    const script = doc.createElement('script');
-                    script.setAttribute('data-twe-inspector', 'true');
-                    script.textContent = INJECTED_SCRIPTS;
-                    doc.body?.appendChild(script);
-                }
-            }
         }
     }, [
         code,
         challenge,
         isCodeChallenge,
-        previewIframeRef,
+        state.isMobile,
+        state.setTraceSteps,
+        state.setExecutionHtmlSnapshot,
+        state.setFailedAttempts,
         setCurrentVfsPath,
         setActiveTab,
         setIsRunning,
         setTestResults,
         setConsoleLogs,
         setHasPassed,
+        userId,
         t,
     ]);
 
@@ -399,6 +401,9 @@ export function useChallengeExecution(
         }
 
         setHasPassed(isValid);
+        if (!isValid) {
+            state.setFailedAttempts((prev) => prev + 1);
+        }
         trackEvent('challenge_run', {
             slug: challenge.slug,
             type: challenge.type,
@@ -433,6 +438,7 @@ export function useChallengeExecution(
         previewValidation,
         setHasPassed,
         setTestResults,
+        state.setFailedAttempts,
         userId,
         t,
     ]);
@@ -472,6 +478,9 @@ export function useChallengeExecution(
         setTestResults([]);
         setHasPassed(false);
         setPreviewValidation(null);
+        state.setTraceSteps([]);
+        state.setExecutionHtmlSnapshot(null);
+        state.setFailedAttempts(0);
         setResetCount((prev) => prev + 1);
         setIsResetConfirmOpen(false);
     }, [
@@ -482,6 +491,9 @@ export function useChallengeExecution(
         setTestResults,
         setHasPassed,
         setPreviewValidation,
+        state.setTraceSteps,
+        state.setExecutionHtmlSnapshot,
+        state.setFailedAttempts,
         setResetCount,
         setFileContents,
         setSelectedFile,
@@ -505,6 +517,7 @@ export function useChallengeExecution(
             passed: hasPassed,
             testResults,
             executionTime: totalExecutionTime,
+            revealedSolution: state.hasRevealedSolution,
         });
     }, [
         code,
@@ -515,6 +528,7 @@ export function useChallengeExecution(
         testResults,
         challenge.files,
         fileContents,
+        state.hasRevealedSolution,
     ]);
 
     const handleSelectorChange = useCallback(
@@ -574,6 +588,110 @@ export function useChallengeExecution(
         ],
     );
 
+    const handleInspectElementClick = useCallback(
+        (info: ElementInspectorInfo) => {
+            if (challenge.type !== 'PLAYWRIGHT' || !info.suggestedLocator) {
+                return;
+            }
+            void navigator.clipboard?.writeText(info.suggestedLocator);
+            toast.success(
+                t('challenges:playground.locatorCopied', {
+                    locator: info.suggestedLocator,
+                    defaultValue: 'Copied: {{locator}}',
+                }),
+            );
+        },
+        [challenge.type, t],
+    );
+
+    const handleRevealNextHint = useCallback(() => {
+        const maxHints = challenge.hints?.length ?? 0;
+        if (state.revealedHintsCount < maxHints) {
+            state.setRevealedHintsCount(state.revealedHintsCount + 1);
+        }
+    }, [challenge.hints, state.revealedHintsCount, state.setRevealedHintsCount]);
+
+    const solutionMutation = useMutation({
+        mutationFn: async () => {
+            const { getChallengeSolution } = await import(
+                '@/server/challenges.fn'
+            );
+            return getChallengeSolution({
+                data: { slug: challenge.slug, locale },
+            });
+        },
+        onSuccess: (result) => {
+            state.setIsSolutionConfirmOpen(false);
+            if (result.success) {
+                state.setRevealedSolution(result.solution);
+                state.setHasRevealedSolution(true);
+                trackEvent('solution_revealed', {
+                    slug: challenge.slug,
+                    failedAttempts: state.failedAttempts,
+                });
+            } else {
+                toast.error(result.error);
+            }
+        },
+        onError: (error) => {
+            state.setIsSolutionConfirmOpen(false);
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : t('common:messages.error'),
+            );
+        },
+    });
+
+    const handleApplySolution = useCallback(
+        (solutionText: string) => {
+            if (isSelectorChallenge) {
+                handleSelectorChange(solutionText, state.selectorType);
+                toast.success(
+                    t('challenges:hints.solutionLoaded', 'Solution loaded'),
+                );
+                return;
+            }
+
+            let nextCode = solutionText;
+            if (
+                challenge.type === 'PLAYWRIGHT' &&
+                !solutionText.includes('test(') &&
+                !solutionText.includes('import ')
+            ) {
+                const indented = solutionText
+                    .split('\n')
+                    .map((line) => (line ? `  ${line}` : line))
+                    .join('\n');
+                nextCode = `import { test, expect } from '@playwright/test';\n\ntest('practice', async ({ page }) => {\n${indented}\n});`;
+            }
+
+            if (challenge.files) {
+                const targetPath =
+                    challenge.editableFiles?.[0] || '/test.spec.ts';
+                handleFileChange(targetPath, nextCode);
+            } else {
+                setCode(nextCode);
+            }
+            state.setExecutionHtmlSnapshot(null);
+            toast.success(
+                t('challenges:hints.solutionLoaded', 'Solution loaded'),
+            );
+        },
+        [
+            isSelectorChallenge,
+            handleSelectorChange,
+            state.selectorType,
+            challenge.type,
+            challenge.files,
+            challenge.editableFiles,
+            handleFileChange,
+            setCode,
+            state.setExecutionHtmlSnapshot,
+            t,
+        ],
+    );
+
     return {
         handleRunCode,
         handleValidateSelector,
@@ -585,6 +703,10 @@ export function useChallengeExecution(
         handleSelectFile,
         handleCloseFile,
         handlePreviewValidation,
+        handleInspectElementClick,
+        handleRevealNextHint,
+        handleApplySolution,
         hintMutation,
+        solutionMutation,
     };
 }

@@ -23,9 +23,15 @@ import {
   AlertTriangle,
   Loader2,
   Send,
+  Lightbulb,
+  Eye,
+  Copy,
+  Download,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import type { ChallengeType } from './playground';
 import type { JsonValue } from '@/lib/content.types';
+import type { FormattedTraceStep } from '@/lib/execution-trace';
 
 export interface TestResult {
   id: string;
@@ -99,6 +105,18 @@ export interface TestResultsProps {
   isCompleted?: boolean;
   xpReward?: number;
   submitLabel?: string;
+  traceSteps?: FormattedTraceStep[];
+  failedAttempts?: number;
+  hintsCount?: number;
+  revealedHintsCount?: number;
+  revealedHints?: string[];
+  onRevealNextHint?: () => void;
+  canRevealSolution?: boolean;
+  hasRevealedSolution?: boolean;
+  onRequestSolution?: () => void;
+  revealedSolution?: string | null;
+  onApplySolution?: (solution: string) => void;
+  isLoadingSolution?: boolean;
 }
 
 export function TestResults({
@@ -113,6 +131,18 @@ export function TestResults({
   isCompleted = false,
   xpReward,
   submitLabel,
+  traceSteps = [],
+  failedAttempts = 0,
+  hintsCount = 0,
+  revealedHintsCount = 0,
+  revealedHints = [],
+  onRevealNextHint,
+  canRevealSolution = false,
+  hasRevealedSolution = false,
+  onRequestSolution,
+  revealedSolution = null,
+  onApplySolution,
+  isLoadingSolution = false,
 }: TestResultsProps) {
   const { t } = useTranslation(['challenges', 'common']);
   const [expandedTests, setExpandedTests] = useState<Set<string>>(() =>
@@ -405,6 +435,190 @@ export function TestResults({
           </div>
         )}
       </div>
+
+      {/* Step-by-Step Execution Trace */}
+      {traceSteps.length > 0 && (
+        <div
+          data-testid="execution-trace-steps"
+          className="border-t border-workspace-border bg-workspace-elevated/50 px-4 py-3 space-y-2"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-workspace-muted">
+            {t('challenges:playground.executionTraceTitle', 'Executed Steps')}
+          </p>
+          <ul className="space-y-1.5">
+            {traceSteps.map((step) => (
+              <li
+                key={step.id}
+                className="flex items-start gap-2 text-xs font-mono leading-snug"
+              >
+                {step.passed ? (
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 text-brand-success shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <XCircle
+                    className="h-3.5 w-3.5 text-brand-error shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <span
+                    className={cn(
+                      'break-all',
+                      step.passed ? 'text-workspace-text' : 'text-brand-error',
+                    )}
+                  >
+                    {step.label}
+                  </span>
+                  {!step.passed && step.error && (
+                    <p className="text-[11px] text-brand-error/90 mt-0.5 whitespace-pre-wrap break-words font-sans">
+                      {step.error}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Contextual Coach Nudge, Inline Tips & Reference Solution Escape Hatch */}
+      {!allPassed && failedAttempts >= 2 && (
+        <div
+          data-testid="coach-hint-nudge"
+          className="border-t border-amber-500/30 bg-amber-500/5 px-4 py-3 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-medium text-amber-800 dark:text-amber-200">
+              <Lightbulb className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
+              <span>
+                {t(
+                  'challenges:hints.coachStuckTitle',
+                  'Stuck? Here are your next steps.',
+                )}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {revealedHintsCount < hintsCount && onRevealNextHint && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={onRevealNextHint}
+                  data-testid="coach-reveal-tip-btn"
+                  className="h-7 text-xs border-amber-500/40 bg-amber-500/10 text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
+                >
+                  <Lightbulb className="h-3 w-3 mr-1" aria-hidden="true" />
+                  {t('challenges:hints.coachRevealTip', {
+                    current: revealedHintsCount + 1,
+                    total: hintsCount,
+                    defaultValue: 'Reveal Tip {{current}}/{{total}} (Free)',
+                  })}
+                </Button>
+              )}
+              {canRevealSolution &&
+                !revealedSolution &&
+                onRequestSolution &&
+                (revealedHintsCount >= hintsCount ||
+                  (hintsCount === 0 && failedAttempts >= 3)) && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={onRequestSolution}
+                    disabled={isLoadingSolution}
+                    data-testid="coach-view-solution-btn"
+                    className="h-7 text-xs border-workspace-border text-workspace-text hover:bg-workspace-elevated"
+                  >
+                    {isLoadingSolution ? (
+                      <Loader2 className="h-3 w-3 mr-1 animate-spin motion-reduce:animate-none" />
+                    ) : (
+                      <Eye className="h-3 w-3 mr-1" aria-hidden="true" />
+                    )}
+                    {t('challenges:hints.coachViewSolution', {
+                      defaultValue: 'View Reference Solution (0 XP)',
+                    })}
+                  </Button>
+                )}
+            </div>
+          </div>
+
+          {revealedHints.length > 0 && (
+            <ul className="space-y-1.5">
+              {revealedHints.map((hint, index) => (
+                <li
+                  key={index}
+                  className="text-xs leading-relaxed text-workspace-text bg-workspace-panel border border-workspace-border rounded-md px-3 py-2"
+                >
+                  <span className="font-semibold text-amber-700 dark:text-amber-300 mr-1.5">
+                    #{index + 1}
+                  </span>
+                  {hint}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {hasRevealedSolution && !revealedSolution && (
+            <p className="text-[11px] text-amber-700 dark:text-amber-300">
+              {t('challenges:hints.solutionZeroXpNote')}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Revealed Reference Solution */}
+      {revealedSolution && (
+        <div
+          data-testid="revealed-solution-box"
+          className="border-t border-workspace-border bg-workspace-elevated px-4 py-3 space-y-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Eye className="h-4 w-4 text-[var(--brand-orange-text)]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-workspace-text">
+                {t('challenges:hints.solutionBoxTitle', 'Reference Solution')}
+              </span>
+              <Badge
+                variant="outline"
+                className="text-[10px] border-amber-500/40 text-amber-700 dark:text-amber-300"
+              >
+                0 XP
+              </Badge>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(revealedSolution);
+                  toast.success(t('challenges:success.copied', 'Copied!'));
+                }}
+                className="h-7 text-xs px-2"
+              >
+                <Copy className="h-3 w-3 mr-1" aria-hidden="true" />
+                {t('challenges:hints.copySolution', 'Copy')}
+              </Button>
+              {onApplySolution && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => onApplySolution(revealedSolution)}
+                  className="h-7 text-xs px-2.5 bg-brand-orange text-workspace-background hover:bg-brand-orange/90"
+                >
+                  <Download className="h-3 w-3 mr-1" aria-hidden="true" />
+                  {t('challenges:hints.loadIntoEditor', 'Load into Editor')}
+                </Button>
+              )}
+            </div>
+          </div>
+          <pre className="p-3 rounded-md bg-workspace-background border border-workspace-border text-xs font-mono text-workspace-text overflow-x-auto whitespace-pre-wrap break-words">
+            {revealedSolution}
+          </pre>
+        </div>
+      )}
     </div>
   );
 }

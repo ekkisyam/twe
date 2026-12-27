@@ -158,6 +158,12 @@ export function PlaygroundDesktopLayout({
                 {...omitUndefined({ files: challenge.files })}
                 currentPath={currentVfsPath}
                 onNavigate={(path) => setCurrentVfsPath(path)}
+                executionSnapshotHtml={state.executionHtmlSnapshot}
+                onResetSnapshot={() => state.setExecutionHtmlSnapshot(null)}
+                inspectorMode={
+                  challenge.type === 'PLAYWRIGHT' ? 'playwright' : 'selector'
+                }
+                onElementInspectClick={execution.handleInspectElementClick}
               />
             </TabsContent>
           )}
@@ -217,6 +223,10 @@ export function PlaygroundDesktopLayout({
               }}
               onSubmit={execution.handleSubmit}
               isAuthenticated={Boolean(userId)}
+              onRevealNextHint={execution.handleRevealNextHint}
+              onRequestSolution={() => state.setIsSolutionConfirmOpen(true)}
+              onApplySolution={execution.handleApplySolution}
+              isLoadingSolution={execution.solutionMutation.isPending}
             />
           </div>
         )}

@@ -10,6 +10,7 @@ import {
   PlaygroundDesktopLayout,
   ResetConfirmDialog,
   HintConfirmDialog,
+  SolutionConfirmDialog,
   HintDisplayPanel,
   LoadingOverlay,
   PracticeModeBanner,
@@ -37,6 +38,7 @@ export function ChallengePlayground(props: ChallengePlaygroundProps) {
     handleSubmit,
     confirmReset,
     hintMutation,
+    solutionMutation,
   } = execution;
 
   // Fallback: If layout isn't ready after 5 seconds, force it.
@@ -123,8 +125,10 @@ export function ChallengePlayground(props: ChallengePlaygroundProps) {
         setRevealedHintsCount={state.setRevealedHintsCount}
       />
 
-      {/* Persistent Goal Bar */}
-      <PlaygroundGoalBar description={challenge.description} />
+      {/* Persistent Goal Bar — hidden while Instructions tab is active to save vertical space */}
+      {state.activeTab !== 'instructions' && (
+        <PlaygroundGoalBar description={challenge.description} />
+      )}
 
       {/* Main content - uses Skeleton until ready */}
       <div className="flex-1 overflow-hidden relative flex flex-col">
@@ -169,6 +173,13 @@ export function ChallengePlayground(props: ChallengePlaygroundProps) {
         onOpenChange={state.setIsHintDialogOpen}
         onConfirm={() => hintMutation.mutate()}
         isPending={hintMutation.isPending}
+      />
+
+      <SolutionConfirmDialog
+        open={state.isSolutionConfirmOpen}
+        onOpenChange={state.setIsSolutionConfirmOpen}
+        onConfirm={() => solutionMutation.mutate()}
+        isPending={solutionMutation.isPending}
       />
 
       {state.hintContent && (

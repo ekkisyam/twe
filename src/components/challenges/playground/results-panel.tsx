@@ -13,6 +13,10 @@ interface ResultsPanelProps {
   onRunCode: () => void;
   onSubmit?: () => void;
   isAuthenticated?: boolean;
+  onRevealNextHint?: () => void;
+  onRequestSolution?: () => void;
+  onApplySolution?: (solution: string) => void;
+  isLoadingSolution?: boolean;
 }
 
 export function ResultsPanel({
@@ -21,6 +25,10 @@ export function ResultsPanel({
   onRunCode,
   onSubmit,
   isAuthenticated,
+  onRevealNextHint,
+  onRequestSolution,
+  onApplySolution,
+  isLoadingSolution = false,
 }: ResultsPanelProps) {
   const { t } = useTranslation(['challenges', 'common']);
   const {
@@ -30,7 +38,15 @@ export function ResultsPanel({
     setConsoleLogs,
     testResults,
     isRunning,
+    traceSteps,
+    failedAttempts,
+    revealedHintsCount,
+    revealedSolution,
+    hasRevealedSolution,
   } = state;
+
+  const hints = challenge.hints ?? [];
+  const revealedHints = hints.slice(0, revealedHintsCount);
 
   return (
     <div className="workspace-panel flex h-full flex-col">
@@ -93,9 +109,24 @@ export function ResultsPanel({
               isRunning={isRunning}
               challengeType={challenge.type}
               isCompleted={Boolean(challenge.isCompleted)}
-              xpReward={challenge.xp}
+              xpReward={hasRevealedSolution ? 0 : challenge.xp}
               className="border-0 shadow-none bg-transparent"
-              {...omitUndefined({ onSubmit, isAuthenticated })}
+              traceSteps={traceSteps}
+              failedAttempts={failedAttempts}
+              hintsCount={hints.length}
+              revealedHintsCount={revealedHintsCount}
+              revealedHints={revealedHints}
+              canRevealSolution={Boolean(onRequestSolution)}
+              hasRevealedSolution={hasRevealedSolution}
+              revealedSolution={revealedSolution}
+              isLoadingSolution={isLoadingSolution}
+              {...omitUndefined({
+                onSubmit,
+                isAuthenticated,
+                onRevealNextHint,
+                onRequestSolution,
+                onApplySolution,
+              })}
             />
           </div>
         ) : (

@@ -16,6 +16,7 @@ export interface ExecutionResult {
     assertionCount?: number;
     sourceAnalysis?: SourcePolicyAnalysis;
     runtimeTrace?: RuntimeExecutionTrace;
+    finalHtmlSnapshot?: string;
 }
 
 export interface ExecuteOptions {

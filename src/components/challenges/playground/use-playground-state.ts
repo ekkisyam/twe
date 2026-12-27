@@ -9,6 +9,7 @@ import type {
 } from './types';
 import type { TestResult } from '../test-results';
 import type { LogEntry } from '../console-output';
+import type { FormattedTraceStep } from '@/lib/execution-trace';
 
 export function usePlaygroundState({
     challenge,
@@ -40,6 +41,16 @@ export function usePlaygroundState({
     );
 
     const [revealedHintsCount, setRevealedHintsCount] = useState(0);
+    const [traceSteps, setTraceSteps] = useState<FormattedTraceStep[]>([]);
+    const [executionHtmlSnapshot, setExecutionHtmlSnapshot] = useState<
+        string | null
+    >(null);
+    const [failedAttempts, setFailedAttempts] = useState(0);
+    const [revealedSolution, setRevealedSolution] = useState<string | null>(
+        null,
+    );
+    const [hasRevealedSolution, setHasRevealedSolution] = useState(false);
+    const [isSolutionConfirmOpen, setIsSolutionConfirmOpen] = useState(false);
 
     // Keep this in sync with the playground's responsive CSS without a resize listener.
     const isMobile = useMediaQuery('(max-width: 1023px)');
@@ -81,6 +92,12 @@ export function usePlaygroundState({
         setHintContent(null);
         setHintUsed(initialHintUsed);
         setRevealedHintsCount(0);
+        setTraceSteps([]);
+        setExecutionHtmlSnapshot(null);
+        setFailedAttempts(0);
+        setRevealedSolution(null);
+        setHasRevealedSolution(false);
+        setIsSolutionConfirmOpen(false);
 
         if (challenge.files) {
             setFileContents({ ...challenge.files });
@@ -179,6 +196,18 @@ export function usePlaygroundState({
         setCurrentVfsPath,
         revealedHintsCount,
         setRevealedHintsCount,
+        traceSteps,
+        setTraceSteps,
+        executionHtmlSnapshot,
+        setExecutionHtmlSnapshot,
+        failedAttempts,
+        setFailedAttempts,
+        revealedSolution,
+        setRevealedSolution,
+        hasRevealedSolution,
+        setHasRevealedSolution,
+        isSolutionConfirmOpen,
+        setIsSolutionConfirmOpen,
         isCodeChallenge,
         isSelectorChallenge,
         ...omitUndefined({ extraLibs }),

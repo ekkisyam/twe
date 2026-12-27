@@ -162,10 +162,105 @@ export const INJECTED_SCRIPTS = `
     }
   }
 
+  function escapeLocatorValue(value) {
+    return String(value).replace(/\\\\/g, '\\\\\\\\').replace(/'/g, "\\\\'");
+  }
+
+  function getImplicitRole(el) {
+    const explicit = el.getAttribute && el.getAttribute('role');
+    if (explicit) return explicit.trim().toLowerCase();
+    const tag = el.tagName ? el.tagName.toLowerCase() : '';
+    if (tag === 'button') return 'button';
+    if (tag === 'a' && el.hasAttribute('href')) return 'link';
+    if (/^h[1-6]$/.test(tag)) return 'heading';
+    if (tag === 'textarea') return 'textbox';
+    if (tag === 'select') return 'combobox';
+    if (tag === 'img') return 'img';
+    if (tag === 'li') return 'listitem';
+    if (tag === 'nav') return 'navigation';
+    if (tag === 'main') return 'main';
+    if (tag === 'input') {
+      const type = (el.getAttribute('type') || 'text').toLowerCase();
+      if (type === 'checkbox') return 'checkbox';
+      if (type === 'radio') return 'radio';
+      if (type === 'button' || type === 'submit' || type === 'reset') return 'button';
+      if (type === 'text' || type === 'email' || type === 'password' || type === 'search' || type === 'url' || type === 'tel') return 'textbox';
+    }
+    return '';
+  }
+
+  function getLabelText(el) {
+    if (!el || !el.tagName) return '';
+    if (el.id) {
+      try {
+        const linked = document.querySelector('label[for="' + el.id.replace(/"/g, '\\\\"') + '"]');
+        if (linked && linked.textContent) return linked.textContent.replace(/\\s+/g, ' ').trim();
+      } catch (_err) {}
+    }
+    const parentLabel = el.closest && el.closest('label');
+    if (parentLabel && parentLabel.textContent) {
+      return parentLabel.textContent.replace(/\\s+/g, ' ').trim();
+    }
+    return '';
+  }
+
+  function getAccessibleName(el, tag, labelText) {
+    const ariaLabel = el.getAttribute && el.getAttribute('aria-label');
+    if (ariaLabel && ariaLabel.trim()) return ariaLabel.trim();
+    if (labelText) return labelText;
+    if (tag === 'img') {
+      const alt = el.getAttribute('alt');
+      if (alt && alt.trim()) return alt.trim();
+    }
+    const text = (el.textContent || '').replace(/\\s+/g, ' ').trim();
+    if (text && text.length <= 60) return text;
+    if (text && text.length > 60) return text.slice(0, 57) + '...';
+    return '';
+  }
+
+  function getElementInspectorInfo(el) {
+    const path = getElementPath(el);
+    const tag = el && el.tagName ? el.tagName.toLowerCase() : 'element';
+    const id = el && el.id ? String(el.id) : '';
+    const testId = el && el.getAttribute ? (el.getAttribute('data-testid') || '') : '';
+    const role = el ? getImplicitRole(el) : '';
+    const labelText = el ? getLabelText(el) : '';
+    const placeholder = el && el.getAttribute ? (el.getAttribute('placeholder') || '') : '';
+    const name = el ? getAccessibleName(el, tag, labelText) : '';
+    let suggestedLocator = '';
+
+    if (role && ['button', 'link', 'heading', 'checkbox', 'radio', 'combobox', 'status', 'alert', 'navigation', 'main', 'img'].includes(role)) {
+      if (name && name.length <= 45) {
+        suggestedLocator = "page.getByRole('" + escapeLocatorValue(role) + "', { name: '" + escapeLocatorValue(name) + "' })";
+      } else {
+        suggestedLocator = "page.getByRole('" + escapeLocatorValue(role) + "')";
+      }
+    } else if (labelText && (tag === 'input' || tag === 'textarea' || tag === 'select')) {
+      suggestedLocator = "page.getByLabel('" + escapeLocatorValue(labelText) + "')";
+    } else if (placeholder) {
+      suggestedLocator = "page.getByPlaceholder('" + escapeLocatorValue(placeholder) + "')";
+    } else if (testId) {
+      suggestedLocator = "page.getByTestId('" + escapeLocatorValue(testId) + "')";
+    } else if (name && name.length <= 45) {
+      suggestedLocator = "page.getByText('" + escapeLocatorValue(name) + "')";
+    }
+
+    return {
+      path,
+      tag,
+      role: role || undefined,
+      name: name || undefined,
+      testId: testId || undefined,
+      id: id || undefined,
+      suggestedLocator: suggestedLocator || undefined,
+    };
+  }
+
   // Event Listeners for Iframe Interactions
   document.addEventListener('click', (e) => {
     const path = getElementPath(e.target);
-    window.parent.postMessage({ type: 'elementClick', path }, '*');
+    const inspector = getElementInspectorInfo(e.target);
+    window.parent.postMessage({ type: 'elementClick', path, inspector }, '*');
     
     // Intercept Links for VFS
     const link = e.target.closest('a[href]');
@@ -182,13 +277,14 @@ export const INJECTED_SCRIPTS = `
     if (e.target !== document.body) {
       e.target.classList.add('twe-hover-highlight');
       const path = getElementPath(e.target);
-      window.parent.postMessage({ type: 'elementHover', path }, '*');
+      const inspector = getElementInspectorInfo(e.target);
+      window.parent.postMessage({ type: 'elementHover', path, inspector }, '*');
     }
   });
 
   document.addEventListener('mouseout', (e) => {
     e.target.classList.remove('twe-hover-highlight');
-    window.parent.postMessage({ type: 'elementHover', path: null }, '*');
+    window.parent.postMessage({ type: 'elementHover', path: null, inspector: null }, '*');
   });
 
   document.addEventListener('submit', (e) => {

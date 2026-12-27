@@ -2,6 +2,16 @@ import type { RefObject } from 'react';
 
 export type SelectorType = 'css' | 'xpath';
 
+export interface ElementInspectorInfo {
+    path: string;
+    tag: string;
+    role?: string;
+    name?: string;
+    testId?: string;
+    id?: string;
+    suggestedLocator?: string;
+}
+
 export interface WebComponentPreviewProps {
     htmlContent: string;
     cssContent?: string;
@@ -11,10 +21,14 @@ export interface WebComponentPreviewProps {
     selectorType?: SelectorType;
     targetSelectorType?: SelectorType;
     onElementClick?: (elementPath: string) => void;
+    onElementInspectClick?: (info: ElementInspectorInfo) => void;
     onValidationChange?: (result: {
         isValid: boolean;
         matchCount: number;
     }) => void;
+    executionSnapshotHtml?: string | null;
+    onResetSnapshot?: () => void;
+    inspectorMode?: 'selector' | 'playwright';
     showControls?: boolean;
     height?: string | number;
     className?: string;

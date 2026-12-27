@@ -149,6 +149,12 @@ export function PlaygroundMobileLayout({
                   {...omitUndefined({ files: challenge.files })}
                   currentPath={currentVfsPath}
                   onNavigate={(path) => setCurrentVfsPath(path)}
+                  executionSnapshotHtml={state.executionHtmlSnapshot}
+                  onResetSnapshot={() => state.setExecutionHtmlSnapshot(null)}
+                  inspectorMode={
+                    challenge.type === 'PLAYWRIGHT' ? 'playwright' : 'selector'
+                  }
+                  onElementInspectClick={execution.handleInspectElementClick}
                 />
               </div>
             ) : (
@@ -209,20 +215,6 @@ export function PlaygroundMobileLayout({
                     </SheetContent>
                   </Sheet>
                 )}
-                <Button
-                  size="sm"
-                  onClick={
-                    isCodeChallenge
-                      ? () => void handleRunCode()
-                      : handleValidateSelector
-                  }
-                  disabled={
-                    state.isRunning || (isSelectorChallenge && !state.selector)
-                  }
-                  className="min-h-9 rounded-md bg-brand-orange px-3 text-sm font-medium text-workspace-background hover:bg-brand-orange/90"
-                >
-                  {state.isRunning ? 'RUNNING…' : t('common:actions.run')}
-                </Button>
               </div>
             </div>
 
@@ -269,6 +261,10 @@ export function PlaygroundMobileLayout({
                   }
                   onSubmit={execution.handleSubmit}
                   isAuthenticated={Boolean(userId)}
+                  onRevealNextHint={execution.handleRevealNextHint}
+                  onRequestSolution={() => state.setIsSolutionConfirmOpen(true)}
+                  onApplySolution={execution.handleApplySolution}
+                  isLoadingSolution={execution.solutionMutation.isPending}
                 />
               </div>
             )}

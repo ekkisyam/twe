@@ -1,4 +1,13 @@
-import { Lock, Eye, Code2, Minus, Plus, MousePointerClick } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+    Lock,
+    Eye,
+    Code2,
+    Minus,
+    Plus,
+    MousePointerClick,
+    RotateCcw,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +23,8 @@ interface PreviewHeaderProps {
     handleZoomIn: () => void;
     handleZoomOut: () => void;
     showControls?: boolean;
+    isSnapshotActive?: boolean;
+    onResetSnapshot?: () => void;
 }
 
 export function PreviewHeader({
@@ -26,7 +37,10 @@ export function PreviewHeader({
     handleZoomIn,
     handleZoomOut,
     showControls,
+    isSnapshotActive = false,
+    onResetSnapshot,
 }: PreviewHeaderProps) {
+    const { t } = useTranslation(['challenges']);
     const previewUrl = files
         ? `testingwithekki.local${currentPath || '/index.html'}`
         : targetElementId
@@ -65,7 +79,7 @@ export function PreviewHeader({
                         type="button"
                         onClick={() => setViewMode('preview')}
                         className={cn(
-                            'p-1 rounded transition-colors',
+                            'inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors whitespace-nowrap',
                             viewMode === 'preview'
                                 ? 'bg-primary text-primary-foreground shadow-sm'
                                 : 'text-muted-foreground hover:text-foreground hover:bg-muted',
@@ -74,13 +88,14 @@ export function PreviewHeader({
                         aria-label="Visual Preview"
                         aria-pressed={viewMode === 'preview'}
                     >
-                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t('challenges:playground.previewVisualLabel', 'Preview')}</span>
                     </button>
                     <button
                         type="button"
                         onClick={() => setViewMode('source')}
                         className={cn(
-                            'p-1 rounded transition-colors',
+                            'inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors whitespace-nowrap',
                             viewMode === 'source'
                                 ? 'bg-primary text-primary-foreground shadow-sm'
                                 : 'text-muted-foreground hover:text-foreground hover:bg-muted',
@@ -89,9 +104,36 @@ export function PreviewHeader({
                         aria-label="View Source"
                         aria-pressed={viewMode === 'source'}
                     >
-                        <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t('challenges:playground.previewHtmlLabel', 'HTML')}</span>
                     </button>
                 </div>
+
+                {/* Snapshot Badge */}
+                {isSnapshotActive && viewMode === 'preview' && (
+                    <div className="flex items-center gap-1 shrink-0">
+                        <Badge
+                            variant="secondary"
+                            data-testid="preview-snapshot-badge"
+                            className="h-6 shrink-0 whitespace-nowrap px-2 text-[11px] font-medium bg-brand-success/15 text-brand-success border-brand-success/30"
+                        >
+                            {t('challenges:playground.afterRunBadge', 'After Run')}
+                        </Badge>
+                        {onResetSnapshot && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
+                                onClick={onResetSnapshot}
+                                title={t('challenges:playground.resetPreview', 'Reset Preview')}
+                                aria-label={t('challenges:playground.resetPreview', 'Reset Preview')}
+                            >
+                                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                            </Button>
+                        )}
+                    </div>
+                )}
 
                 {/* Inspect Mode Badge */}
                 {showControls && viewMode === 'preview' && (

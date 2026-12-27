@@ -125,7 +125,15 @@
     "shimDescriptionTS": "Berjalan di simulator berbasis browser. API browser standar tersedia, tetapi modul spesifik Node.js (fs, path, dll.) tidak tersedia.",
     "submitWithXp": "Kirim (+{{xp}} XP)",
     "signInToSaveXp": "Masuk & Simpan (+{{xp}} XP)",
-    "completePractice": "Selesaikan Latihan"
+    "completePractice": "Selesaikan Latihan",
+    "previewVisualLabel": "Preview",
+    "previewHtmlLabel": "HTML",
+    "afterRunBadge": "Setelah Run",
+    "resetPreview": "Reset Preview",
+    "inspectPlaywrightPrompt": "Arahkan kursor ke elemen untuk melihat locator Playwright",
+    "clickToCopyLocator": "Klik untuk salin",
+    "locatorCopied": "Tersalin: {{locator}}",
+    "executionTraceTitle": "Langkah yang Dijalankan"
   },
   "success": {
     "title": "Tantangan Selesai!",
@@ -167,7 +175,18 @@
     "revealNext": "Buka Tips Berikutnya",
     "noneAvailable": "Tidak ada tips khusus untuk tantangan ini.",
     "unlockPrereq": "Buka semua tips terlebih dahulu untuk menggunakan bantuan AI.",
-    "penalty": "-50% XP"
+    "penalty": "-50% XP",
+    "coachStuckTitle": "Lagi mentok? Coba langkah ini dulu.",
+    "coachRevealTip": "Buka Tips {{current}}/{{total}} (Gratis)",
+    "coachViewSolution": "Lihat Referensi Solusi (0 XP)",
+    "solutionConfirmTitle": "Lihat Referensi Solusi?",
+    "solutionConfirmDescription": "Referensi solusi membantu kamu memahami pola yang benar dan lanjut ke soal berikutnya saat benar-benar mentok.",
+    "solutionConfirmAction": "Tampilkan Solusi (0 XP)",
+    "solutionBoxTitle": "Referensi Solusi",
+    "copySolution": "Salin",
+    "loadIntoEditor": "Masukkan ke Editor",
+    "solutionLoaded": "Solusi dimuat ke editor.",
+    "solutionZeroXpNote": "Membuka solusi membuat XP tantangan ini menjadi 0."
   },
   "types": {
     "css_selector": "Selektor CSS",

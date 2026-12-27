@@ -391,13 +391,19 @@ export function PlaygroundHeader({
                       </div>
                     </Button>
 
-                    {revealedHintsCount < (challenge.hints?.length || 0) && (
+                    {!userId ? (
                       <p className="text-[10px] text-muted-foreground px-3 mt-1 italic">
-                        {t(
-                          'challenges:hints.unlockPrereq',
-                          'Reveal all tips first to unlock AI help.',
-                        )}
+                        {t('challenges:hints.loginRequired')}
                       </p>
+                    ) : (
+                      revealedHintsCount < (challenge.hints?.length || 0) && (
+                        <p className="text-[10px] text-muted-foreground px-3 mt-1 italic">
+                          {t(
+                            'challenges:hints.unlockPrereq',
+                            'Reveal all tips first to unlock AI help.',
+                          )}
+                        </p>
+                      )
                     )}
                   </div>
                 </>

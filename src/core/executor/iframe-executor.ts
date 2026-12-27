@@ -114,6 +114,80 @@ function createInteractionSequenceObserver(
   };
 }
 
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(String(key)) ?? null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(String(key));
+    },
+    setItem(key: string, value: string) {
+      store.set(String(key), String(value));
+    },
+  };
+}
+
+function captureDomSnapshot(doc: Document | null): string | undefined {
+  if (!doc?.body) return undefined;
+
+  const clone = doc.body.cloneNode(true) as HTMLElement;
+
+  const originalInputs = doc.body.querySelectorAll('input');
+  const clonedInputs = clone.querySelectorAll('input');
+  originalInputs.forEach((orig, index) => {
+    const cloned = clonedInputs[index];
+    if (!cloned) return;
+    const type = (orig.getAttribute('type') ?? orig.type ?? 'text').toLowerCase();
+    if (type === 'checkbox' || type === 'radio') {
+      if (orig.checked) {
+        cloned.setAttribute('checked', '');
+      } else {
+        cloned.removeAttribute('checked');
+      }
+    } else if (type !== 'file' && type !== 'password') {
+      cloned.setAttribute('value', orig.value);
+    }
+  });
+
+  const originalTextareas = doc.body.querySelectorAll('textarea');
+  const clonedTextareas = clone.querySelectorAll('textarea');
+  originalTextareas.forEach((orig, index) => {
+    const cloned = clonedTextareas[index];
+    if (!cloned) return;
+    cloned.textContent = orig.value;
+  });
+
+  const originalSelects = doc.body.querySelectorAll('select');
+  const clonedSelects = clone.querySelectorAll('select');
+  originalSelects.forEach((orig, index) => {
+    const cloned = clonedSelects[index];
+    if (!cloned) return;
+    Array.from(orig.options).forEach((option, optionIndex) => {
+      const clonedOption = cloned.options[optionIndex];
+      if (!clonedOption) return;
+      if (option.selected) {
+        clonedOption.setAttribute('selected', '');
+      } else {
+        clonedOption.removeAttribute('selected');
+      }
+    });
+  });
+
+  clone.querySelectorAll('script').forEach((script) => script.remove());
+  return clone.innerHTML;
+}
+
 /**
  * Executes Playwright-style code in a sandboxed iframe
  */
@@ -269,20 +343,27 @@ export async function executePlaywrightCode(
               throw new Error('Could not access iframe document');
             }
 
-            // In Playwright tests, localStorage/sessionStorage should be empty at the start of a run
-            // to ensure isolation. Since all challenges share the same origin, we clear manually.
-            // We also initialize __APP_STATE__ for E2E app state that persists across VFS navigations.
+            // Isolate localStorage/sessionStorage per run using in-memory stubs.
+            // Because an about:blank iframe with allow-same-origin shares the
+            // host origin, calling .clear() directly wipes the host app's theme,
+            // layout, and changelog preferences on every Run.
             try {
               if (iframe.contentWindow) {
-                iframe.contentWindow.localStorage?.clear();
-                iframe.contentWindow.sessionStorage?.clear();
                 const win = iframe.contentWindow;
+                Object.defineProperty(win, 'localStorage', {
+                  configurable: true,
+                  value: createMemoryStorage(),
+                });
+                Object.defineProperty(win, 'sessionStorage', {
+                  configurable: true,
+                  value: createMemoryStorage(),
+                });
                 win.__MOCK_ROUTES__ = [];
                 // In-memory state that persists across VFS navigations within a single execution run
                 win.__APP_STATE__ = {};
               }
             } catch (e) {
-              console.warn('Failed to clear storage:', e);
+              console.warn('Failed to isolate iframe storage:', e);
             }
 
             // Set up the HTML content
@@ -587,6 +668,8 @@ export async function executePlaywrightCode(
             
             const executionTime = Date.now() - startTime;
 
+            const finalHtmlSnapshot = captureDomSnapshot(iframeDoc);
+
             // Check for soft failures
             const softFailures = getTestResults().filter((r) => !r.passed);
             const firstSoftFailure = softFailures[0];
@@ -599,7 +682,7 @@ export async function executePlaywrightCode(
                 error: firstSoftFailure.message, // Return first error
                 logs,
                 assertionCount: getAssertionCount(),
-                ...omitUndefined({ sourceAnalysis, runtimeTrace }),
+                ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
               });
               return;
             }
@@ -615,7 +698,7 @@ export async function executePlaywrightCode(
                 ...omitUndefined({ error: interactionValidation.error }),
                 logs,
                 assertionCount: getAssertionCount(),
-                ...omitUndefined({ sourceAnalysis, runtimeTrace }),
+                ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
               });
               return;
             }
@@ -632,7 +715,7 @@ export async function executePlaywrightCode(
                   ...omitUndefined({ error: stateValidation.error }),
                   logs,
                   assertionCount: getAssertionCount(),
-                  ...omitUndefined({ sourceAnalysis, runtimeTrace }),
+                  ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
                 });
                 return;
               }
@@ -646,10 +729,11 @@ export async function executePlaywrightCode(
               returnValue,
               logs,
               assertionCount: getAssertionCount(),
-              ...omitUndefined({ sourceAnalysis, runtimeTrace }),
+              ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
             });
           } catch (error) {
             const executionTime = Date.now() - startTime;
+            const finalHtmlSnapshot = captureDomSnapshot(iframe.contentDocument);
             cleanup();
 
             const errorMessage = formatError(error);
@@ -659,7 +743,7 @@ export async function executePlaywrightCode(
               executionTime,
               error: errorMessage,
               logs,
-              ...omitUndefined({ sourceAnalysis, runtimeTrace }),
+              ...omitUndefined({ sourceAnalysis, runtimeTrace, finalHtmlSnapshot }),
             });
           }
         };

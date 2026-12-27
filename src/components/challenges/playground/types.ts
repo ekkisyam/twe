@@ -3,6 +3,7 @@ import type { LogEntry } from '../console-output';
 import type { TFunction } from 'i18next';
 import type { TypeDefinition } from '@/core/type-generator';
 import type { ChallengeValidationDefinition } from '@/lib/content.types';
+import type { FormattedTraceStep } from '@/lib/execution-trace';
 
 export type ChallengeType =
     | 'JAVASCRIPT'
@@ -73,6 +74,7 @@ export interface ChallengePlaygroundProps {
         passed: boolean;
         testResults: TestResult[];
         executionTime?: number;
+        revealedSolution?: boolean;
     }) => void;
     userId?: string;
     className?: string;
@@ -129,6 +131,18 @@ export interface PlaygroundState {
     setCurrentVfsPath: (path: string) => void;
     revealedHintsCount: number;
     setRevealedHintsCount: (count: number) => void;
+    traceSteps: FormattedTraceStep[];
+    setTraceSteps: (steps: FormattedTraceStep[]) => void;
+    executionHtmlSnapshot: string | null;
+    setExecutionHtmlSnapshot: (html: string | null) => void;
+    failedAttempts: number;
+    setFailedAttempts: (count: number | ((prev: number) => number)) => void;
+    revealedSolution: string | null;
+    setRevealedSolution: (solution: string | null) => void;
+    hasRevealedSolution: boolean;
+    setHasRevealedSolution: (revealed: boolean) => void;
+    isSolutionConfirmOpen: boolean;
+    setIsSolutionConfirmOpen: (open: boolean) => void;
 
     // Derived
     isCodeChallenge: boolean;

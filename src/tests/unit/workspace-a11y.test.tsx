@@ -34,7 +34,11 @@ const mockExecution: ChallengeExecution = {
   handleSelectFile: mock(),
   handleCloseFile: mock(),
   handlePreviewValidation: mock(),
+  handleInspectElementClick: mock(),
+  handleRevealNextHint: mock(),
+  handleApplySolution: mock(),
   hintMutation: { isPending: false, mutate: mock() },
+  solutionMutation: { isPending: false, mutate: mock() },
 };
 
 const selectorChallenge = createChallenge({
@@ -235,6 +239,7 @@ describe('Issue #268: Practice workspace a11y, landmarks, and Learn previews', (
       zoom: 100,
       setZoom: mock(),
       hoveredElement: null,
+      hoveredInspector: null,
       viewMode: 'preview',
       setViewMode: mock(),
       isFullscreen: false,

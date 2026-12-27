@@ -1,15 +1,47 @@
 import { useState, useEffect, useCallback } from 'react';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { HIGHLIGHT_STYLES, INJECTED_SCRIPTS } from './constants';
 import type {
+    ElementInspectorInfo,
     WebComponentPreviewProps,
     ViewMode,
 } from './types';
 
 type PreviewMessage =
-    | { type: 'elementClick'; path: string }
-    | { type: 'elementHover'; path: string }
+    | { type: 'elementClick'; path: string; inspector?: ElementInspectorInfo }
+    | {
+          type: 'elementHover';
+          path: string | null;
+          inspector?: ElementInspectorInfo | null;
+      }
     | { type: 'validationResult'; isValid: boolean; matchCount: number }
     | { type: 'vfsNavigate'; path: string };
+
+function isElementInspectorInfo(value: unknown): value is ElementInspectorInfo {
+    if (typeof value !== 'object' || value === null) return false;
+    if (!('path' in value) || typeof value.path !== 'string') return false;
+    if (!('tag' in value) || typeof value.tag !== 'string') return false;
+    if ('role' in value && value.role !== undefined && typeof value.role !== 'string') {
+        return false;
+    }
+    if ('name' in value && value.name !== undefined && typeof value.name !== 'string') {
+        return false;
+    }
+    if ('testId' in value && value.testId !== undefined && typeof value.testId !== 'string') {
+        return false;
+    }
+    if ('id' in value && value.id !== undefined && typeof value.id !== 'string') {
+        return false;
+    }
+    if (
+        'suggestedLocator' in value &&
+        value.suggestedLocator !== undefined &&
+        typeof value.suggestedLocator !== 'string'
+    ) {
+        return false;
+    }
+    return true;
+}
 
 function isPreviewMessage(value: unknown): value is PreviewMessage {
     if (typeof value !== 'object' || value === null || !('type' in value)) {
@@ -28,8 +60,29 @@ function isPreviewMessage(value: unknown): value is PreviewMessage {
         );
     }
 
+    if (type === 'elementHover') {
+        const hasValidPath =
+            'path' in value &&
+            (typeof value.path === 'string' || value.path === null);
+        const hasValidInspector =
+            !('inspector' in value) ||
+            value.inspector === null ||
+            value.inspector === undefined ||
+            isElementInspectorInfo(value.inspector);
+        return hasValidPath && hasValidInspector;
+    }
+
+    if (type === 'elementClick') {
+        const hasValidPath = 'path' in value && typeof value.path === 'string';
+        const hasValidInspector =
+            !('inspector' in value) ||
+            value.inspector === undefined ||
+            isElementInspectorInfo(value.inspector);
+        return hasValidPath && hasValidInspector;
+    }
+
     return (
-        (type === 'elementClick' || type === 'elementHover' || type === 'vfsNavigate') &&
+        type === 'vfsNavigate' &&
         'path' in value &&
         typeof value.path === 'string'
     );
@@ -47,15 +100,21 @@ export function usePreviewState(
         userSelector,
         selectorType = 'css',
         onElementClick,
+        onElementInspectClick,
         onValidationChange,
         onNavigate,
         targetSelectorType = 'css',
+        executionSnapshotHtml,
     } = props;
 
     const [zoom, setZoom] = useState(100);
     const [hoveredElement, setHoveredElement] = useState<string | null>(null);
+    const [hoveredInspector, setHoveredInspector] =
+        useState<ElementInspectorInfo | null>(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [viewMode, setViewMode] = useState<ViewMode>('preview');
+
+    const activeHtml = executionSnapshotHtml ?? htmlContent;
 
     // Generate the full HTML document for the iframe
     const getFullIframeDocument = useCallback(() => {
@@ -80,7 +139,7 @@ export function usePreviewState(
         </style>
       </head>
       <body>
-        ${htmlContent}
+        ${activeHtml}
         <script>${INJECTED_SCRIPTS}</script>
         <script>
           // Initial highlight of target element
@@ -101,7 +160,7 @@ export function usePreviewState(
       </body>
       </html>
     `;
-    }, [htmlContent, cssContent, targetElementId, targetSelector]);
+    }, [activeHtml, cssContent, targetElementId, targetSelector]);
 
     // Effect: Update iframe content when the preview document changes. The
     // iframe stays mounted while source mode is shown, so switching modes
@@ -132,9 +191,24 @@ export function usePreviewState(
             switch (data.type) {
                 case 'elementClick':
                     onElementClick?.(data.path);
+                    if (data.inspector) {
+                        onElementInspectClick?.({
+                            path: data.inspector.path,
+                            tag: data.inspector.tag,
+                            ...omitUndefined({
+                                role: data.inspector.role,
+                                name: data.inspector.name,
+                                testId: data.inspector.testId,
+                                id: data.inspector.id,
+                                suggestedLocator:
+                                    data.inspector.suggestedLocator,
+                            }),
+                        });
+                    }
                     break;
                 case 'elementHover':
                     setHoveredElement(data.path);
+                    setHoveredInspector(data.inspector ?? null);
                     break;
                 case 'validationResult':
                     onValidationChange?.({
@@ -150,7 +224,7 @@ export function usePreviewState(
 
         window.addEventListener('message', handleMessage);
         return () => window.removeEventListener('message', handleMessage);
-    }, [onElementClick, onValidationChange, onNavigate]);
+    }, [onElementClick, onElementInspectClick, onValidationChange, onNavigate, iframeRef]);
 
     // Effect: Highlight user's selector matches
     useEffect(() => {
@@ -183,6 +257,7 @@ export function usePreviewState(
         zoom,
         setZoom,
         hoveredElement,
+        hoveredInspector,
         viewMode,
         setViewMode,
         isFullscreen,
