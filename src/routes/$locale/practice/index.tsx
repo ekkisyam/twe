@@ -212,7 +212,8 @@ export function ChallengesPage() {
     q ||
       tier ||
       difficulty ||
-      hideCompleted ||
+      searchParams.hideCompleted !== undefined ||
+      searchParams.view !== undefined ||
       (searchParams.track && searchParams.track !== 'all'),
   );
   const activeMode: 'sprints' | 'drills' =
@@ -375,6 +376,7 @@ export function ChallengesPage() {
                   tier: undefined,
                   difficulty: undefined,
                   hideCompleted: undefined,
+                  view: undefined,
                 })
               }
               className={cn(
@@ -396,7 +398,7 @@ export function ChallengesPage() {
               type="button"
               data-testid="practice-mode-drills"
               aria-pressed={activeMode === 'drills'}
-              onClick={() => updateSearch({ mode: 'drills' })}
+              onClick={() => updateSearch({ mode: 'drills', sprint: undefined })}
               className={cn(
                 'inline-flex min-h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 activeMode === 'drills'

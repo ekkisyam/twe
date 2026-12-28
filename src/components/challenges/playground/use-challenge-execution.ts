@@ -14,6 +14,7 @@ import { markGuestSprintTicketCompleted } from '@/lib/sprint-progress';
 import { storage } from '@/lib/storage-adapter';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
+import { cancelPendingEditorSaves } from '../editor/use-editor-persistence';
 import type { ElementInspectorInfo } from '../preview/types';
 import type { ChallengePlaygroundProps, PlaygroundState } from './types';
 import type { TestResult } from '../test-results';
@@ -555,9 +556,14 @@ export function useChallengeExecution(
               ]
             : [storageKey];
 
+        const uniqueStorageKeys = [...new Set(storageKeys)];
+        cancelPendingEditorSaves(uniqueStorageKeys);
+
         await Promise.all(
-            [...new Set(storageKeys)].map((key) => storage.removeItem(key)),
+            uniqueStorageKeys.map((key) => storage.removeItem(key)),
         );
+
+        cancelPendingEditorSaves(uniqueStorageKeys);
 
         setCode(challenge.starterCode);
         if (challenge.files) {

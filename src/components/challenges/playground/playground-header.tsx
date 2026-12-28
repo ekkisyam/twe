@@ -185,7 +185,7 @@ export function PlaygroundHeader({
       <div className="flex items-center gap-1.5 md:gap-2.5 flex-shrink-0">
         {sprint && challenge.sprintTickets && challenge.sprintTickets.length > 0 && (
           <nav
-            aria-label={t('challenges:sprint.workspace.ticketSwitcher', 'Sprint 1 tickets')}
+            aria-label={sprint.sprintTitle}
             className="hidden xl:flex items-center border border-workspace-border rounded-md p-0.5 bg-workspace-elevated"
           >
             {challenge.sprintTickets.map((item) => {
@@ -196,7 +196,7 @@ export function PlaygroundHeader({
                   item.isCompleted,
                   guestCompletedSlugs,
                 ) || (isCurrent && hasPassed);
-              const shortNum = item.ticketKey.replace(/^TME-/, '');
+              const shortNum = item.ticketKey.replace(/^[A-Z]+-/, '');
               return (
                 <Link
                   key={item.slug}

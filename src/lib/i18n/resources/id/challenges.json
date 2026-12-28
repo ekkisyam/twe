@@ -16,7 +16,7 @@
   "library": {
     "eyebrow": "LATIHAN",
     "headline": "Latih kemampuanmu lewat tantangan nyata.",
-    "description": "Kerjakan tantangan Practice berdasarkan topik, atau buka pelajaran Learn kalau kamu membutuhkan konteks tambahan.",
+    "description": "Kerjakan sprint QA nyata, automate manual test case, atau latih fundamental selector, JS/TS, dan Playwright di Skill Drills.",
     "discoveryLabel": "Temukan Practice",
     "showingCount": "{{count}} tantangan",
     "completedByCount": "{{count}} selesai",

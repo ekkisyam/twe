@@ -1,6 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
 import { storage } from '@/lib/storage-adapter';
 
+const pendingSaveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+/** Cancel any queued debounced storage saves for the given editor keys. */
+export function cancelPendingEditorSaves(keys: readonly string[]): void {
+    for (const key of keys) {
+        const timer = pendingSaveTimers.get(key);
+        if (timer !== undefined) {
+            clearTimeout(timer);
+            pendingSaveTimers.delete(key);
+        }
+    }
+}
+
 export function useEditorPersistence(
     storageKey: string | undefined,
     initialCode: string,
@@ -73,10 +86,21 @@ export function useEditorPersistence(
     // Auto-save to storage with debounce
     useEffect(() => {
         if (storageKey && isStorageLoaded) {
+            const previousTimer = pendingSaveTimers.get(storageKey);
+            if (previousTimer !== undefined) {
+                clearTimeout(previousTimer);
+            }
             const debounceTimer = setTimeout(() => {
+                pendingSaveTimers.delete(storageKey);
                 void storage.setItem(storageKey, code);
             }, 500);
-            return () => clearTimeout(debounceTimer);
+            pendingSaveTimers.set(storageKey, debounceTimer);
+            return () => {
+                clearTimeout(debounceTimer);
+                if (pendingSaveTimers.get(storageKey) === debounceTimer) {
+                    pendingSaveTimers.delete(storageKey);
+                }
+            };
         }
         return undefined;
     }, [code, storageKey, isStorageLoaded]);

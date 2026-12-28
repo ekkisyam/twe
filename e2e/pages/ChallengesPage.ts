@@ -37,7 +37,10 @@ export class ChallengesPage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.runButton = page.getByRole('button', { name: 'Run' });
-    this.submitButton = page.getByRole('button', { name: 'Submit' });
+    this.submitButton = page.getByRole('button', {
+      name: 'Submit',
+      exact: true,
+    });
     this.editor = page.locator('.monaco-editor').first();
     this.selectorInput = page.locator('input[type="text"]'); // Specific enough for now in that context
     this.testSelectorButton = page.getByRole('button', {
@@ -57,6 +60,11 @@ export class ChallengesPage extends BasePage {
 
   async gotoList(locale: string = 'en') {
     await this.goto(`/${locale}/practice`);
+    await this.waitForHydration();
+  }
+
+  async gotoDrills(locale: string = 'en') {
+    await this.goto(`/${locale}/practice?mode=drills`);
     await this.waitForHydration();
   }
 

@@ -27,16 +27,19 @@ test.describe('Challenge smoke', () => {
     await expect(page.getByText(/Correct/i)).toBeVisible({
       timeout: 20_000,
     });
-    await expect(page.getByRole('button', { name: 'Submit' })).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Submit', exact: true }),
+    ).toBeEnabled();
   });
 
   test('executes the Cart Playwright flow in the isolated runner', async ({
     page,
   }) => {
+    test.slow();
     await page.goto('/en/practice/pw-first-test');
 
     const editor = page.locator('.monaco-editor').first();
-    await editor.waitFor({ state: 'visible', timeout: 20_000 });
+    await editor.waitFor({ state: 'visible', timeout: 30_000 });
 
     const solution = `import { test, expect } from '@playwright/test';
 

@@ -67,13 +67,11 @@ test.describe('Consecutive client-side navigations (Issue #263)', () => {
     await expect(page.locator('#practice-title')).toBeVisible();
     await expect(page.getByTestId('practice-library')).toBeVisible();
 
-    // /en/practice -> /en/practice/$slug
-    const challengeLink = page
-      .locator('a[href*="/en/practice/css-selector-101-id-class"]')
-      .first();
+    // /en/practice -> /en/practice/$slug (default Real QA Sprints view)
+    const challengeLink = page.getByTestId('sprint-ticket-row-tme-101');
     await expect(challengeLink).toBeVisible();
     await challengeLink.click();
-    await expect(page).toHaveURL(/\/en\/practice\/css-selector-101-id-class$/);
+    await expect(page).toHaveURL(/\/en\/practice\/sprint1-tme-101-cart-triage$/);
     await expect(page.locator('.workspace-shell')).toBeVisible({
       timeout: 20_000,
     });

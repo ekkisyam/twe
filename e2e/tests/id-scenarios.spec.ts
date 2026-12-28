@@ -48,6 +48,7 @@ test.describe('Indonesian (ID) Locale Scenarios', () => {
       page.locator('a[href*="/id/practice/"]').first(),
     ).toBeVisible();
 
+    await page.getByTestId('practice-mode-drills').click();
     await page.getByRole('tab', { name: /Selektor/ }).click();
     await expect(page.getByRole('tab', { name: /Selektor/ })).toBeVisible();
     await expect(page.getByText('Kuasai Selektor CSS dan XPath')).toBeVisible();

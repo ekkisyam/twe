@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { storage } from '@/lib/storage-adapter';
-import { useEditorPersistence } from '@/components/challenges/editor/use-editor-persistence';
+import {
+  cancelPendingEditorSaves,
+  useEditorPersistence,
+} from '@/components/challenges/editor/use-editor-persistence';
 
 describe('useEditorPersistence guest draft migration', () => {
   const store = new Map<string, string>();
@@ -86,5 +89,27 @@ describe('useEditorPersistence guest draft migration', () => {
     expect(store.get('challenge-pw-first-test')).toBe(
       'const guestAttempt = true;',
     );
+  });
+
+  it('cancels a pending debounced save so stale code is not written after reset', async () => {
+    const key = 'challenge-reset-race-test';
+    const { result } = renderHook(() =>
+      useEditorPersistence(key, 'const starter = true;'),
+    );
+
+    await waitFor(() => {
+      expect(result.current.isStorageLoaded).toBe(true);
+    });
+
+    act(() => {
+      result.current.setCode('// RESET_SENTINEL');
+    });
+
+    cancelPendingEditorSaves([key]);
+    await storage.removeItem(key);
+
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    expect(store.has(key)).toBe(false);
   });
 });

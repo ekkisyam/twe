@@ -341,7 +341,7 @@ describe('ChallengesPage', () => {
         tags: ['sprint-1'],
         sprint: {
           sprintId: 'tokomeerkat-sprint-1',
-          sprintTitle: 'TokoMeerkat Release v1.4.3',
+          sprintTitle: 'TokoMeerkat Storefront',
           releaseVersion: 'v1.4.3',
           ticketKey: 'TME-101',
           ticketOrder: 1,
@@ -395,6 +395,7 @@ describe('ChallengesPage', () => {
       return { data: { success: true, data: withSprintTicket } };
     });
 
+    globalThis.mockSearchParams = {};
     await renderPage();
     expect(screen.getByTestId('sprint-release-queue')).toBeTruthy();
     expect(screen.getByTestId('sprint-switcher')).toBeTruthy();
@@ -419,7 +420,7 @@ describe('ChallengesPage', () => {
     cleanup();
     await renderPage();
     expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
-    expect(screen.getAllByTestId('challenge-library-grid').length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('challenge-library-list').length).toBeGreaterThan(0);
 
     cleanup();
     globalThis.mockSearchParams = {
@@ -431,5 +432,25 @@ describe('ChallengesPage', () => {
     await renderPage();
     expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
     expect(screen.getByText('CSS Selector Master')).toBeTruthy();
+
+    cleanup();
+    globalThis.mockSearchParams = { view: 'grid' };
+    await renderPage();
+    expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
+    expect(screen.getAllByTestId('challenge-library-grid').length).toBeGreaterThan(0);
+
+    cleanup();
+    globalThis.mockSearchParams = { hideCompleted: false };
+    await renderPage();
+    expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
+    expect(screen.getAllByTestId('challenge-library-list').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByTestId('practice-mode-sprints'));
+    expect(globalThis.mockSearchParams.view).toBeUndefined();
+    expect(globalThis.mockSearchParams.hideCompleted).toBeUndefined();
+
+    cleanup();
+    await renderPage();
+    expect(screen.getByTestId('sprint-release-queue')).toBeTruthy();
   });
 });

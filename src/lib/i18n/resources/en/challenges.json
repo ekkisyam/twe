@@ -16,7 +16,7 @@
     "library": {
     "eyebrow": "PRACTICE",
     "headline": "Practice what you know.",
-    "description": "Work through standalone practice challenges by topic, or open Learn when you want more context.",
+    "description": "Triage real QA sprints, automate manual test cases, or drill standalone selector, JS/TS, and Playwright fundamentals.",
     "discoveryLabel": "Practice discovery",
     "showingCount": "{{count}} challenges",
     "completedByCount": "{{count}} solved",

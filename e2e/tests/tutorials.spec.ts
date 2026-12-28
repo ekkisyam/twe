@@ -209,7 +209,9 @@ test.describe('Tutorials', () => {
       'Latihan',
     );
     await expect(
-      page.locator('a[href*="/id/practice/js-fundamentals-boss"]'),
+      page
+        .getByTestId('related-practice-links')
+        .locator('a[href*="/id/practice/js-fundamentals-boss"]'),
     ).toBeVisible();
     await expect(page.getByTestId('lesson-status')).toBeVisible();
   });
