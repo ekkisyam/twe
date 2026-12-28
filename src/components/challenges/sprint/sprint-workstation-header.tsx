@@ -1,29 +1,32 @@
 import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
-  Check,
   CheckCircle2,
   Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
   Play,
+  RotateCw,
   ShieldCheck,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { localeParams, localeSlugParams, LocaleRoutes } from '@/lib/navigation';
-import {
-  getGuestCompletedSprintSlugs,
-  isSprintTicketCompleted,
-} from '@/lib/sprint-progress';
+import { localeParams, LocaleRoutes } from '@/lib/navigation';
+import { omitUndefined } from '@/lib/omit-undefined';
+import { getGuestCompletedSprintSlugs } from '@/lib/sprint-progress';
 import { cn } from '@/lib/utils';
 import type { Challenge } from '../playground/types';
+import { SprintTicketSwitcher } from './sprint-ticket-switcher';
 
-interface SprintWorkstationHeaderProps {
+export interface SprintWorkstationHeaderProps {
   challenge: Challenge;
   locale: string;
   isRunning: boolean;
   hasPassed: boolean;
   hasFailedRun: boolean;
+  briefOpen: boolean;
+  onToggleBrief: () => void;
   onRunCode: () => void;
   onSubmit: () => void;
 }
@@ -34,6 +37,8 @@ export function SprintWorkstationHeader({
   isRunning,
   hasPassed,
   hasFailedRun,
+  briefOpen,
+  onToggleBrief,
   onRunCode,
   onSubmit,
 }: SprintWorkstationHeaderProps) {
@@ -48,9 +53,16 @@ export function SprintWorkstationHeader({
   if (!sprint) return null;
 
   const isVerified = hasPassed || Boolean(challenge.isCompleted);
-  const runLabel = challenge.verificationGate
-    ? t('challenges:sprint.workstation.runCiGate', 'Run CI Gate')
-    : t('challenges:sprint.workstation.runPlaywright', 'Run Playwright');
+  const runLabel = hasPassed
+    ? t('challenges:sprint.workstation.rerunPlaywright', 'Re-run')
+    : challenge.verificationGate
+      ? t('challenges:sprint.workstation.runCiGate', 'Run CI Gate')
+      : t('challenges:sprint.workstation.runPlaywright', 'Run Playwright');
+
+  const toggleBriefLabel = t(
+    'challenges:sprint.workstation.toggleBrief',
+    'Toggle Incident Brief',
+  );
 
   const statusPill = isRunning
     ? {
@@ -75,10 +87,10 @@ export function SprintWorkstationHeader({
   return (
     <header
       data-testid="sprint-workstation-header"
-      className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-workspace-border bg-workspace-panel px-3 text-workspace-text"
+      className="flex h-12 shrink-0 items-center justify-between gap-2.5 border-b border-workspace-border bg-workspace-panel px-3 text-workspace-text"
     >
-      {/* Left: Back link, Ticket Key, Title, CI Status Pill */}
-      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+      {/* Left: Release Hub link, Brief toggle, Always-visible 5-Ticket Switcher, Ticket Title */}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <Link
           to={LocaleRoutes.practice}
           params={localeParams(locale)}
@@ -93,63 +105,60 @@ export function SprintWorkstationHeader({
           </span>
         </Link>
 
+        <button
+          type="button"
+          data-testid="toggle-brief-btn"
+          aria-pressed={briefOpen}
+          aria-label={toggleBriefLabel}
+          title={`${toggleBriefLabel} (Ctrl/⌘+B)`}
+          onClick={onToggleBrief}
+          className={cn(
+            'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm border px-2 font-mono text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange',
+            briefOpen
+              ? 'border-brand-orange/40 bg-workspace-elevated text-workspace-text'
+              : 'border-workspace-border bg-transparent text-workspace-muted hover:bg-workspace-elevated hover:text-workspace-text',
+          )}
+        >
+          {briefOpen ? (
+            <PanelLeftClose className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
+          ) : (
+            <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          <span className="hidden whitespace-nowrap xl:inline">
+            {t('challenges:sprint.workstation.briefShort', 'Brief')}
+          </span>
+        </button>
+
         <span className="h-4 w-px shrink-0 bg-workspace-border" aria-hidden="true" />
 
-        <span className="shrink-0 font-mono text-xs font-semibold text-brand-orange">
-          {sprint.ticketKey}
-        </span>
+        <SprintTicketSwitcher
+          sprint={sprint}
+          currentSlug={challenge.slug}
+          tickets={challenge.sprintTickets ?? []}
+          {...omitUndefined({
+            prevChallenge: challenge.prevChallenge,
+            nextChallenge: challenge.nextChallenge,
+          })}
+          locale={locale}
+          hasPassed={hasPassed}
+          guestCompletedSlugs={guestSlugs}
+        />
 
-        <h1 className="min-w-0 truncate text-sm font-semibold tracking-tight text-workspace-text">
+        <h1 className="min-w-0 truncate text-[13px] font-semibold tracking-tight text-workspace-text">
           {challenge.title}
         </h1>
+      </div>
 
+      {/* Right: CI Status Pill + State-Driven Run & Approve QA Gate CTAs */}
+      <div className="flex shrink-0 items-center gap-2">
         <span
           className={cn(
-            'hidden shrink-0 items-center rounded-sm border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] lg:inline-flex',
+            'hidden shrink-0 items-center rounded-sm border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] xl:inline-flex',
             statusPill.className,
           )}
         >
           {statusPill.label}
         </span>
-      </div>
-
-      {/* Right: Ticket Stepper + Run + Approve QA Gate */}
-      <div className="flex shrink-0 items-center gap-2">
-        {challenge.sprintTickets && challenge.sprintTickets.length > 0 && (
-          <nav
-            aria-label={sprint.sprintTitle}
-            className="hidden items-center rounded-sm border border-workspace-border bg-[#171918] p-0.5 xl:flex"
-          >
-            {challenge.sprintTickets.map((item) => {
-              const isCurrent = item.slug === challenge.slug;
-              const isDone =
-                isSprintTicketCompleted(item.slug, item.isCompleted, guestSlugs) ||
-                (isCurrent && hasPassed);
-              const shortNum = item.ticketKey.replace(/^[A-Z]+-/, '');
-
-              return (
-                <Link
-                  key={item.slug}
-                  to={LocaleRoutes.practiceDetail}
-                  params={localeSlugParams(locale, item.slug)}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  title={`${item.ticketKey}: ${item.title}`}
-                  className={cn(
-                    'inline-flex h-6 items-center gap-1 rounded-[3px] px-2 font-mono text-[10px] tabular-nums transition-colors',
-                    isCurrent
-                      ? 'bg-workspace-elevated font-semibold text-workspace-text'
-                      : 'text-workspace-muted hover:text-workspace-text',
-                  )}
-                >
-                  {isDone && (
-                    <Check className="h-2.5 w-2.5 text-brand-success" aria-hidden="true" />
-                  )}
-                  <span>{shortNum}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        )}
 
         <Button
           type="button"
@@ -157,14 +166,24 @@ export function SprintWorkstationHeader({
           onClick={onRunCode}
           disabled={isRunning}
           aria-busy={isRunning}
-          className="h-8 gap-1.5 rounded-sm bg-brand-orange px-3 font-mono text-xs font-medium text-white hover:bg-brand-orange/90"
+          className={cn(
+            'h-8 gap-1.5 rounded-sm px-3 font-mono text-xs font-medium transition-colors',
+            hasPassed
+              ? 'border border-workspace-border bg-workspace-elevated text-workspace-text hover:bg-workspace-border/60'
+              : 'bg-brand-orange text-white hover:bg-brand-orange/90',
+          )}
         >
           {isRunning ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            <Loader2
+              className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          ) : hasPassed ? (
+            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
             <Play className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          <span>{runLabel}</span>
+          <span className="whitespace-nowrap">{runLabel}</span>
         </Button>
 
         <Button
@@ -173,9 +192,9 @@ export function SprintWorkstationHeader({
           disabled={!hasPassed}
           onClick={onSubmit}
           className={cn(
-            'h-8 gap-1.5 rounded-sm px-3 font-mono text-xs font-medium',
+            'h-8 gap-1.5 rounded-sm px-3 font-mono text-xs font-medium transition-colors',
             hasPassed
-              ? 'bg-brand-success text-white hover:bg-brand-success/90'
+              ? 'bg-brand-success text-white shadow-xs hover:bg-brand-success/90'
               : 'border border-workspace-border bg-workspace-elevated text-workspace-muted',
           )}
         >
@@ -184,7 +203,9 @@ export function SprintWorkstationHeader({
           ) : (
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          <span>{t('challenges:sprint.workstation.approveGate', 'Approve QA Gate')}</span>
+          <span className="whitespace-nowrap">
+            {t('challenges:sprint.workstation.approveGate', 'Approve QA Gate')}
+          </span>
         </Button>
       </div>
     </header>

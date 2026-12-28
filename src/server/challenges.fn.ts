@@ -16,6 +16,7 @@ import {
 } from './content-catalog.server';
 import { mergeChallengeCatalogOverlay } from '@/lib/catalog-overlays';
 import type { ChallengeListResponse } from '@/lib/catalog.types';
+import type { SprintTicketNavItem } from '@/lib/content.types';
 import {
   practiceDetailNotFoundFailure,
   practiceDetailOperationalFailure,
@@ -271,15 +272,7 @@ export const getChallenge = createServerFn({ method: 'GET' })
       const currentSprintId = challengeContent.sprint?.sprintId;
       let nextChallenge: (typeof allChallenges)[number] | null = null;
       let prevChallenge: (typeof allChallenges)[number] | null = null;
-      let sprintTickets:
-        | Array<{
-            slug: string;
-            ticketKey: string;
-            ticketOrder: number;
-            title: string;
-            isCompleted: boolean;
-          }>
-        | undefined;
+      let sprintTickets: SprintTicketNavItem[] | undefined;
 
       if (currentSprintId) {
         const sprintItems = allChallenges
@@ -339,6 +332,10 @@ export const getChallenge = createServerFn({ method: 'GET' })
           ticketOrder: item.sprint?.ticketOrder ?? item.order,
           title: item.title,
           isCompleted: completedSlugs.has(item.slug),
+          ...omitUndefined({
+            ticketType: item.sprint?.ticketType,
+            severity: item.sprint?.severity,
+          }),
         }));
       } else {
         const currentOrder = challengeContent.order;

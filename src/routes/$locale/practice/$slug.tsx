@@ -368,10 +368,12 @@ function ChallengeDetailPage() {
                 }
               : challenge.sprint
                 ? () => {
+                    const sprintId = challenge.sprint?.sprintId;
                     setShowSuccessDialog(false);
                     void navigate({
                       to: '/$locale/practice',
                       params: { locale },
+                      ...(sprintId ? { search: { sprint: sprintId } } : {}),
                     });
                   }
                 : undefined,

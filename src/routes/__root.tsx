@@ -236,19 +236,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <ThemeProvider {...(forcedTheme ? { forcedTheme } : {})}>
             {children}
           </ThemeProvider>
-          {import.meta.env.DEV && (
-            <TanStackDevtools
-              config={{
-                position: 'bottom-right',
-              }}
-              plugins={[
-                {
-                  name: 'Tanstack Router',
-                  render: <TanStackRouterDevtoolsPanel />,
-                },
-              ]}
-            />
-          )}
         </QueryClientProvider>
         <Scripts />
       </body>
@@ -311,6 +298,19 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         {!isChallengeDetail && <Footer />}
         <Toaster position="top-right" theme="system" closeButton />
       </div>
+      {import.meta.env.DEV && !isChallengeDetail && (
+        <TanStackDevtools
+          config={{
+            position: 'bottom-right',
+          }}
+          plugins={[
+            {
+              name: 'Tanstack Router',
+              render: <TanStackRouterDevtoolsPanel />,
+            },
+          ]}
+        />
+      )}
     </>
   );
 }

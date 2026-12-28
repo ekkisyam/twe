@@ -186,7 +186,10 @@
     "copySolution": "Copy",
     "loadIntoEditor": "Load into Editor",
     "solutionLoaded": "Solution loaded into editor.",
-    "solutionZeroXpNote": "Revealing the solution sets XP for this challenge to 0."
+    "solutionZeroXpNote": "Revealing the solution sets XP for this challenge to 0.",
+    "showSolution": "View reference patch",
+    "solutionTitle": "Reference patch",
+    "applySolution": "Apply"
   },
   "types": {
     "css_selector": "CSS Selector",
@@ -388,7 +391,55 @@
         "trace": "Step Trace",
         "network": "Network",
         "console": "Console"
-      }
+      },
+      "briefShort": "Brief",
+      "tipsShort": "Tips",
+      "artifacts": "Artifacts",
+      "openFile": "Open {{file}}",
+      "switcherHeading": "Sprint tickets",
+      "switcherProgress": "{{completed}}/{{total}} green",
+      "currentTicket": "Current",
+      "openReleaseHub": "Release {{version}} Hub & Sign-Off",
+      "prevTicket": "Previous ticket",
+      "nextTicket": "Next ticket",
+      "rerunPlaywright": "Re-run",
+      "nextTicketShort": "Next {{key}}",
+      "signoffShort": "Release Sign-Off",
+      "acceptanceProgress": "{{done}}/{{total}}",
+      "copyBranch": "Copy branch name",
+      "branchCopied": "Branch copied"
+    },
+    "ide": {
+      "sourceMenu": "Source",
+      "artifactsGroup": "Artifacts",
+      "appHtmlGroup": "App HTML",
+      "toggleWrap": "Toggle word wrap",
+      "closeTab": "Close {{file}}",
+      "readOnlyBanner": "Read-only app source — inspect DOM & attributes"
+    },
+    "dock": {
+      "assertionsSummary": "{{passed}}/{{total}} assertions",
+      "stepsSummary": "{{passed}}/{{total}} steps",
+      "requestsSummary": "{{count}} req",
+      "inspectAllSteps": "Inspect all {{count}} steps",
+      "jumpToTrace": "Jump to Step Trace",
+      "pendingChecks": "Pending checks",
+      "runShortcutHint": "Ctrl/⌘ + Enter to run",
+      "failingStep": "Failing step",
+      "verifiedAssertions": "Verified assertions",
+      "networkMethod": "Method",
+      "networkStatus": "Status",
+      "networkPath": "Path",
+      "networkSource": "Source",
+      "networkPayload": "Payload",
+      "copy": "Copy",
+      "dismiss": "Dismiss"
+    },
+    "preview": {
+      "liveMode": "Live",
+      "exitSnapshot": "Exit post-run snapshot and return to live preview",
+      "pickingHint": "Pick Locator active — hover and click an element to copy its locator",
+      "routeTooltip": "{{url}} (route: {{route}})"
     },
     "gate": {
       "title": "CI Verification Gate",
@@ -425,5 +476,12 @@
       "shareX": "Share on X",
       "shareText": "Completed {{sprintTitle}} ({{version}}) QA Simulation on TestingWithEkki: {{completed}}/{{total}} verification gates green."
     }
+  },
+  "console": {
+    "emptyTitle": "Console output will appear here",
+    "emptyHint": "Use console.log() to debug your code",
+    "entryCount_one": "{{count}} entry",
+    "entryCount_other": "{{count}} entries",
+    "clear": "Clear"
   }
 }

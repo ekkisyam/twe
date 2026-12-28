@@ -433,6 +433,8 @@ export interface SprintTicketNavItem {
   ticketOrder: number;
   title: string;
   isCompleted: boolean;
+  ticketType?: SprintTicketType;
+  severity?: SprintTicketSeverity;
 }
 
 /**

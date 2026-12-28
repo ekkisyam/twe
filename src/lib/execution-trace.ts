@@ -22,6 +22,8 @@ const PASSIVE_LOCATOR_METHODS = new Set<string>([
   'nth',
 ]);
 
+const PAGE_ASSERTION_MATCHERS = new Set<string>(['toHaveURL', 'toHaveTitle']);
+
 function quoteString(value: string): string {
   return `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
 }
@@ -112,7 +114,9 @@ export function formatRuntimeTraceSteps(
     const prefix = assertion.soft ? 'expect.soft' : 'expect';
     const target = assertion.locator
       ? formatLocatorEvidence(assertion.locator)
-      : 'value';
+      : PAGE_ASSERTION_MATCHERS.has(assertion.matcher)
+        ? 'page'
+        : 'value';
     const args = (assertion.arguments ?? []).map(formatArgument).join(', ');
 
     steps.push({

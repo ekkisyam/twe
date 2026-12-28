@@ -16,6 +16,7 @@ import { omitUndefined } from '@/lib/omit-undefined';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
 import { cancelPendingEditorSaves } from '../editor/use-editor-persistence';
 import type { ElementInspectorInfo } from '../preview/types';
+import { getInitialOpenFiles, getInitialVfsPath } from './use-playground-state';
 import type { ChallengePlaygroundProps, PlaygroundState } from './types';
 import type { TestResult } from '../test-results';
 import type { SelectorType } from '../selector-input';
@@ -124,9 +125,10 @@ export function useChallengeExecution(
 
     // Run code for Playwright/JS challenges
     const handleRunCode = useCallback(async () => {
-        const needsHtmlRun =
+        const needsHtmlRun = Boolean(
             (challenge.htmlContent || challenge.files) &&
-            challenge.type !== 'JAVASCRIPT';
+                challenge.type !== 'JAVASCRIPT',
+        );
 
         if (!isCodeChallenge) return;
 
@@ -143,6 +145,7 @@ export function useChallengeExecution(
         state.setTraceSteps([]);
         state.setNetworkLogs([]);
         state.setVerificationGateSummary(null);
+        state.setLastTestNames([]);
 
         await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -177,8 +180,12 @@ export function useChallengeExecution(
                     code: preloadCode + '\n' + codeToRun,
                     gate: challenge.verificationGate,
                     baseHtml: initialHtml,
-                    ...omitUndefined({ baseFiles: challenge.files }),
-                    onNavigate: (path) => setCurrentVfsPath(path),
+                    ...omitUndefined({
+                        baseFiles: challenge.files,
+                        onNavigate: needsHtmlRun
+                            ? undefined
+                            : (path: string) => setCurrentVfsPath(path),
+                    }),
                     executeOptions: {
                         timeout: 8000,
                         ...omitUndefined({
@@ -204,10 +211,20 @@ export function useChallengeExecution(
                 state.setNetworkLogs(
                     gateOutput.primaryResult.networkLogs ?? [],
                 );
+                const hasSnapshot = Boolean(
+                    needsHtmlRun && gateOutput.snapshotHtml,
+                );
                 state.setExecutionHtmlSnapshot(
-                    needsHtmlRun && gateOutput.snapshotHtml
-                        ? gateOutput.snapshotHtml
-                        : null,
+                    hasSnapshot ? (gateOutput.snapshotHtml ?? null) : null,
+                );
+                state.setExecutionSnapshotUrl(
+                    hasSnapshot ? (gateOutput.snapshotUrl ?? null) : null,
+                );
+                state.setExecutionSnapshotStageId(
+                    hasSnapshot ? (gateOutput.snapshotStageId ?? null) : null,
+                );
+                state.setLastTestNames(
+                    gateOutput.primaryResult.testNames ?? [],
                 );
 
                 const mappedResults: TestResult[] = gateOutput.summary.stages.map(
@@ -267,10 +284,12 @@ export function useChallengeExecution(
                         validation: challenge.validation,
                         interactionSequence:
                             challenge.validation?.interactionSequence,
+                        onNavigate: needsHtmlRun
+                            ? undefined
+                            : (path: string) => setCurrentVfsPath(path),
                     }),
                     strictMode: challenge.type === 'PLAYWRIGHT',
                     cssContent: sharedCssContent,
-                    onNavigate: (path) => setCurrentVfsPath(path),
                     isTypeScript:
                         challenge.type === 'TYPESCRIPT' ||
                         challenge.type === 'PLAYWRIGHT',
@@ -279,11 +298,17 @@ export function useChallengeExecution(
 
             state.setTraceSteps(formatRuntimeTraceSteps(result.runtimeTrace));
             state.setNetworkLogs(result.networkLogs ?? []);
-            state.setExecutionHtmlSnapshot(
-                needsHtmlRun && result.finalHtmlSnapshot
-                    ? result.finalHtmlSnapshot
-                    : null,
+            const hasSnapshot = Boolean(
+                needsHtmlRun && result.finalHtmlSnapshot,
             );
+            state.setExecutionHtmlSnapshot(
+                hasSnapshot ? (result.finalHtmlSnapshot ?? null) : null,
+            );
+            state.setExecutionSnapshotUrl(
+                hasSnapshot ? (result.finalUrl ?? null) : null,
+            );
+            state.setExecutionSnapshotStageId(null);
+            state.setLastTestNames(result.testNames ?? []);
 
             const grading = validateChallengeExecution(
                 result,
@@ -386,6 +411,10 @@ export function useChallengeExecution(
                 );
             }
         } catch (error) {
+            state.setExecutionHtmlSnapshot(null);
+            state.setExecutionSnapshotUrl(null);
+            state.setExecutionSnapshotStageId(null);
+            state.setLastTestNames([]);
             setTestResults([
                 {
                     id: 'error',
@@ -408,7 +437,11 @@ export function useChallengeExecution(
         isCodeChallenge,
         state.isMobile,
         state.setTraceSteps,
+        state.setNetworkLogs,
         state.setExecutionHtmlSnapshot,
+        state.setExecutionSnapshotUrl,
+        state.setExecutionSnapshotStageId,
+        state.setLastTestNames,
         state.setFailedAttempts,
         state.setVerificationGateSummary,
         setCurrentVfsPath,
@@ -571,7 +604,7 @@ export function useChallengeExecution(
             const firstFile = Object.keys(challenge.files)[0];
             const editableFiles =
                 challenge.editableFiles ?? (firstFile ? [firstFile] : []);
-            setOpenFiles([...editableFiles]);
+            setOpenFiles(getInitialOpenFiles(challenge));
             setSelectedFile(editableFiles[0] ?? '');
         }
         setSelector('');
@@ -579,7 +612,13 @@ export function useChallengeExecution(
         setHasPassed(false);
         setPreviewValidation(null);
         state.setTraceSteps([]);
+        state.setNetworkLogs([]);
         state.setExecutionHtmlSnapshot(null);
+        state.setExecutionSnapshotUrl(null);
+        state.setExecutionSnapshotStageId(null);
+        state.setLastTestNames([]);
+        state.setVerificationGateSummary(null);
+        setCurrentVfsPath(getInitialVfsPath(challenge));
         state.setFailedAttempts(0);
         setResetCount((prev) => prev + 1);
         setIsResetConfirmOpen(false);
@@ -592,7 +631,13 @@ export function useChallengeExecution(
         setHasPassed,
         setPreviewValidation,
         state.setTraceSteps,
+        state.setNetworkLogs,
         state.setExecutionHtmlSnapshot,
+        state.setExecutionSnapshotUrl,
+        state.setExecutionSnapshotStageId,
+        state.setLastTestNames,
+        state.setVerificationGateSummary,
+        setCurrentVfsPath,
         state.setFailedAttempts,
         setResetCount,
         setFileContents,
@@ -775,6 +820,8 @@ export function useChallengeExecution(
                 setCode(nextCode);
             }
             state.setExecutionHtmlSnapshot(null);
+            state.setExecutionSnapshotUrl(null);
+            state.setExecutionSnapshotStageId(null);
             toast.success(
                 t('challenges:hints.solutionLoaded', 'Solution loaded'),
             );
@@ -789,6 +836,8 @@ export function useChallengeExecution(
             handleFileChange,
             setCode,
             state.setExecutionHtmlSnapshot,
+            state.setExecutionSnapshotUrl,
+            state.setExecutionSnapshotStageId,
             t,
         ],
     );

@@ -44,6 +44,8 @@ export interface VerificationGateRunOutput {
   summary: VerificationGateSummary;
   primaryResult: ExecutionResult;
   snapshotHtml?: string;
+  snapshotUrl?: string;
+  snapshotStageId?: string;
 }
 
 const NON_TEST_FAILURE_PATTERNS = [
@@ -259,9 +261,34 @@ export async function runVerificationGate({
       logs: [],
     };
 
-  const passStageIndex =
-    preferredPassIndex >= 0 ? preferredPassIndex : executionResults.length - 1;
-  const snapshotHtml = executionResults[passStageIndex]?.finalHtmlSnapshot;
+  let lastPassIndex = -1;
+  for (let index = gate.stages.length - 1; index >= 0; index -= 1) {
+    if (gate.stages[index]?.expectedOutcome === 'pass') {
+      lastPassIndex = index;
+      break;
+    }
+  }
+
+  const snapshotStageIndex =
+    gate.mode === 'resilience_ab'
+      ? firstFailedIndex >= 0
+        ? firstFailedIndex
+        : lastPassIndex >= 0
+          ? lastPassIndex
+          : executionResults.length - 1
+      : preferredPassIndex >= 0 && preferredPassIndex < executionResults.length
+        ? preferredPassIndex
+        : firstFailedIndex >= 0
+          ? firstFailedIndex
+          : executionResults.length - 1;
+
+  const snapshotResult =
+    snapshotStageIndex >= 0 ? executionResults[snapshotStageIndex] : undefined;
+  const snapshotStage =
+    snapshotStageIndex >= 0 ? gate.stages[snapshotStageIndex] : undefined;
+  const snapshotHtml = snapshotResult?.finalHtmlSnapshot;
+  const snapshotUrl = snapshotResult?.finalUrl;
+  const snapshotStageId = snapshotStage?.id;
 
   return {
     summary: {
@@ -271,6 +298,6 @@ export async function runVerificationGate({
       stages: stageResults,
     },
     primaryResult,
-    ...omitUndefined({ snapshotHtml }),
+    ...omitUndefined({ snapshotHtml, snapshotUrl, snapshotStageId }),
   };
 }

@@ -11,6 +11,9 @@ export interface CodeEditorProps {
     readOnly?: boolean;
     height?: string | number;
     showMinimap?: boolean;
+    fontSize?: number;
+    compactGutter?: boolean;
+    wordWrap?: 'on' | 'off';
     className?: string;
     extraLibs?: { content: string; filePath?: string }[];
 }

@@ -2,6 +2,14 @@ import type { RefObject } from 'react';
 
 export type SelectorType = 'css' | 'xpath';
 
+export type PreviewChromeVariant = 'default' | 'workstation';
+
+export interface PreviewEnvironmentOption {
+    id: string;
+    label: string;
+    tone?: 'buggy' | 'fixed' | 'neutral';
+}
+
 export interface ElementInspectorInfo {
     path: string;
     tag: string;
@@ -37,11 +45,12 @@ export interface WebComponentPreviewProps {
     currentPath?: string;
     onNavigate?: (path: string) => void;
     displayUrl?: string;
-    environmentOptions?: Array<{
-        id: string;
-        label: string;
-        tone?: 'buggy' | 'fixed' | 'neutral';
-    }>;
+    resolvedVfsPath?: string;
+    chromeVariant?: PreviewChromeVariant;
+    pickedLocator?: string | null;
+    onCopyPickedLocator?: () => void;
+    onDismissPickedLocator?: () => void;
+    environmentOptions?: PreviewEnvironmentOption[];
     activeEnvironmentId?: string;
     onEnvironmentChange?: (environmentId: string) => void;
     interactivePickerToggle?: boolean;

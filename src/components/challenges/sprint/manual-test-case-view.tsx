@@ -64,57 +64,71 @@ export function ManualTestCaseView({
   const completedSteps = checkedSteps.size;
   const totalSteps = manualTestCase.steps.length;
 
+  const allStepsDone = totalSteps > 0 && completedSteps === totalSteps;
+
   return (
-    <div data-testid="manual-test-case-view" className="py-5 space-y-4">
-      {/* TestRail / Qase Spec Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-workspace-muted">
-            <ClipboardCheck className="h-3.5 w-3.5 text-[var(--brand-orange-text)]" aria-hidden="true" />
-            {t('challenges:sprint.manualCase.heading')}
-          </span>
-          <span className="font-mono text-[11px] font-semibold text-workspace-text">
-            {manualTestCase.caseId}
-          </span>
-          <span
-            className={cn(
-              'inline-flex items-center rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em]',
-              getPriorityBadgeClass(manualTestCase.priority),
+    <div data-testid="manual-test-case-view" className="py-3.5 space-y-3">
+      {/* TestRail / Qase Spec Header (2-row compact hierarchy) */}
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <ClipboardCheck
+              className="h-3.5 w-3.5 shrink-0 text-[var(--brand-orange-text)]"
+              aria-hidden="true"
+            />
+            <span className="font-mono text-xs font-semibold text-workspace-text">
+              {manualTestCase.caseId}
+            </span>
+            <span
+              className={cn(
+                'inline-flex shrink-0 items-center rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none tracking-[0.06em]',
+                getPriorityBadgeClass(manualTestCase.priority),
+              )}
+            >
+              {manualTestCase.priority}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              data-testid="manual-tc-progress"
+              className={cn(
+                'inline-flex items-center rounded-sm border px-1.5 py-0.5 font-mono text-[10px] tabular-nums leading-none',
+                allStepsDone
+                  ? 'border-brand-success/40 bg-brand-success/15 text-[#8ee6bf]'
+                  : 'border-workspace-border bg-workspace-elevated text-workspace-muted',
+              )}
+            >
+              {t('challenges:sprint.manualCase.progress', {
+                done: completedSteps,
+                total: totalSteps,
+              })}
+            </span>
+            {!hideBrowserCta && (
+              <button
+                type="button"
+                onClick={onOpenBrowser}
+                className="inline-flex items-center gap-1 rounded-sm font-mono text-[11px] font-medium text-[var(--brand-orange-text)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              >
+                {t('challenges:sprint.workspace.openBrowser')}
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </button>
             )}
-          >
-            {manualTestCase.priority}
-          </span>
-          <span className="font-mono text-[10px] text-workspace-muted">
-            {manualTestCase.suite}
-          </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span
-            data-testid="manual-tc-progress"
-            className="font-mono text-[10px] tabular-nums text-workspace-muted"
-          >
-            {t('challenges:sprint.manualCase.progress', {
-              done: completedSteps,
-              total: totalSteps,
-            })}
+        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[10px] text-workspace-muted">
+          <span className="uppercase tracking-[0.12em]">
+            {t('challenges:sprint.manualCase.heading')}
           </span>
-          {!hideBrowserCta && (
-            <button
-              type="button"
-              onClick={onOpenBrowser}
-              className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--brand-orange-text)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-sm"
-            >
-              {t('challenges:sprint.workspace.openBrowser')}
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+          <span aria-hidden="true">·</span>
+          <span>{manualTestCase.suite}</span>
+        </p>
       </div>
 
       {/* Preconditions */}
       {manualTestCase.preconditions.length > 0 && (
-        <div className="space-y-1.5 rounded-md border border-workspace-border bg-workspace-elevated/40 px-3.5 py-3">
+        <div className="space-y-1.5 rounded-md border border-workspace-border bg-workspace-elevated/40 px-3 py-2.5">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-workspace-muted">
             {t('challenges:sprint.manualCase.preconditions')}
           </p>

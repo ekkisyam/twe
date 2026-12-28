@@ -15,6 +15,7 @@ import { ResultsPanel } from './results-panel';
 import { FileExplorer } from '../file-explorer';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
 import { demoteInstructionHeadings } from './playground-desktop-layout';
+import { getInitialVfsPath } from './use-playground-state';
 import type { Challenge, PlaygroundState } from './types';
 import type { SelectorType } from '../selector-input';
 import type { ChallengeExecution } from './use-challenge-execution';
@@ -64,7 +65,17 @@ export function PlaygroundMobileLayout({
     challenge,
     currentVfsPath,
     activeStageId,
+    {
+      active: Boolean(state.executionHtmlSnapshot),
+      url: state.executionSnapshotUrl,
+      stageId: state.executionSnapshotStageId,
+    },
   );
+  const clearExecutionSnapshot = () => {
+    state.setExecutionHtmlSnapshot(null);
+    state.setExecutionSnapshotUrl(null);
+    state.setExecutionSnapshotStageId(null);
+  };
   const hasHtml = !!(challenge.htmlContent || challenge.files);
   const activeMode =
     activeTab === 'preview' || activeTab === 'code'
@@ -123,6 +134,11 @@ export function PlaygroundMobileLayout({
                 revealedHintsCount={state.revealedHintsCount}
                 onRevealNextHint={execution.handleRevealNextHint}
                 onOpenBrowser={() => setActiveTab('preview')}
+                activeFilePath={state.selectedFile}
+                onOpenArtifact={(path) => {
+                  handleSelectFile(path);
+                  setActiveTab('code');
+                }}
               />
             ) : (
               <>
@@ -158,12 +174,13 @@ export function PlaygroundMobileLayout({
                     userSelector: isSelectorChallenge ? selector : undefined,
                     files: previewConfig.files,
                     displayUrl: previewConfig.displayUrl,
+                    resolvedVfsPath: previewConfig.resolvedVfsPath,
                     environmentOptions: previewConfig.environmentOptions,
                     activeEnvironmentId: previewConfig.activeEnvironmentId,
                     onEnvironmentChange: previewConfig.environmentOptions
                       ? (envId: string) => {
                           setActiveStageId(envId);
-                          state.setExecutionHtmlSnapshot(null);
+                          clearExecutionSnapshot();
                         }
                       : undefined,
                   })}
@@ -178,9 +195,16 @@ export function PlaygroundMobileLayout({
                   height="100%"
                   iframeRef={previewIframeRef}
                   currentPath={currentVfsPath}
-                  onNavigate={(path) => setCurrentVfsPath(path)}
+                  onNavigate={(path) => {
+                    clearExecutionSnapshot();
+                    setCurrentVfsPath(path);
+                  }}
+                  onReloadPreview={() => {
+                    clearExecutionSnapshot();
+                    setCurrentVfsPath(getInitialVfsPath(challenge));
+                  }}
                   executionSnapshotHtml={state.executionHtmlSnapshot}
-                  onResetSnapshot={() => state.setExecutionHtmlSnapshot(null)}
+                  onResetSnapshot={clearExecutionSnapshot}
                   inspectorMode={
                     challenge.type === 'PLAYWRIGHT' ? 'playwright' : 'selector'
                   }
@@ -225,7 +249,10 @@ export function PlaygroundMobileLayout({
                     </SheetTrigger>
                     <SheetContent
                       side="bottom"
-                      className="h-[70vh] rounded-t-xl border-workspace-border bg-workspace-panel p-0 text-workspace-text"
+                      className={cn(
+                        'h-[70vh] rounded-t-xl border-workspace-border bg-workspace-panel p-0 text-workspace-text',
+                        isCodeChallenge && 'technical-surface',
+                      )}
                     >
                       <div className="mx-auto mt-2 mb-2 h-1.5 w-12 rounded-full bg-workspace-border" />
                       <div className="border-b border-workspace-border px-5 py-3 text-sm font-medium">

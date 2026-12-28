@@ -115,4 +115,58 @@ describe('execution-trace formatter', () => {
       },
     ]);
   });
+
+  it('formats page-level assertions (toHaveURL, toHaveTitle) with expect(page) and keeps plain assertions as expect(value)', () => {
+    const trace: RuntimeExecutionTrace = {
+      methodCalls: [],
+      assertions: [],
+      events: [
+        {
+          type: 'assertion',
+          assertion: {
+            matcher: 'toHaveURL',
+            arguments: ['/app/cart.html'],
+            passed: true,
+          },
+        },
+        {
+          type: 'assertion',
+          assertion: {
+            matcher: 'toHaveTitle',
+            arguments: ['Cart'],
+            passed: true,
+          },
+        },
+        {
+          type: 'assertion',
+          assertion: {
+            matcher: 'toBe',
+            arguments: [2],
+            passed: true,
+          },
+        },
+      ],
+    };
+
+    expect(formatRuntimeTraceSteps(trace)).toEqual([
+      {
+        id: 'trace-0',
+        kind: 'assertion',
+        label: "expect(page).toHaveURL('/app/cart.html')",
+        passed: true,
+      },
+      {
+        id: 'trace-1',
+        kind: 'assertion',
+        label: "expect(page).toHaveTitle('Cart')",
+        passed: true,
+      },
+      {
+        id: 'trace-2',
+        kind: 'assertion',
+        label: 'expect(value).toBe(2)',
+        passed: true,
+      },
+    ]);
+  });
 });

@@ -186,7 +186,10 @@
     "copySolution": "Salin",
     "loadIntoEditor": "Masukkan ke Editor",
     "solutionLoaded": "Solusi dimuat ke editor.",
-    "solutionZeroXpNote": "Membuka solusi membuat XP tantangan ini menjadi 0."
+    "solutionZeroXpNote": "Membuka solusi membuat XP tantangan ini menjadi 0.",
+    "showSolution": "Lihat referensi patch",
+    "solutionTitle": "Referensi patch",
+    "applySolution": "Terapkan"
   },
   "types": {
     "css_selector": "Selektor CSS",
@@ -388,7 +391,55 @@
         "trace": "Step Trace",
         "network": "Network",
         "console": "Console"
-      }
+      },
+      "briefShort": "Brief",
+      "tipsShort": "Tips",
+      "artifacts": "Artefak",
+      "openFile": "Buka {{file}}",
+      "switcherHeading": "Tiket sprint",
+      "switcherProgress": "{{completed}}/{{total}} hijau",
+      "currentTicket": "Aktif",
+      "openReleaseHub": "Hub Rilis {{version}} & Sign-Off",
+      "prevTicket": "Tiket sebelumnya",
+      "nextTicket": "Tiket berikutnya",
+      "rerunPlaywright": "Jalankan Ulang",
+      "nextTicketShort": "Lanjut {{key}}",
+      "signoffShort": "Sign-Off Rilis",
+      "acceptanceProgress": "{{done}}/{{total}}",
+      "copyBranch": "Salin nama branch",
+      "branchCopied": "Branch tersalin"
+    },
+    "ide": {
+      "sourceMenu": "Sumber",
+      "artifactsGroup": "Artefak",
+      "appHtmlGroup": "HTML Aplikasi",
+      "toggleWrap": "Aktifkan/matikan word wrap",
+      "closeTab": "Tutup {{file}}",
+      "readOnlyBanner": "Source aplikasi read-only — inspeksi DOM & atribut"
+    },
+    "dock": {
+      "assertionsSummary": "{{passed}}/{{total}} assertion",
+      "stepsSummary": "{{passed}}/{{total}} langkah",
+      "requestsSummary": "{{count}} req",
+      "inspectAllSteps": "Lihat semua {{count}} langkah",
+      "jumpToTrace": "Buka Step Trace",
+      "pendingChecks": "Check siap dijalankan",
+      "runShortcutHint": "Ctrl/⌘ + Enter untuk menjalankan",
+      "failingStep": "Langkah gagal",
+      "verifiedAssertions": "Assertion terverifikasi",
+      "networkMethod": "Metode",
+      "networkStatus": "Status",
+      "networkPath": "Path",
+      "networkSource": "Sumber",
+      "networkPayload": "Payload",
+      "copy": "Salin",
+      "dismiss": "Tutup"
+    },
+    "preview": {
+      "liveMode": "Live",
+      "exitSnapshot": "Keluar dari snapshot setelah run dan kembali ke preview live",
+      "pickingHint": "Pick Locator aktif — arahkan kursor lalu klik elemen untuk menyalin locator",
+      "routeTooltip": "{{url}} (rute: {{route}})"
     },
     "gate": {
       "title": "CI Verification Gate",
@@ -425,5 +476,12 @@
       "shareX": "Bagikan ke X",
       "shareText": "Selesai simulasi QA {{sprintTitle}} ({{version}}) di TestingWithEkki: {{completed}}/{{total}} verification gate hijau."
     }
+  },
+  "console": {
+    "emptyTitle": "Output console akan muncul di sini",
+    "emptyHint": "Gunakan console.log() untuk debug kode kamu",
+    "entryCount_one": "{{count}} entri",
+    "entryCount_other": "{{count}} entri",
+    "clear": "Bersihkan"
   }
 }

@@ -32,11 +32,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import {
-  getGuestCompletedSprintSlugs,
-  isSprintTicketCompleted,
-} from '@/lib/sprint-progress';
+import { omitUndefined } from '@/lib/omit-undefined';
+import { getGuestCompletedSprintSlugs } from '@/lib/sprint-progress';
 import { localeParams, localeSlugParams, LocaleRoutes } from '@/lib/navigation';
+import { SprintTicketSwitcher } from '../sprint/sprint-ticket-switcher';
 import type { Challenge } from './types';
 
 interface PlaygroundHeaderProps {
@@ -81,21 +80,24 @@ export function PlaygroundHeader({
 
   const sprint = challenge.sprint;
   const backLabel = sprint
-    ? t('challenges:sprint.workspace.backToSprint', 'Sprint 1')
+    ? t('challenges:sprint.workstation.backToRelease', 'Release {{version}}', {
+        version: sprint.releaseVersion,
+      })
     : t('common:actions.backToChallenges');
 
   return (
-    <div className="workspace-panel border-b border-workspace-border px-3 md:px-4 py-2 md:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div className="workspace-panel border-b border-workspace-border px-3 md:px-4 py-2 md:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 min-w-0">
       <div className="flex items-center gap-2 md:gap-3.5 min-w-0 flex-1">
         <Link
           to={LocaleRoutes.practice}
           params={localeParams(locale)}
+          {...(sprint ? { search: { sprint: sprint.sprintId } } : {})}
           aria-label={backLabel}
           title={backLabel}
           className="inline-flex shrink-0 items-center gap-1 rounded-md p-1.5 text-workspace-muted transition-colors hover:bg-workspace-elevated hover:text-workspace-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden text-xs font-medium md:inline">
+          <span className="hidden text-xs font-medium md:inline whitespace-nowrap">
             {backLabel}
           </span>
         </Link>
@@ -182,109 +184,80 @@ export function PlaygroundHeader({
           )}
         </div>
       </div>
-      <div className="flex items-center gap-1.5 md:gap-2.5 flex-shrink-0">
-        {sprint && challenge.sprintTickets && challenge.sprintTickets.length > 0 && (
-          <nav
-            aria-label={sprint.sprintTitle}
-            className="hidden xl:flex items-center border border-workspace-border rounded-md p-0.5 bg-workspace-elevated"
-          >
-            {challenge.sprintTickets.map((item) => {
-              const isCurrent = item.slug === challenge.slug;
-              const isTicketDone =
-                isSprintTicketCompleted(
-                  item.slug,
-                  item.isCompleted,
-                  guestCompletedSlugs,
-                ) || (isCurrent && hasPassed);
-              const shortNum = item.ticketKey.replace(/^[A-Z]+-/, '');
-              return (
-                <Link
-                  key={item.slug}
-                  to={LocaleRoutes.practiceDetail}
-                  params={localeSlugParams(locale, item.slug)}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  title={`${item.ticketKey}: ${item.title}`}
-                  className={cn(
-                    'inline-flex items-center gap-1 rounded-sm px-2 py-1 font-mono text-[11px] transition-colors',
-                    isCurrent
-                      ? 'bg-workspace-background font-semibold text-workspace-text border border-workspace-border'
-                      : 'text-workspace-muted hover:text-workspace-text border border-transparent',
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'h-1.5 w-1.5 rounded-full',
-                      isTicketDone
-                        ? 'bg-brand-success'
-                        : isCurrent
-                          ? 'bg-brand-orange'
-                          : 'bg-workspace-border',
-                    )}
-                  />
-                  {shortNum}
-                </Link>
-              );
+      <div className="flex max-w-full flex-wrap items-center gap-1.5 md:gap-2.5 flex-shrink-0">
+        {sprint ? (
+          <SprintTicketSwitcher
+            sprint={sprint}
+            currentSlug={challenge.slug}
+            tickets={challenge.sprintTickets ?? []}
+            {...omitUndefined({
+              prevChallenge: challenge.prevChallenge,
+              nextChallenge: challenge.nextChallenge,
             })}
-          </nav>
-        )}
-        <div className="flex items-center mr-1 md:mr-2 bg-workspace-elevated rounded-md p-0.5 border border-workspace-border">
-          {challenge.prevChallenge ? (
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
-            >
-              <Link
-                to={LocaleRoutes.practiceDetail}
-                params={localeSlugParams(locale, challenge.prevChallenge.slug)}
+            locale={locale}
+            hasPassed={hasPassed}
+            guestCompletedSlugs={guestCompletedSlugs}
+            compact={true}
+          />
+        ) : (
+          <div className="flex items-center mr-1 md:mr-2 bg-workspace-elevated rounded-md p-0.5 border border-workspace-border">
+            {challenge.prevChallenge ? (
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
+              >
+                <Link
+                  to={LocaleRoutes.practiceDetail}
+                  params={localeSlugParams(locale, challenge.prevChallenge.slug)}
+                  aria-label={t('common:actions.previous')}
+                  title={t('common:actions.previous')}
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled
                 aria-label={t('common:actions.previous')}
-                title={t('common:actions.previous')}
+                className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled
-              aria-label={t('common:actions.previous')}
-              className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          )}
-          <div className="w-px h-4 bg-workspace-border mx-0.5" />
-          {challenge.nextChallenge ? (
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
-            >
-              <Link
-                to={LocaleRoutes.practiceDetail}
-                params={localeSlugParams(locale, challenge.nextChallenge.slug)}
+              </Button>
+            )}
+            <div className="w-px h-4 bg-workspace-border mx-0.5" />
+            {challenge.nextChallenge ? (
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
+              >
+                <Link
+                  to={LocaleRoutes.practiceDetail}
+                  params={localeSlugParams(locale, challenge.nextChallenge.slug)}
+                  aria-label={t('common:actions.next')}
+                  title={t('common:actions.next')}
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled
                 aria-label={t('common:actions.next')}
-                title={t('common:actions.next')}
+                className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled
-              aria-label={t('common:actions.next')}
-              className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          )}
-        </div>
+              </Button>
+            )}
+          </div>
+        )}
 
         {isMobile && isCodeChallenge && (
           <Button
@@ -298,7 +271,7 @@ export function PlaygroundHeader({
                 ? t('common:messages.loading')
                 : t('common:actions.runCode')
             }
-            className="font-bold border-brand-orange text-[var(--brand-orange-text)] hover:bg-brand-orange/10"
+            className="h-8 px-2.5 font-bold border-brand-orange text-[var(--brand-orange-text)] hover:bg-brand-orange/10"
           >
             {isRunning ? (
               <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -322,9 +295,9 @@ export function PlaygroundHeader({
             <Button
               variant="ghost"
               size="sm"
-              className="font-bold text-workspace-muted hover:text-workspace-text"
+              className="h-8 md:h-9 px-2 md:px-3 font-bold text-workspace-muted hover:text-workspace-text"
             >
-              <BookOpen className="h-4 w-4 mr-2" aria-hidden="true" />
+              <BookOpen className="h-4 w-4 md:mr-2" aria-hidden="true" />
               <span className="hidden md:inline">
                 {t('common:navigation.learn')}
               </span>

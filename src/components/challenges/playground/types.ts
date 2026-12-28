@@ -148,6 +148,12 @@ export interface PlaygroundState {
     setPickedLocator: (locator: string | null) => void;
     executionHtmlSnapshot: string | null;
     setExecutionHtmlSnapshot: (html: string | null) => void;
+    executionSnapshotUrl: string | null;
+    setExecutionSnapshotUrl: (url: string | null) => void;
+    executionSnapshotStageId: string | null;
+    setExecutionSnapshotStageId: (stageId: string | null) => void;
+    lastTestNames: string[];
+    setLastTestNames: (names: string[]) => void;
     failedAttempts: number;
     setFailedAttempts: (count: number | ((prev: number) => number)) => void;
     revealedSolution: string | null;

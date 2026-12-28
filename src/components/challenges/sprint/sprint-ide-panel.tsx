@@ -1,18 +1,24 @@
 import {
+  Check,
   ChevronDown,
   FileCode2,
   FileDiff,
+  FolderCode,
   Lock,
   RotateCcw,
   Terminal,
+  WrapText,
   X,
 } from 'lucide-react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
@@ -22,7 +28,7 @@ import type { EditorLanguage } from '../editor/types';
 import type { Challenge, PlaygroundState } from '../playground/types';
 import { SprintDiffViewer } from './sprint-diff-viewer';
 
-interface SprintIdePanelProps {
+export interface SprintIdePanelProps {
   challenge: Challenge;
   state: PlaygroundState;
   userId?: string;
@@ -63,6 +69,10 @@ export function SprintIdePanel({
   onReady,
 }: SprintIdePanelProps) {
   const { t } = useTranslation(['challenges']);
+  const tabsId = useId();
+  const [wordWrap, setWordWrap] = useState<'on' | 'off'>('off');
+  const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+
   const { fileContents, selectedFile, openFiles, resetCount, extraLibs } = state;
   const editableFiles = challenge.editableFiles ?? [];
   const allPaths = Object.keys(challenge.files ?? {});
@@ -73,9 +83,11 @@ export function SprintIdePanel({
     (path) => path.endsWith('.diff') || path.endsWith('.log'),
   );
   const activePath = selectedFile || openFiles[0] || '';
+  const activeTabIndex = openFiles.indexOf(activePath);
   const isEditable = editableFiles.includes(activePath);
   const isReadonlyArtifact =
     activePath.endsWith('.diff') || activePath.endsWith('.log');
+  const isReadOnlyFile = Boolean(activePath) && !isEditable;
   const activeContent =
     Object.entries(fileContents).find(([path]) => path === activePath)?.[1] ?? '';
 
@@ -85,6 +97,35 @@ export function SprintIdePanel({
   const fallbackStorageKeyPrefix = userId
     ? `challenge-${challenge.id}`
     : undefined;
+
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    if (openFiles.length <= 1) return;
+
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % openFiles.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + openFiles.length) % openFiles.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = openFiles.length - 1;
+    }
+
+    if (nextIndex === null) return;
+
+    const nextPath = openFiles[nextIndex];
+    if (!nextPath) return;
+
+    event.preventDefault();
+    onSelectFile(nextPath);
+    const nextButton = tabRefs.current.get(nextPath);
+    nextButton?.focus();
+    nextButton?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  };
 
   return (
     <div
@@ -98,29 +139,40 @@ export function SprintIdePanel({
           aria-label={t('challenges:sprint.workspace.editorTabs', 'Editor files')}
           className="flex h-full min-w-0 flex-1 items-center overflow-x-auto no-scrollbar"
         >
-          {openFiles.map((path) => {
+          {openFiles.map((path, index) => {
             const fileName = path.split('/').pop() || path;
             const isActive = path === activePath;
             const fileEditable = editableFiles.includes(path);
             const canClose = !fileEditable && openFiles.length > 1;
+            const tabId = `${tabsId}-tab-${index}`;
 
             return (
               <div
                 key={path}
                 className={cn(
-                  'group flex h-full shrink-0 items-center gap-1.5 border-r border-workspace-border px-3 font-mono text-[11px] transition-colors',
+                  'group relative flex h-full shrink-0 items-center gap-1.5 border-r border-workspace-border border-t-2 px-3 font-mono text-[11px] transition-colors',
                   isActive
-                    ? 'bg-[#171918] text-workspace-text shadow-[inset_0_2px_0_0_var(--brand-orange)]'
-                    : 'bg-workspace-panel text-workspace-muted hover:bg-workspace-elevated hover:text-workspace-text',
+                    ? 'border-t-brand-orange bg-[#171918] text-workspace-text'
+                    : 'border-t-transparent bg-workspace-panel text-workspace-muted hover:bg-workspace-elevated hover:text-workspace-text',
                 )}
               >
                 <button
+                  ref={(node) => {
+                    if (node) {
+                      tabRefs.current.set(path, node);
+                    } else {
+                      tabRefs.current.delete(path);
+                    }
+                  }}
+                  id={tabId}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  tabIndex={isActive ? 0 : -1}
                   data-testid={`ide-tab-${fileName}`}
                   onClick={() => onSelectFile(path)}
-                  className="flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-orange rounded-sm"
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                  className="flex items-center gap-1.5 whitespace-nowrap rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-orange"
                 >
                   {getFileIcon(path)}
                   <span>{fileName}</span>
@@ -131,9 +183,11 @@ export function SprintIdePanel({
                 {canClose && (
                   <button
                     type="button"
-                    aria-label={`Close ${fileName}`}
+                    aria-label={t('challenges:sprint.ide.closeTab', {
+                      file: fileName,
+                    })}
                     onClick={() => onCloseFile(path)}
-                    className="ml-0.5 rounded-sm p-0.5 text-workspace-muted opacity-0 transition-opacity hover:bg-workspace-elevated hover:text-workspace-text group-hover:opacity-100 focus-visible:opacity-100"
+                    className="ml-0.5 rounded-sm p-0.5 text-workspace-muted opacity-0 transition-opacity hover:bg-workspace-elevated hover:text-workspace-text group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-orange"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>
@@ -143,8 +197,26 @@ export function SprintIdePanel({
           })}
         </div>
 
-        {/* Right Controls: App Source Dropdown + Reset */}
+        {/* Right Controls: Word Wrap Toggle (first aria-pressed) + Grouped Source Menu + Reset */}
         <div className="flex shrink-0 items-center gap-1 border-l border-workspace-border px-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-pressed={wordWrap === 'on'}
+            aria-label={t('challenges:sprint.ide.toggleWrap', 'Toggle word wrap')}
+            title={t('challenges:sprint.ide.toggleWrap', 'Toggle word wrap')}
+            onClick={() => setWordWrap((prev) => (prev === 'on' ? 'off' : 'on'))}
+            className={cn(
+              'h-7 w-7 transition-colors',
+              wordWrap === 'on'
+                ? 'border border-workspace-border bg-workspace-elevated text-workspace-text'
+                : 'text-workspace-muted hover:bg-workspace-elevated hover:text-workspace-text',
+            )}
+          >
+            <WrapText className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+
           {(appSourceFiles.length > 0 || artifactFiles.length > 0) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -154,31 +226,79 @@ export function SprintIdePanel({
                   size="sm"
                   className="h-7 gap-1 px-2 font-mono text-[10px] uppercase tracking-[0.08em] text-workspace-muted hover:bg-workspace-elevated hover:text-workspace-text"
                 >
-                  {t('challenges:sprint.workspace.appSource', 'Files')}
+                  <FolderCode className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('challenges:sprint.ide.sourceMenu', 'Source')}</span>
                   <ChevronDown className="h-3 w-3" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 font-mono text-xs">
-                {artifactFiles.map((path) => (
-                  <DropdownMenuItem
-                    key={path}
-                    onClick={() => onSelectFile(path)}
-                    className="gap-2 text-xs"
-                  >
-                    {getFileIcon(path)}
-                    <span className="truncate">{path.replace(/^\//, '')}</span>
-                  </DropdownMenuItem>
-                ))}
-                {appSourceFiles.map((path) => (
-                  <DropdownMenuItem
-                    key={path}
-                    onClick={() => onSelectFile(path)}
-                    className="gap-2 text-xs"
-                  >
-                    <FileCode2 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-                    <span className="truncate">{path.replace(/^\//, '')}</span>
-                  </DropdownMenuItem>
-                ))}
+              <DropdownMenuContent
+                align="end"
+                className="technical-surface w-60 border-workspace-border bg-[#202321] font-mono text-xs text-workspace-text shadow-lg"
+              >
+                {artifactFiles.length > 0 && (
+                  <>
+                    <DropdownMenuLabel className="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-workspace-muted">
+                      {t('challenges:sprint.ide.artifactsGroup', 'Artifacts')}
+                    </DropdownMenuLabel>
+                    {artifactFiles.map((path) => {
+                      const isOpen = openFiles.includes(path);
+                      return (
+                        <DropdownMenuItem
+                          key={path}
+                          onClick={() => onSelectFile(path)}
+                          className="cursor-pointer gap-2 text-xs text-workspace-text focus:bg-workspace-elevated focus:text-workspace-text"
+                        >
+                          {getFileIcon(path)}
+                          <span className="min-w-0 flex-1 truncate">
+                            {path.replace(/^\//, '')}
+                          </span>
+                          {isOpen && (
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0 text-brand-success"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </>
+                )}
+
+                {artifactFiles.length > 0 && appSourceFiles.length > 0 && (
+                  <DropdownMenuSeparator className="bg-workspace-border" />
+                )}
+
+                {appSourceFiles.length > 0 && (
+                  <>
+                    <DropdownMenuLabel className="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-workspace-muted">
+                      {t('challenges:sprint.ide.appHtmlGroup', 'App HTML')}
+                    </DropdownMenuLabel>
+                    {appSourceFiles.map((path) => {
+                      const isOpen = openFiles.includes(path);
+                      return (
+                        <DropdownMenuItem
+                          key={path}
+                          onClick={() => onSelectFile(path)}
+                          className="cursor-pointer gap-2 text-xs text-workspace-text focus:bg-workspace-elevated focus:text-workspace-text"
+                        >
+                          <FileCode2
+                            className="h-3.5 w-3.5 shrink-0 text-workspace-muted"
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0 flex-1 truncate">
+                            {path.replace(/^\//, '')}
+                          </span>
+                          {isOpen && (
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0 text-brand-success"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -197,34 +317,60 @@ export function SprintIdePanel({
         </div>
       </div>
 
-      {/* Editor Surface */}
-      <div className="relative min-h-0 flex-1 overflow-hidden">
-        {isReadonlyArtifact ? (
-          <SprintDiffViewer path={activePath} content={activeContent} />
-        ) : (
-          <CodeEditor
-            key={`${challenge.id}-${resetCount}-${activePath}`}
-            initialCode={activeContent}
-            language={getLanguage(activePath)}
-            onChange={(nextCode) => isEditable && onFileChange(activePath, nextCode)}
-            onRun={onRunCode}
-            onReady={onReady}
-            readOnly={!isEditable}
-            showMinimap={false}
-            height="100%"
-            className="h-full"
-            {...omitUndefined({
-              storageKey: isEditable
-                ? `${storageKeyPrefix}-${activePath}`
-                : undefined,
-              fallbackStorageKey:
-                isEditable && fallbackStorageKeyPrefix
-                  ? `${fallbackStorageKeyPrefix}-${activePath}`
-                  : undefined,
-              extraLibs,
-            })}
-          />
+      {/* Editor Tabpanel Surface */}
+      <div
+        role="tabpanel"
+        aria-labelledby={
+          activeTabIndex >= 0 ? `${tabsId}-tab-${activeTabIndex}` : undefined
+        }
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
+        {isReadOnlyFile && (
+          <div
+            data-testid="ide-readonly-banner"
+            className="flex shrink-0 items-center gap-1.5 border-b border-workspace-border bg-workspace-panel/70 px-3 py-1 font-mono text-[11px] text-workspace-muted"
+          >
+            <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {t(
+                'challenges:sprint.ide.readOnlyBanner',
+                'Read-only app source — inspect DOM & attributes',
+              )}
+            </span>
+          </div>
         )}
+
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          {isReadonlyArtifact ? (
+            <SprintDiffViewer path={activePath} content={activeContent} />
+          ) : (
+            <CodeEditor
+              key={`${challenge.id}-${resetCount}-${activePath}`}
+              initialCode={activeContent}
+              language={getLanguage(activePath)}
+              onChange={(nextCode) => isEditable && onFileChange(activePath, nextCode)}
+              onRun={onRunCode}
+              onReady={onReady}
+              readOnly={!isEditable}
+              showMinimap={false}
+              fontSize={13}
+              compactGutter={true}
+              wordWrap={wordWrap}
+              height="100%"
+              className="h-full"
+              {...omitUndefined({
+                storageKey: isEditable
+                  ? `${storageKeyPrefix}-${activePath}`
+                  : undefined,
+                fallbackStorageKey:
+                  isEditable && fallbackStorageKeyPrefix
+                    ? `${fallbackStorageKeyPrefix}-${activePath}`
+                    : undefined,
+                extraLibs,
+              })}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { EditorPanel } from './editor-panel';
 import { SelectorPanel } from './selector-panel';
 import { ResultsPanel } from './results-panel';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
+import { getInitialVfsPath } from './use-playground-state';
 import type { Challenge, PlaygroundState } from './types';
 import type { SelectorType } from '../selector-input';
 import type { ChallengeExecution } from './use-challenge-execution';
@@ -84,7 +85,17 @@ export function PlaygroundDesktopLayout({
     challenge,
     currentVfsPath,
     activeStageId,
+    {
+      active: Boolean(state.executionHtmlSnapshot),
+      url: state.executionSnapshotUrl,
+      stageId: state.executionSnapshotStageId,
+    },
   );
+  const clearExecutionSnapshot = () => {
+    state.setExecutionHtmlSnapshot(null);
+    state.setExecutionSnapshotUrl(null);
+    state.setExecutionSnapshotStageId(null);
+  };
   const hasHtml = !!(challenge.htmlContent || challenge.files);
   const activeLeftTab =
     activeTab === 'preview' && hasHtml ? 'preview' : 'instructions';
@@ -165,12 +176,13 @@ export function PlaygroundDesktopLayout({
                   userSelector: isSelectorChallenge ? selector : undefined,
                   files: previewConfig.files,
                   displayUrl: previewConfig.displayUrl,
+                  resolvedVfsPath: previewConfig.resolvedVfsPath,
                   environmentOptions: previewConfig.environmentOptions,
                   activeEnvironmentId: previewConfig.activeEnvironmentId,
                   onEnvironmentChange: previewConfig.environmentOptions
                     ? (envId: string) => {
                         setActiveStageId(envId);
-                        state.setExecutionHtmlSnapshot(null);
+                        clearExecutionSnapshot();
                       }
                     : undefined,
                 })}
@@ -185,9 +197,16 @@ export function PlaygroundDesktopLayout({
                 height="100%"
                 iframeRef={previewIframeRef}
                 currentPath={currentVfsPath}
-                onNavigate={(path) => setCurrentVfsPath(path)}
+                onNavigate={(path) => {
+                  clearExecutionSnapshot();
+                  setCurrentVfsPath(path);
+                }}
+                onReloadPreview={() => {
+                  clearExecutionSnapshot();
+                  setCurrentVfsPath(getInitialVfsPath(challenge));
+                }}
                 executionSnapshotHtml={state.executionHtmlSnapshot}
-                onResetSnapshot={() => state.setExecutionHtmlSnapshot(null)}
+                onResetSnapshot={clearExecutionSnapshot}
                 inspectorMode={
                   challenge.type === 'PLAYWRIGHT' ? 'playwright' : 'selector'
                 }

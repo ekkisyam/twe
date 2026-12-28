@@ -152,14 +152,78 @@ export function createMonacoAdapter(monaco: unknown): MonacoInstance {
     };
 }
 
+export function buildMonacoEditorOptions({
+    readOnly = false,
+    showMinimap = true,
+    fontSize = 14,
+    compactGutter = false,
+    wordWrap = 'on',
+}: Pick<
+    CodeEditorProps,
+    'readOnly' | 'showMinimap' | 'fontSize' | 'compactGutter' | 'wordWrap'
+>): editor.IEditorOptions {
+    return {
+        readOnly,
+        fontSize,
+        fontFamily: "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace",
+        minimap: { enabled: showMinimap },
+        lineNumbers: 'on',
+        scrollBeyondLastLine: false,
+        automaticLayout: true,
+        wordWrap,
+        wrappingIndent: wordWrap === 'on' ? 'indent' : 'none',
+        padding: compactGutter ? { top: 10, bottom: 10 } : { top: 12, bottom: 12 },
+        glyphMargin: !compactGutter,
+        folding: !compactGutter,
+        lineNumbersMinChars: compactGutter ? 3 : 5,
+        lineDecorationsWidth: compactGutter ? 6 : 10,
+        overviewRulerLanes: compactGutter ? 0 : 2,
+        hideCursorInOverviewRuler: compactGutter,
+        scrollbar: compactGutter
+            ? { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 }
+            : { verticalScrollbarSize: 14, horizontalScrollbarSize: 10 },
+        renderLineHighlight: 'all',
+        cursorBlinking: 'smooth',
+        cursorSmoothCaretAnimation: 'on',
+        smoothScrolling: true,
+        formatOnPaste: true,
+        formatOnType: true,
+        bracketPairColorization: { enabled: true },
+        autoClosingBrackets: 'always',
+        autoClosingQuotes: 'always',
+
+        // Helpful autocomplete for Playwright/JS/TS APIs
+        suggestOnTriggerCharacters: true,
+        quickSuggestions: { other: true, comments: false, strings: false },
+        snippetSuggestions: 'none',
+        parameterHints: { enabled: true },
+        hover: { enabled: true },
+        contextmenu: true,
+    };
+}
+
 export function useMonacoSetup(
     props: CodeEditorProps,
     monacoTheme: string
 ) {
-    const { onRun, storageKey, onReady, extraLibs } = props;
+    const {
+        onRun,
+        storageKey,
+        onReady,
+        extraLibs,
+        readOnly = false,
+        showMinimap = true,
+        fontSize = 14,
+        compactGutter = false,
+        wordWrap = 'on',
+    } = props;
     const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
     const monacoRef = useRef<MonacoInstance | null>(null);
-    const [isMounted, setIsMounted] = useState(false);
+    const runActionDisposableRef = useRef<IDisposable | null>(null);
+    const saveActionDisposableRef = useRef<IDisposable | null>(null);
+    const onReadyRef = useRef(onReady);
+    onReadyRef.current = onReady;
+    const [mountVersion, setMountVersion] = useState(0);
 
     // Configure Monaco loader on client side
     useEffect(() => {
@@ -181,9 +245,9 @@ export function useMonacoSetup(
 
     // Handle editor mount and configuration
     const handleEditorMount: OnMount = useCallback(
-        (editor, monaco) => {
+        (editorInstance, monaco) => {
             const monacoApi = createMonacoAdapter(monaco);
-            editorRef.current = editor;
+            editorRef.current = editorInstance;
             monacoRef.current = monacoApi;
 
             // Compiler Options
@@ -207,48 +271,83 @@ export function useMonacoSetup(
             monacoApi.editor.defineTheme('customLight', CUSTOM_LIGHT_THEME);
             monacoApi.editor.setTheme(monacoTheme);
 
-            // Shortcuts: Run Code
-            editor.addAction({
-                id: 'run-code',
-                label: 'Run Code',
-                keybindings: [monacoApi.KeyMod.CtrlCmd | monacoApi.KeyCode.Enter],
-                run: () => onRun?.(editor.getValue()),
-            });
-
-            // Shortcuts: Save Code
-            editor.addAction({
-                id: 'save-code',
-                label: 'Save Code',
-                keybindings: [monacoApi.KeyMod.CtrlCmd | monacoApi.KeyCode.KeyS],
-                run: () => {
-                    if (storageKey) {
-                        void storage.setItem(storageKey, editor.getValue());
-                    }
-                },
-            });
-
-            setIsMounted(true);
-            editor.focus();
-            onReady?.();
+            setMountVersion((prev) => prev + 1);
+            editorInstance.focus();
+            onReadyRef.current?.();
         },
-        [onRun, storageKey, onReady, monacoTheme]
+        [monacoTheme]
     );
 
-    // Re-register 'Run Code' action when onRun changes
+    // Sync reactive editor ergonomics options when props change
     useEffect(() => {
-        if (editorRef.current && monacoRef.current) {
-            editorRef.current.addAction({
-                id: 'run-code',
-                label: 'Run Code',
-                keybindings: [monacoRef.current.KeyMod.CtrlCmd | monacoRef.current.KeyCode.Enter],
-                run: (editor) => onRun?.(editor.getValue()),
-            });
+        if (mountVersion === 0 || !editorRef.current) return;
+
+        editorRef.current.updateOptions(
+            buildMonacoEditorOptions({
+                readOnly,
+                showMinimap,
+                fontSize,
+                compactGutter,
+                wordWrap,
+            }),
+        );
+    }, [mountVersion, readOnly, showMinimap, fontSize, compactGutter, wordWrap]);
+
+    // Register 'Run Code' shortcut and dispose cleanly on re-registration or unmount
+    useEffect(() => {
+        if (mountVersion === 0 || !editorRef.current || !monacoRef.current) {
+            return;
         }
-    }, [onRun]);
+
+        runActionDisposableRef.current?.dispose();
+        const monacoApi = monacoRef.current;
+        const disposable = editorRef.current.addAction({
+            id: 'run-code',
+            label: 'Run Code',
+            keybindings: [monacoApi.KeyMod.CtrlCmd | monacoApi.KeyCode.Enter],
+            run: (activeEditor) => onRun?.(activeEditor.getValue()),
+        });
+        runActionDisposableRef.current = disposable;
+
+        return () => {
+            disposable.dispose();
+            if (runActionDisposableRef.current === disposable) {
+                runActionDisposableRef.current = null;
+            }
+        };
+    }, [mountVersion, onRun]);
+
+    // Register 'Save Code' shortcut and dispose cleanly on storageKey change or unmount
+    useEffect(() => {
+        if (mountVersion === 0 || !editorRef.current || !monacoRef.current) {
+            return;
+        }
+
+        saveActionDisposableRef.current?.dispose();
+        const monacoApi = monacoRef.current;
+        const disposable = editorRef.current.addAction({
+            id: 'save-code',
+            label: 'Save Code',
+            keybindings: [monacoApi.KeyMod.CtrlCmd | monacoApi.KeyCode.KeyS],
+            run: (activeEditor) => {
+                if (storageKey) {
+                    void storage.setItem(storageKey, activeEditor.getValue());
+                }
+            },
+        });
+        saveActionDisposableRef.current = disposable;
+
+        return () => {
+            disposable.dispose();
+            if (saveActionDisposableRef.current === disposable) {
+                saveActionDisposableRef.current = null;
+            }
+        };
+    }, [mountVersion, storageKey]);
 
     // Handle extraLibs with cleanup
     useEffect(() => {
-        if (!isMounted || !monacoRef.current || !extraLibs) return;
+        if (mountVersion === 0 || !monacoRef.current || !extraLibs) return;
 
         const monaco = monacoRef.current;
         const disposables: IDisposable[] = [];
@@ -261,7 +360,7 @@ export function useMonacoSetup(
         return () => {
             disposables.forEach(d => d.dispose());
         };
-    }, [isMounted, extraLibs]);
+    }, [mountVersion, extraLibs]);
 
     return {
         editorRef,

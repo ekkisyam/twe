@@ -28,6 +28,8 @@ export interface ExecutionResult {
     sourceAnalysis?: SourcePolicyAnalysis;
     runtimeTrace?: RuntimeExecutionTrace;
     finalHtmlSnapshot?: string;
+    finalUrl?: string;
+    testNames?: string[];
 }
 
 export interface ExecuteOptions {

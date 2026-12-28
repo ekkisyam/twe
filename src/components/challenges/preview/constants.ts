@@ -57,10 +57,70 @@ export const HIGHLIGHT_STYLES = `
   }
 `;
 
+const URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+const RELATIVE_HTML_RE = /\.html(?:[?#]|$)/;
+
+/**
+ * Validates and normalizes an interactive VFS navigation path so only local
+ * virtual routes (e.g. `/app/dashboard.html`, `/app/cart.html`, `cart.html`)
+ * can cross the sandbox iframe bridge.
+ */
+export function normalizePreviewVfsPath(rawPath: string): string | null {
+  if (typeof rawPath !== 'string') return null;
+  const trimmed = rawPath.trim();
+  if (!trimmed || trimmed === '#') return null;
+  if (
+    URI_SCHEME_RE.test(trimmed) ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('..') ||
+    trimmed.includes('\\')
+  ) {
+    return null;
+  }
+  if (trimmed.startsWith('/')) return trimmed;
+  if (RELATIVE_HTML_RE.test(trimmed)) {
+    return `/${trimmed.replace(/^(?:\.\/)+/, '')}`;
+  }
+  return null;
+}
+
 /**
  * JavaScript logic injected into the sandboxed iframe
  */
 export const INJECTED_SCRIPTS = `
+  function normalizeVfsNavigatePath(rawPath) {
+    if (typeof rawPath !== 'string') return null;
+    const trimmed = rawPath.trim();
+    if (!trimmed || trimmed === '#') return null;
+    if (
+      /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) ||
+      trimmed.startsWith('//') ||
+      trimmed.indexOf('..') !== -1 ||
+      trimmed.indexOf('\\\\') !== -1
+    ) {
+      return null;
+    }
+    if (trimmed.startsWith('/')) return trimmed;
+    if (/\\.html(?:[?#]|$)/.test(trimmed)) {
+      return '/' + trimmed.replace(/^(?:\\.\\/)+/, '');
+    }
+    return null;
+  }
+
+  let pendingVfsNavigatePath = null;
+  window.__VFS_NAVIGATE__ = function(path) {
+    const normalized = normalizeVfsNavigatePath(path);
+    if (!normalized) return;
+    if (pendingVfsNavigatePath === normalized) return;
+    pendingVfsNavigatePath = normalized;
+    Promise.resolve().then(function() {
+      if (pendingVfsNavigatePath === normalized) {
+        pendingVfsNavigatePath = null;
+      }
+    });
+    window.parent.postMessage({ type: 'vfsNavigate', path: normalized }, '*');
+  };
+
   function getElementPath(el) {
     const parts = [];
     while (el && el !== document.body) {
@@ -258,16 +318,24 @@ export const INJECTED_SCRIPTS = `
 
   // Event Listeners for Iframe Interactions
   document.addEventListener('click', (e) => {
+    const targetEl =
+      e.target && typeof e.target.closest === 'function'
+        ? e.target
+        : e.target && e.target.parentElement
+          ? e.target.parentElement
+          : null;
     const pickerEnabled = window.__TWE_PICK_LOCATOR__ !== false;
     const interceptPick = window.__TWE_PICK_INTERCEPT__ === true;
 
-    if (pickerEnabled) {
-      const path = getElementPath(e.target);
-      const inspector = getElementInspectorInfo(e.target);
+    if (pickerEnabled && targetEl) {
+      const path = getElementPath(targetEl);
+      const inspector = getElementInspectorInfo(targetEl);
       if (interceptPick) {
         e.preventDefault();
         e.stopPropagation();
-        e.target.classList.remove('twe-hover-highlight');
+        if (targetEl.classList) {
+          targetEl.classList.remove('twe-hover-highlight');
+        }
         window.parent.postMessage({ type: 'elementClick', path, inspector }, '*');
         return;
       }
@@ -275,19 +343,20 @@ export const INJECTED_SCRIPTS = `
     }
     
     // Intercept Links for VFS
-    const link = e.target.closest('a[href]');
+    const link = targetEl ? targetEl.closest('a[href]') : null;
     if (link && !link.getAttribute('target')) {
       const href = link.getAttribute('href');
-      if (href && (href.startsWith('/') || href.endsWith('.html'))) {
+      const normalizedHref = normalizeVfsNavigatePath(href);
+      if (normalizedHref) {
         e.preventDefault();
-        window.parent.postMessage({ type: 'vfsNavigate', path: href }, '*');
+        window.__VFS_NAVIGATE__(normalizedHref);
       }
     }
   }, true);
 
   document.addEventListener('mouseover', (e) => {
     if (window.__TWE_PICK_LOCATOR__ === false) return;
-    if (e.target !== document.body) {
+    if (e.target && e.target !== document.body && e.target.classList) {
       e.target.classList.add('twe-hover-highlight');
       const path = getElementPath(e.target);
       const inspector = getElementInspectorInfo(e.target);
@@ -297,20 +366,24 @@ export const INJECTED_SCRIPTS = `
 
   document.addEventListener('mouseout', (e) => {
     if (window.__TWE_PICK_LOCATOR__ === false) return;
-    e.target.classList.remove('twe-hover-highlight');
+    if (e.target && e.target.classList) {
+      e.target.classList.remove('twe-hover-highlight');
+    }
     window.parent.postMessage({ type: 'elementHover', path: null, inspector: null }, '*');
   });
 
   document.addEventListener('submit', (e) => {
     const form = e.target;
+    if (!form || typeof form.getAttribute !== 'function') return;
     const action = form.getAttribute('action');
     if (!action || action === '#' || action.trim() === '') {
       e.preventDefault();
       return;
     }
-    if (action.startsWith('/') || action.endsWith('.html')) {
+    const normalizedAction = normalizeVfsNavigatePath(action);
+    if (normalizedAction) {
       e.preventDefault();
-      window.parent.postMessage({ type: 'vfsNavigate', path: action }, '*');
+      window.__VFS_NAVIGATE__(normalizedAction);
     }
   }, true);
 
@@ -325,6 +398,7 @@ export const INJECTED_SCRIPTS = `
 
   // Parent Message Listener
   window.addEventListener('message', (e) => {
+    if (!e.data || typeof e.data !== 'object') return;
     if (e.data.type === 'highlight') {
       highlightElements(
         e.data.selector, 

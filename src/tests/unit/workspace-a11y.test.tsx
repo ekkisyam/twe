@@ -441,6 +441,12 @@ describe('Issue #268: Practice workspace a11y, landmarks, and Learn previews', (
 
       const header = screen.getByTestId('preview-header');
       expect(header.className).toContain('flex-wrap');
+      expect(screen.getByTestId('preview-url-bar').textContent).toBe(
+        'target-website.com/preview',
+      );
+      expect(screen.getByLabelText('Visual Preview').className).not.toContain(
+        'bg-primary',
+      );
 
       const inspectBadge = screen.getByTestId('preview-inspect-badge');
       expect(inspectBadge.textContent).toContain('Inspect Active');
