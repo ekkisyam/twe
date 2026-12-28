@@ -1,70 +1,67 @@
-import { describe, it, expect, mock, afterEach } from 'bun:test';
+import { describe, it, expect, mock, beforeEach, afterEach, spyOn } from 'bun:test';
 import { render, screen, cleanup } from '@testing-library/react';
 import { EditorPanel } from '@/components/challenges/playground/editor-panel';
 import { SelectorPanel } from '@/components/challenges/playground/selector-panel';
 import { ResultsPanel } from '@/components/challenges/playground/results-panel';
+import * as codeEditorModule from '@/components/challenges/code-editor';
+import * as fileExplorerModule from '@/components/challenges/file-explorer';
+import * as multiTabEditorModule from '@/components/challenges/multi-tab-editor';
+import * as selectorInputModule from '@/components/challenges/selector-input';
+import * as consoleOutputModule from '@/components/challenges/console-output';
+import type { CodeEditorProps } from '@/components/challenges/editor/types';
+import type { SelectorInputProps } from '@/components/challenges/selector-input';
 import {
     createChallenge,
     createPlaygroundState,
 } from '@/tests/fixtures/playground';
 
-interface CodeEditorMockProps {
-    initialCode: string;
-    onChange: (value: string) => void;
-}
-
-interface SelectorInputMockProps {
-    value: string;
-    onChange: (value: string, type: 'css' | 'xpath') => void;
-    onValidate: () => void;
-    defaultType: 'css' | 'xpath';
-}
-
-// Mock dependencies
-void mock.module(
-'@/components/challenges/code-editor', () => ({
-    CodeEditor: ({ initialCode, onChange }: CodeEditorMockProps) => (
-        <textarea
-            data-testid="code-editor"
-            defaultValue={initialCode}
-            onChange={(event) => onChange(event.target.value)}
-        />
-    ),
-}));
-
-void mock.module(
-'@/components/challenges/file-explorer', () => ({
-    FileExplorer: () => <div data-testid="file-explorer">File Explorer</div>,
-}));
-
-void mock.module(
-'@/components/challenges/multi-tab-editor', () => ({
-    MultiTabEditor: () => <div data-testid="multi-tab-editor">Multi Tab Editor</div>,
-}));
-
-void mock.module(
-'@/components/challenges/selector-input', () => ({
-    SelectorInput: ({ value, onChange, onValidate, defaultType }: SelectorInputMockProps) => (
-        <div data-testid="selector-input">
-            <input
-                data-testid="input-field"
-                value={value}
-                onChange={(event) => onChange(event.target.value, defaultType)}
-            />
-            <button data-testid="validate-btn" onClick={onValidate}>Validate</button>
-        </div>
-    ),
-}));
-
-void mock.module(
-'@/components/challenges/console-output', () => ({
-    ConsoleOutput: () => <div data-testid="console-output">Console Output</div>,
-}));
-
-// Mock i18n
-
 describe('Playground Panels', () => {
-    afterEach(cleanup);
+    beforeEach(() => {
+        spyOn(codeEditorModule, 'CodeEditor').mockImplementation(
+            ({ initialCode = '', onChange }: CodeEditorProps) => (
+                <textarea
+                    data-testid="code-editor"
+                    defaultValue={initialCode}
+                    onChange={(event) => onChange?.(event.target.value)}
+                />
+            ),
+        );
+
+        spyOn(fileExplorerModule, 'FileExplorer').mockImplementation(() => (
+            <div data-testid="file-explorer">File Explorer</div>
+        ));
+
+        spyOn(multiTabEditorModule, 'MultiTabEditor').mockImplementation(() => (
+            <div data-testid="multi-tab-editor">Multi Tab Editor</div>
+        ));
+
+        spyOn(selectorInputModule, 'SelectorInput').mockImplementation(
+            ({ value = '', onChange, onValidate, defaultType = 'css' }: SelectorInputProps) => (
+                <div data-testid="selector-input">
+                    <input
+                        data-testid="input-field"
+                        value={value}
+                        onChange={(event) => onChange?.(event.target.value, defaultType)}
+                    />
+                    <button
+                        data-testid="validate-btn"
+                        onClick={() => onValidate?.(value, defaultType)}
+                    >
+                        Validate
+                    </button>
+                </div>
+            ),
+        );
+
+        spyOn(consoleOutputModule, 'ConsoleOutput').mockImplementation(() => (
+            <div data-testid="console-output">Console Output</div>
+        ));
+    });
+
+    afterEach(() => {
+        cleanup();
+        mock.restore();
+    });
 
     const mockChallenge = createChallenge({
         slug: 'test',
