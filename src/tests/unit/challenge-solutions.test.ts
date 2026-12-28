@@ -187,6 +187,8 @@ const CHALLENGE_FILES = [
     'basic.json',
     'intermediate.json',
     'e2e.json',
+    'sprints/sprint-2-kasirkilat.json',
+    'sprints/sprint-3-dompetnusa.json',
 ];
 
 const CONTENT_DIR = join(process.cwd(), 'content', 'challenges');

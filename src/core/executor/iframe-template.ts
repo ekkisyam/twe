@@ -224,6 +224,9 @@ export function generateVfsNavigationTemplate(options: {
               }
             };
 
+            window.__NETWORK_LOGS__ = Array.isArray(window.__NETWORK_LOGS__)
+              ? window.__NETWORK_LOGS__
+              : [];
             if (window['__tweVfsPolyfillInstalled']) return;
             window['__tweVfsPolyfillInstalled'] = true;
 

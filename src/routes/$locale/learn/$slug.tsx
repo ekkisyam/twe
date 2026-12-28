@@ -39,6 +39,7 @@ import {
   tutorialDetailQueryOptions,
 } from '@/lib/tutorials.query';
 import { optimisticallyCompleteLearnCaches } from '@/lib/learn-completion';
+import { trackEvent } from '@/lib/analytics';
 import {
   createLearnDetailSeoHead,
   createLearnFallbackSeoHead,
@@ -215,6 +216,7 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
     },
     onSuccess: (result) => {
       setIsCompleted(true);
+      trackEvent('tutorial_completed', { slug });
       toast.success(t('toasts.completed'));
 
       if (result.data?.newAchievements?.length) {
@@ -284,6 +286,14 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
   }, [tutorial.slug]);
 
   useEffect(() => {
+    trackEvent('lesson_viewed', {
+      slug: tutorial.slug,
+      locale,
+      module: tutorial.module.slug,
+    });
+  }, [tutorial.slug, tutorial.module.slug, locale]);
+
+  useEffect(() => {
     const element = contentRef.current;
     if (!element) return;
 
@@ -326,12 +336,25 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
 
   const handleComplete = () => {
     if (!userId) {
+      trackEvent('auth_guard_shown', {
+        source: 'learn_complete',
+        slug,
+      });
       setShowAuthGuard(true);
       return;
     }
     if (markCompleteMutation.isPending) return;
     markCompleteMutation.mutate();
   };
+
+  const primaryPractice =
+    tutorial.challenges.find((challenge) => challenge.role === 'core') ??
+    tutorial.challenges[0];
+  const secondaryPractices = primaryPractice
+    ? tutorial.challenges
+        .filter((challenge) => challenge.slug !== primaryPractice.slug)
+        .slice(0, 3)
+    : [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -414,7 +437,134 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
             aria-label={t('detail.contentLabel')}
             className="min-w-0"
           >
+            {toc.length > 0 && (
+              <details className="mb-8 rounded-xl border border-border bg-card p-4 lg:hidden">
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground">
+                  <List className="h-4 w-4 text-primary" aria-hidden="true" />
+                  {t('detail.tocTitle')}
+                </summary>
+                <div className="mt-3 border-t border-border pt-3">
+                  <TableOfContents
+                    headers={toc}
+                    activeId={activeId}
+                    showTitle={false}
+                  />
+                </div>
+              </details>
+            )}
+
             <MarkdownRenderer content={tutorial.content} />
+
+            <section
+              aria-labelledby="lesson-inline-practice-title"
+              className="mt-10"
+              data-testid="lesson-inline-practice"
+            >
+              {primaryPractice ? (
+                <Card className="border-primary/30 bg-card">
+                  <CardContent className="space-y-4 p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-primary">
+                        {t('detail.inlinePracticeEyebrow')}
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className="border-primary/25 bg-primary/10 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary"
+                      >
+                        {t(
+                          primaryPractice.role === 'core'
+                            ? 'sidebar.corePractice'
+                            : 'sidebar.additionalPractice',
+                        )}
+                      </Badge>
+                    </div>
+                    <div>
+                      <h2
+                        id="lesson-inline-practice-title"
+                        className="text-xl font-semibold tracking-[-0.02em] text-foreground"
+                      >
+                        {t('detail.inlinePracticeTitle')}
+                      </h2>
+                      <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                        {t('detail.inlinePracticeDescription')}
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-4 rounded-lg border border-border bg-background/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-foreground">
+                          {primaryPractice.title}
+                        </p>
+                        <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+                          {primaryPractice.category} ·{' '}
+                          {primaryPractice.difficulty} ·{' '}
+                          {primaryPractice.xpReward} XP
+                        </p>
+                      </div>
+                      <Button asChild className="shrink-0 gap-2">
+                        <Link
+                          to="/$locale/practice/$slug"
+                          params={{ locale, slug: primaryPractice.slug }}
+                        >
+                          {t('detail.inlinePracticeCta')}
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </div>
+                    {secondaryPractices.length > 0 && (
+                      <div className="space-y-2 pt-1">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                          {t('detail.morePracticeLabel')}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {secondaryPractices.map((challenge) => (
+                            <Link
+                              key={challenge.slug}
+                              to="/$locale/practice/$slug"
+                              params={{ locale, slug: challenge.slug }}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                            >
+                              <span>{challenge.title}</span>
+                              <span className="font-mono text-[10px] text-muted-foreground">
+                                {challenge.xpReward} XP
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card className="border-border bg-card">
+                  <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-primary">
+                        {t('detail.tryPlaywrightEyebrow')}
+                      </p>
+                      <h2
+                        id="lesson-inline-practice-title"
+                        className="text-lg font-semibold tracking-[-0.02em] text-foreground"
+                      >
+                        {t('detail.tryPlaywrightTitle')}
+                      </h2>
+                      <p className="max-w-xl text-sm leading-6 text-muted-foreground">
+                        {t('detail.tryPlaywrightDescription')}
+                      </p>
+                    </div>
+                    <Button asChild variant="outline" className="shrink-0 gap-2">
+                      <Link
+                        to="/$locale/practice/$slug"
+                        params={{ locale, slug: 'pw-first-test' }}
+                      >
+                        {t('detail.tryPlaywrightCta')}
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </section>
+
             <section
               aria-labelledby="lesson-completion-title"
               className="mt-12"
@@ -444,6 +594,16 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
                     onComplete={handleComplete}
                     testId="complete-tutorial-footer"
                   />
+                  {isCompleted && userId && (
+                    <Link
+                      to="/$locale/profile"
+                      params={{ locale }}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                    >
+                      {t('detail.viewCompletionCards')}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  )}
                 </CardContent>
               </Card>
             </section>
@@ -455,7 +615,7 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
             <LessonCreatorFooter locale={locale} />
           </article>
 
-          <aside className="order-first space-y-5 lg:order-none lg:sticky lg:top-24">
+          <aside className="space-y-5 lg:sticky lg:top-24">
             <Card data-testid="lesson-status">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">

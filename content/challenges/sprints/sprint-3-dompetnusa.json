@@ -1,0 +1,1107 @@
+{
+  "tier": "e2e",
+  "challenges": [
+    {
+      "slug": "sprint3-dn-301-3ds-iframe",
+      "type": "PLAYWRIGHT",
+      "difficulty": "HARD",
+      "category": "e2e-sprint",
+      "xpReward": 80,
+      "order": 4921,
+      "title": {
+        "en": "Automate embedded 3DS bank OTP iframe flow",
+        "id": "Automate alur OTP bank 3DS di dalam iframe"
+      },
+      "description": {
+        "en": "Automate TC-301 across an iframe boundary: reject wrong OTP 000000 inside the bank frame, then authorize with 482910 and verify the parent confirmation.",
+        "id": "Automate TC-301 menembus boundary iframe: tolak OTP salah 000000 di dalam frame bank, lalu otorisasi dengan 482910 dan cek konfirmasi di halaman utama."
+      },
+      "instructions": {
+        "en": "Automate Manual Test Case TC-301 using page.frameLocator().",
+        "id": "Automate Manual Test Case TC-301 menggunakan page.frameLocator()."
+      },
+      "hints": {
+        "en": [
+          "Use `page.frameLocator('iframe[title=\"3DS Bank Verification\"]')` to cross into the issuer challenge document.",
+          "Inside the frame, `getByLabel('OTP Code')`, `getByRole('button', { name: 'Verify OTP' })`, and `getByRole('alert')` work directly."
+        ],
+        "id": [
+          "Gunakan `page.frameLocator('iframe[title=\"3DS Bank Verification\"]')` untuk masuk ke dokumen challenge bank.",
+          "Di dalam frame, `getByLabel('OTP Code')`, `getByRole('button', { name: 'Verify OTP' })`, dan `getByRole('alert')` berjalan langsung."
+        ]
+      },
+      "files": {
+        "/app/transfer-3ds.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — 3DS Authorization</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\">\n    <div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div>\n    <div class=\"dn-meta\">Merchant Settlement · Treasury</div>\n  </header>\n  <main class=\"dn-main\">\n    <h1 class=\"dn-h1\">Authorize Transfer</h1>\n    <p class=\"dn-sub\">High-value transfers require issuing-bank 3DS OTP verification.</p>\n    <div id=\"parent-status\" role=\"status\" class=\"dn-status dn-hidden\"></div>\n    <div class=\"dn-card\" style=\"max-width:480px\">\n      <div style=\"display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px\">\n        <span style=\"color:#64748b\">Beneficiary</span><strong>PT Garuda Logistik</strong>\n      </div>\n      <div style=\"display:flex;justify-content:space-between;margin-bottom:14px;font-size:13px\">\n        <span style=\"color:#64748b\">Amount</span><strong style=\"font-variant-numeric:tabular-nums\">Rp 2.500.000</strong>\n      </div>\n      <div style=\"display:flex;align-items:center;justify-content:space-between\">\n        <span id=\"tx-badge\" class=\"dn-badge\" data-testid=\"payment-state\">Awaiting Authorization</span>\n        <button id=\"auth-btn\" type=\"button\" class=\"dn-btn dn-btn-primary\">Authorize Payment</button>\n      </div>\n    </div>\n  </main>\n</div>\n<div id=\"tds-modal\" class=\"dn-modal-bg dn-hidden\">\n  <div class=\"dn-modal\" role=\"dialog\" aria-label=\"Bank 3DS challenge\">\n    <div style=\"font-size:13px;font-weight:700;margin-bottom:8px\">Issuer Security Check</div>\n    <iframe id=\"tds-iframe\" title=\"3DS Bank Verification\" style=\"width:100%;height:190px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc\"></iframe>\n  </div>\n</div>\n<script>\n(function() {\n  var authBtn = document.getElementById('auth-btn');\n  var modal = document.getElementById('tds-modal');\n  var iframe = document.getElementById('tds-iframe');\n  var badge = document.getElementById('tx-badge');\n  var parentStatus = document.getElementById('parent-status');\n  var attempts = 3;\n\n  function hydrateFrame() {\n    var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);\n    if (!doc) return;\n    doc.open();\n    doc.write(\n      '<!doctype html><html><body style=\"font-family:sans-serif;padding:12px;margin:0;background:#f8fafc;color:#0b1f33\">' +\n      '<p style=\"margin:0 0 8px;font-size:12px;color:#475569\">Enter the 6-digit SMS code sent to your bank device.</p>' +\n      '<div id=\"otp-error\" role=\"alert\" style=\"display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12px;padding:6px 8px;border-radius:4px;margin-bottom:8px\"></div>' +\n      '<form id=\"otp-form\">' +\n      '<label for=\"otp-input\" style=\"display:block;font-size:12px;font-weight:600;margin-bottom:4px\">OTP Code</label>' +\n      '<input id=\"otp-input\" type=\"text\" maxlength=\"6\" style=\"width:100%;height:34px;border:1px solid #cbd5e1;border-radius:5px;padding:0 8px;margin-bottom:10px\" />' +\n      '<button type=\"submit\" style=\"height:32px;padding:0 12px;border-radius:5px;border:0;background:#0284c7;color:#fff;font-size:12px;font-weight:600;cursor:pointer\">Verify OTP</button>' +\n      '</form></body></html>'\n    );\n    doc.close();\n\n    var form = doc.getElementById('otp-form');\n    var input = doc.getElementById('otp-input');\n    var err = doc.getElementById('otp-error');\n    if (form && input && err) {\n      form.addEventListener('submit', function(e) {\n        e.preventDefault();\n        var code = input.value.trim();\n        if (code === '482910') {\n          modal.classList.add('dn-hidden');\n          badge.textContent = 'Payment Authorized';\n          badge.className = 'dn-badge dn-badge-green';\n          parentStatus.textContent = 'Payment Authorized · Ref DN-AUTH-9042';\n          parentStatus.classList.remove('dn-hidden');\n          authBtn.disabled = true;\n        } else {\n          attempts = Math.max(0, attempts - 1);\n          err.textContent = 'Invalid OTP code · ' + attempts + ' attempts left';\n          err.style.display = 'block';\n        }\n      });\n    }\n  }\n\n  authBtn.addEventListener('click', function() {\n    attempts = 3;\n    modal.classList.remove('dn-hidden');\n    hydrateFrame();\n  });\n})();\n</script>\n</body></html>",
+        "/tests/transfer-3ds.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('TC-301: rejects invalid 3DS OTP and authorizes payment with valid code', async ({ page }) => {\n  await page.goto('/app/transfer-3ds.html');\n\n});",
+        "/artifacts/TC-301-handoff.log": "[TestRail Export · Suite: 3DS Payment Security]\nCase ID : TC-301\nPriority: P0\nOwner   : Manual QA Team\nTarget  : /app/transfer-3ds.html\nIframe  : title=\"3DS Bank Verification\"\n"
+      },
+      "editableFiles": [
+        "/tests/transfer-3ds.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('TC-301: rejects invalid 3DS OTP and authorizes payment with valid code', async ({ page }) => {\n  await page.goto('/app/transfer-3ds.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('TC-301: rejects invalid 3DS OTP and authorizes payment with valid code', async ({ page }) => {\n  await page.goto('/app/transfer-3ds.html');\n\n  await page.getByRole('button', { name: 'Authorize Payment' }).click();\n  const frame = page.frameLocator('iframe[title=\"3DS Bank Verification\"]');\n\n  await frame.getByLabel('OTP Code').fill('000000');\n  await frame.getByRole('button', { name: 'Verify OTP' }).click();\n  await expect(frame.getByRole('alert')).toContainText('Invalid OTP code');\n  await expect(frame.getByRole('alert')).toContainText('2 attempts left');\n\n  await frame.getByLabel('OTP Code').fill('482910');\n  await frame.getByRole('button', { name: 'Verify OTP' }).click();\n\n  await expect(page.getByTestId('payment-state')).toHaveText('Payment Authorized');\n  await expect(page.getByRole('status')).toContainText('DN-AUTH-9042');\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toContainText",
+          "toHaveText"
+        ],
+        "requiredMethods": [
+          "goto",
+          "click",
+          "frameLocator",
+          "getByLabel",
+          "fill",
+          "getByRole",
+          "getByTestId"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "method",
+            "method": "frameLocator",
+            "target": "page",
+            "arguments": [
+              "iframe[title=\"3DS Bank Verification\"]"
+            ]
+          },
+          {
+            "type": "method",
+            "method": "fill",
+            "target": "locator",
+            "arguments": [
+              "000000"
+            ]
+          },
+          {
+            "type": "method",
+            "method": "fill",
+            "target": "locator",
+            "arguments": [
+              "482910"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveText",
+            "arguments": [
+              "Payment Authorized"
+            ]
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "dompetnusa-sprint-3",
+        "sprintTitle": {
+          "en": "DompetNusa Payment Portal",
+          "id": "DompetNusa Payment Portal"
+        },
+        "sprintSubtitle": {
+          "en": "Tackle senior SDET automation scenarios: embedded 3DS bank OTP iframes, POST payload contract mocking, async search race conditions, session reload bugs, and drag-and-drop triage boards.",
+          "id": "Tangani skenario SDET tingkat lanjut: iframe OTP 3DS bank, contract testing payload POST, race condition pencarian async, bug reload sesi, dan board triage drag-and-drop."
+        },
+        "sprintLevel": "senior",
+        "releaseVersion": "v3.0.2",
+        "ticketKey": "DN-301",
+        "ticketOrder": 1,
+        "ticketType": "manual_to_auto",
+        "severity": "critical",
+        "environmentLabel": "staging.dompetnusa.id/transfer-3ds",
+        "branchName": "test/tc-301-3ds-iframe",
+        "reporter": {
+          "name": "Ayu Permata",
+          "role": "Senior QA Engineer"
+        },
+        "contextNote": {
+          "en": "Our issuing bank widget mounts inside a separate iframe document. Main-page locators cannot pierce it—use frameLocator scoped to its accessible title.",
+          "id": "Widget verifikasi bank berada di dalam dokumen iframe terpisah. Gunakan frameLocator yang di-scope ke atribut title frame tersebut."
+        },
+        "reproSteps": {
+          "en": [
+            "Open 3DS modal, submit wrong OTP 000000, verify alert & attempts left, submit valid OTP 482910, verify parent status."
+          ],
+          "id": [
+            "Buka modal 3DS, kirim OTP salah 000000, cek error & sisa percobaan, kirim 482910, cek status di halaman utama."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "Uses frameLocator targeting iframe[title=\"3DS Bank Verification\"]",
+            "Invalid OTP 000000 shows Invalid OTP code and 2 attempts left inside the iframe",
+            "Valid OTP 482910 closes modal and updates parent state to Payment Authorized with ref DN-AUTH-9042"
+          ],
+          "id": [
+            "Memakai frameLocator ke iframe[title=\"3DS Bank Verification\"]",
+            "OTP salah 000000 menampilkan Invalid OTP code dan 2 attempts left di dalam iframe",
+            "OTP valid 482910 menutup modal dan mengubah status utama ke Payment Authorized dengan ref DN-AUTH-9042"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-301",
+          "suite": {
+            "en": "3DS Payment Security",
+            "id": "Keamanan Pembayaran 3DS"
+          },
+          "priority": "P0",
+          "preconditions": {
+            "en": [
+              "Transfer of Rp 2.500.000 to PT Garuda Logistik is awaiting authorization."
+            ],
+            "id": [
+              "Transfer Rp 2.500.000 ke PT Garuda Logistik menunggu otorisasi."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Invalid OTP",
+                "id": "OTP Salah"
+              },
+              "value": "000000"
+            },
+            {
+              "label": {
+                "en": "Valid OTP",
+                "id": "OTP Valid"
+              },
+              "value": "482910"
+            },
+            {
+              "label": {
+                "en": "Auth Ref",
+                "id": "Ref Otorisasi"
+              },
+              "value": "DN-AUTH-9042"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Click \"Authorize Payment\" to open the bank 3DS iframe challenge.",
+                "id": "Klik \"Authorize Payment\" untuk membuka challenge iframe 3DS bank."
+              },
+              "expected": {
+                "en": "Iframe titled \"3DS Bank Verification\" renders the OTP Code input and Verify OTP button.",
+                "id": "Iframe berjudul \"3DS Bank Verification\" menampilkan input OTP Code dan tombol Verify OTP."
+              }
+            },
+            {
+              "action": {
+                "en": "Enter 000000 inside the iframe and click Verify OTP.",
+                "id": "Isi 000000 di dalam iframe lalu klik Verify OTP."
+              },
+              "expected": {
+                "en": "Alert inside iframe displays \"Invalid OTP code · 2 attempts left\".",
+                "id": "Alert di dalam iframe menampilkan \"Invalid OTP code · 2 attempts left\"."
+              }
+            },
+            {
+              "action": {
+                "en": "Enter 482910 inside the iframe and click Verify OTP.",
+                "id": "Isi 482910 di dalam iframe lalu klik Verify OTP."
+              },
+              "expected": {
+                "en": "Parent page badge updates to Payment Authorized and status banner shows DN-AUTH-9042.",
+                "id": "Badge halaman utama berubah ke Payment Authorized dan banner menampilkan DN-AUTH-9042."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "Cross-frame 3DS verification is automated end-to-end with zero brittle selectors.",
+          "id": "Verifikasi OTP 3DS lintas iframe berhasil di-automate tanpa selector rapuh."
+        }
+      },
+      "tags": [
+        "playwright",
+        "manual-to-auto",
+        "iframe",
+        "sprint-3",
+        "dompetnusa"
+      ]
+    },
+    {
+      "slug": "sprint3-dn-302-transfer-api-contract",
+      "type": "PLAYWRIGHT",
+      "difficulty": "HARD",
+      "category": "e2e-sprint",
+      "xpReward": 85,
+      "order": 4922,
+      "title": {
+        "en": "Validate POST transfer payload contract & 422/201 handling",
+        "id": "Validasi kontrak payload POST transfer & respon 422/201"
+      },
+      "description": {
+        "en": "Automate TC-302 via page.route: inspect the outgoing POST JSON payload, assert numeric amount, handle 422 limit rejection, then verify 201 balance deduction.",
+        "id": "Automate TC-302 lewat page.route: inspeksi JSON payload POST, pastikan nominal berupa angka, uji respon 422 over-limit, lalu verifikasi 201 dan potongan saldo."
+      },
+      "instructions": {
+        "en": "Automate Manual Test Case TC-302 inspecting request.postData() and handling both 422 and 201 responses.",
+        "id": "Automate Manual Test Case TC-302 dengan memvalidasi request.postData() serta respon 422 dan 201."
+      },
+      "hints": {
+        "en": [
+          "Register `await page.route('**/api/transfers', async (route, request) => { ... })` before clicking `Send Transfer`.",
+          "Parse `JSON.parse(request.postData() || '{}')` and assert `expect(body.amount).toBe(payload)` or fulfill 422 when `body.amount > 5000000`.",
+          "Inspect the live Network tab after running to confirm both the 422 and 201 POST calls."
+        ],
+        "id": [
+          "Daftarkan `await page.route('**/api/transfers', async (route, request) => { ... })` sebelum klik `Send Transfer`.",
+          "Parse `JSON.parse(request.postData() || '{}')` dan fulfill 422 saat `body.amount > 5000000` serta 201 untuk nominal valid.",
+          "Cek tab Network setelah run untuk melihat kedua request POST 422 dan 201."
+        ]
+      },
+      "files": {
+        "/app/transfers.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Fund Transfers</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\">\n    <div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div>\n    <div class=\"dn-meta\">Available Balance: <strong id=\"balance-value\" data-testid=\"wallet-balance\" style=\"color:#fff\">Rp 10.000.000</strong></div>\n  </header>\n  <main class=\"dn-main\">\n    <h1 class=\"dn-h1\">New Fund Transfer</h1>\n    <p class=\"dn-sub\">Disburse funds to verified recipient accounts.</p>\n    <div id=\"transfer-error\" role=\"alert\" class=\"dn-alert dn-hidden\"></div>\n    <div id=\"transfer-status\" role=\"status\" class=\"dn-status dn-hidden\"></div>\n    <div class=\"dn-card\" style=\"max-width:520px\">\n      <form id=\"transfer-form\">\n        <div class=\"dn-field\">\n          <label for=\"recipient-account\">Recipient Account</label>\n          <input id=\"recipient-account\" type=\"text\" class=\"dn-input\" placeholder=\"0812-0000-0000\" />\n        </div>\n        <div class=\"dn-field\">\n          <label for=\"transfer-amount\">Amount (IDR)</label>\n          <input id=\"transfer-amount\" type=\"number\" class=\"dn-input\" placeholder=\"1500000\" />\n        </div>\n        <div class=\"dn-field\">\n          <label for=\"transfer-note\">Note</label>\n          <input id=\"transfer-note\" type=\"text\" class=\"dn-input\" placeholder=\"Invoice settlement\" />\n        </div>\n        <button type=\"submit\" class=\"dn-btn dn-btn-primary\">Send Transfer</button>\n      </form>\n    </div>\n    <div class=\"dn-card\" style=\"padding:0;overflow:hidden\">\n      <table class=\"dn-table\" aria-label=\"Transfer ledger\">\n        <thead><tr><th>Ref ID</th><th>Recipient</th><th>Note</th><th>Amount</th><th>Status</th></tr></thead>\n        <tbody id=\"ledger-tbody\"></tbody>\n      </table>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var form = document.getElementById('transfer-form');\n  var accountEl = document.getElementById('recipient-account');\n  var amountEl = document.getElementById('transfer-amount');\n  var noteEl = document.getElementById('transfer-note');\n  var errorEl = document.getElementById('transfer-error');\n  var statusEl = document.getElementById('transfer-status');\n  var balanceEl = document.getElementById('balance-value');\n  var tbody = document.getElementById('ledger-tbody');\n\n  function fmt(n) {\n    return 'Rp ' + n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\n  }\n\n  form.addEventListener('submit', async function(e) {\n    e.preventDefault();\n    errorEl.classList.add('dn-hidden');\n    statusEl.classList.add('dn-hidden');\n    var payload = {\n      recipientAccount: accountEl.value.trim(),\n      amount: Number(amountEl.value),\n      note: noteEl.value.trim()\n    };\n    try {\n      var res = await window.fetch('/api/transfers', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify(payload)\n      });\n      var data = await res.json();\n      if (!res.ok) {\n        errorEl.textContent = data.message || 'Transfer rejected';\n        errorEl.classList.remove('dn-hidden');\n        return;\n      }\n      if (typeof data.newBalance === 'number') {\n        balanceEl.textContent = fmt(data.newBalance);\n      }\n      var tr = document.createElement('tr');\n      var cells = [data.id, payload.recipientAccount, payload.note, fmt(payload.amount), data.status];\n      for (var i = 0; i < cells.length; i++) {\n        var td = document.createElement('td');\n        td.textContent = String(cells[i]);\n        tr.appendChild(td);\n      }\n      tbody.appendChild(tr);\n      statusEl.textContent = 'Transfer ' + data.id + ' completed.';\n      statusEl.classList.remove('dn-hidden');\n    } catch (err) {\n      errorEl.textContent = 'Network error while submitting transfer.';\n      errorEl.classList.remove('dn-hidden');\n    }\n  });\n})();\n</script>\n</body></html>",
+        "/tests/transfer-contract.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('TC-302: enforces POST transfer payload contract for 422 and 201 responses', async ({ page }) => {\n  await page.goto('/app/transfers.html');\n\n});",
+        "/artifacts/api-contract.log": "[OpenAPI Contract · POST /api/transfers]\nRequest Body: { recipientAccount: string, amount: number, note: string }\n422 Unprocessable: { message: \"Daily transfer limit exceeded\" }\n201 Created      : { id: \"TRF-9910\", status: \"COMPLETED\", newBalance: number }\n"
+      },
+      "editableFiles": [
+        "/tests/transfer-contract.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('TC-302: enforces POST transfer payload contract for 422 and 201 responses', async ({ page }) => {\n  await page.goto('/app/transfers.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('TC-302: enforces POST transfer payload contract for 422 and 201 responses', async ({ page }) => {\n  await page.route('**/api/transfers', async (route, request) => {\n    expect(request.method()).toBe('POST');\n    const payload = JSON.parse(request.postData() || '{}');\n    expect(typeof payload.amount).toBe('number');\n    if (payload.amount > 5000000) {\n      await route.fulfill({\n        status: 422,\n        json: { message: 'Daily transfer limit exceeded' },\n      });\n      return;\n    }\n    await route.fulfill({\n      status: 201,\n      json: { id: 'TRF-9910', status: 'COMPLETED', newBalance: 10000000 - payload.amount },\n    });\n  });\n\n  await page.goto('/app/transfers.html');\n\n  await page.getByLabel('Recipient Account').fill('0812-9900-4411');\n  await page.getByLabel('Amount (IDR)').fill('6000000');\n  await page.getByLabel('Note').fill('Over limit check');\n  await page.getByRole('button', { name: 'Send Transfer' }).click();\n  await expect(page.getByRole('alert')).toContainText('Daily transfer limit exceeded');\n  await expect(page.getByTestId('wallet-balance')).toHaveText('Rp 10.000.000');\n\n  await page.getByLabel('Amount (IDR)').fill('1500000');\n  await page.getByLabel('Note').fill('Vendor payout');\n  await page.getByRole('button', { name: 'Send Transfer' }).click();\n  await expect(page.getByRole('alert')).toBeHidden();\n  await expect(page.getByTestId('wallet-balance')).toHaveText('Rp 8.500.000');\n  await expect(page.getByRole('row').filter({ hasText: 'TRF-9910' })).toContainText('COMPLETED');\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toBe",
+          "toContainText",
+          "toHaveText",
+          "toBeHidden"
+        ],
+        "requiredMethods": [
+          "route",
+          "goto",
+          "getByLabel",
+          "fill",
+          "getByRole",
+          "click",
+          "getByTestId",
+          "filter"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "method",
+            "method": "route",
+            "target": "page"
+          },
+          {
+            "type": "method",
+            "method": "fill",
+            "target": "locator",
+            "arguments": [
+              "6000000"
+            ]
+          },
+          {
+            "type": "method",
+            "method": "fill",
+            "target": "locator",
+            "arguments": [
+              "1500000"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveText",
+            "arguments": [
+              "Rp 8.500.000"
+            ]
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "dompetnusa-sprint-3",
+        "sprintTitle": {
+          "en": "DompetNusa Payment Portal",
+          "id": "DompetNusa Payment Portal"
+        },
+        "sprintSubtitle": {
+          "en": "Tackle senior SDET automation scenarios: embedded 3DS bank OTP iframes, POST payload contract mocking, async search race conditions, session reload bugs, and drag-and-drop triage boards.",
+          "id": "Tangani skenario SDET tingkat lanjut: iframe OTP 3DS bank, contract testing payload POST, race condition pencarian async, bug reload sesi, dan board triage drag-and-drop."
+        },
+        "sprintLevel": "senior",
+        "releaseVersion": "v3.0.2",
+        "ticketKey": "DN-302",
+        "ticketOrder": 2,
+        "ticketType": "manual_to_auto",
+        "severity": "critical",
+        "environmentLabel": "staging.dompetnusa.id/transfers",
+        "branchName": "test/tc-302-transfer-contract",
+        "reporter": {
+          "name": "Rizky Hidayat",
+          "role": "SDET Lead"
+        },
+        "contextNote": {
+          "en": "A past regression accidentally serialized amount as a formatted string. Verify the outgoing POST contract directly inside page.route before fulfilling 422 and 201.",
+          "id": "Pernah ada regresi di mana nominal dikirim sebagai string terformat. Validasi tipe payload POST langsung di dalam page.route sebelum return 422 dan 201."
+        },
+        "reproSteps": {
+          "en": [
+            "Intercept POST /api/transfers, assert numeric amount, test 422 over-limit, then test 201 valid payout."
+          ],
+          "id": [
+            "Intercept POST /api/transfers, cek amount bertipe number, uji 422 over-limit, lalu uji 201 valid."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "Intercepts POST /api/transfers and verifies typeof payload.amount === \"number\"",
+            "6000000 returns 422, shows Daily transfer limit exceeded alert, and keeps balance Rp 10.000.000",
+            "1500000 returns 201, deducts balance to Rp 8.500.000, and appends TRF-9910 ledger row"
+          ],
+          "id": [
+            "Meng-intercept POST /api/transfers dan memastikan typeof payload.amount === \"number\"",
+            "6000000 mengembalikan 422, menampilkan alert limit, dan menjaga saldo Rp 10.000.000",
+            "1500000 mengembalikan 201, memotong saldo jadi Rp 8.500.000, dan menambah baris ledger TRF-9910"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-302",
+          "suite": {
+            "en": "Transfer API Contract",
+            "id": "Kontrak API Transfer"
+          },
+          "priority": "P0",
+          "preconditions": {
+            "en": [
+              "Available balance is Rp 10.000.000 and daily transfer limit is Rp 5.000.000."
+            ],
+            "id": [
+              "Saldo tersedia Rp 10.000.000 dan limit transfer harian Rp 5.000.000."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Recipient",
+                "id": "Rekening Tujuan"
+              },
+              "value": "0812-9900-4411"
+            },
+            {
+              "label": {
+                "en": "Over Limit",
+                "id": "Melebihi Limit"
+              },
+              "value": "6000000"
+            },
+            {
+              "label": {
+                "en": "Valid Amount",
+                "id": "Nominal Valid"
+              },
+              "value": "1500000"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Mock POST /api/transfers checking request.method() is POST and payload.amount is a number.",
+                "id": "Mock POST /api/transfers sambil memeriksa request.method() === POST dan payload.amount bertipe number."
+              },
+              "expected": {
+                "en": "Contract assertions pass for every submitted request.",
+                "id": "Assertion kontrak payload lolos pada setiap request yang dikirim."
+              }
+            },
+            {
+              "action": {
+                "en": "Submit transfer for 6000000 to 0812-9900-4411 (return HTTP 422).",
+                "id": "Kirim transfer 6000000 ke 0812-9900-4411 (return HTTP 422)."
+              },
+              "expected": {
+                "en": "Alert shows \"Daily transfer limit exceeded\" and balance stays Rp 10.000.000.",
+                "id": "Alert menampilkan \"Daily transfer limit exceeded\" dan saldo tetap Rp 10.000.000."
+              }
+            },
+            {
+              "action": {
+                "en": "Submit transfer for 1500000 with note Vendor payout (return HTTP 201).",
+                "id": "Kirim transfer 1500000 dengan catatan Vendor payout (return HTTP 201)."
+              },
+              "expected": {
+                "en": "Balance updates to Rp 8.500.000 and ledger shows TRF-9910 COMPLETED.",
+                "id": "Saldo berubah ke Rp 8.500.000 dan tabel ledger menampilkan TRF-9910 COMPLETED."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "Contract + UI error/success paths verified. Check the Network tab to review the captured POST 422 and 201 telemetry.",
+          "id": "Kontrak API serta jalur gagal/sukses UI terverifikasi. Cek tab Network untuk meninjau telemetri POST 422 dan 201."
+        }
+      },
+      "tags": [
+        "playwright",
+        "manual-to-auto",
+        "network",
+        "sprint-3",
+        "dompetnusa"
+      ]
+    },
+    {
+      "slug": "sprint3-dn-303-debounced-search-flake",
+      "type": "PLAYWRIGHT",
+      "difficulty": "HARD",
+      "category": "e2e-sprint",
+      "xpReward": 80,
+      "order": 4923,
+      "title": {
+        "en": "Deflake async transaction search without waitForTimeout",
+        "id": "Hilangkan flakiness pencarian transaksi tanpa waitForTimeout"
+      },
+      "description": {
+        "en": "Transaction search spec flakes 35% of runs in CI due to hardcoded waitForTimeout(250) and unmocked backend calls. Make it deterministic.",
+        "id": "Spec pencarian transaksi flaky 35% di CI karena waitForTimeout(250) dan request tanpa mock. Jadikan sepenuhnya deterministik."
+      },
+      "instructions": {
+        "en": "Remove waitForTimeout, stub **/api/transactions* with page.route, and assert filtered results via auto-retrying assertions.",
+        "id": "Hapus waitForTimeout, stub **/api/transactions* memakai page.route, dan gunakan auto-retrying assertion."
+      },
+      "hints": {
+        "en": [
+          "Read `url.searchParams.get('q')` inside `page.route('**/api/transactions*', ...)` to return 2 rows for `kopi` and 1 row for `listrik`.",
+          "Use `await expect(page.locator('tbody tr'))`? Wait—no structural selectors! Use `page.getByRole('row')` (header row + data rows → count 3 for 2 data rows, or check `page.getByRole('cell', ...)` / `filter`!). Better: `page.getByRole('row').filter({ hasText: 'Kopi' })` → `toHaveCount(2)`!"
+        ],
+        "id": [
+          "Baca query `q` dari `request.url()` di dalam `page.route('**/api/transactions*', ...)` untuk mengembalikan 2 data untuk `kopi` dan 1 data untuk `listrik`.",
+          "Gunakan `page.getByRole('row').filter({ hasText: ... })` dengan `toHaveCount` dan `toContainText` tanpa `waitForTimeout`."
+        ]
+      },
+      "files": {
+        "/app/transactions.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Transactions</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\">\n    <div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div>\n    <div class=\"dn-meta\">Ledger Explorer</div>\n  </header>\n  <main class=\"dn-main\">\n    <h1 class=\"dn-h1\">Transactions</h1>\n    <p class=\"dn-sub\">Search live settlement entries across merchant accounts.</p>\n    <div class=\"dn-card\">\n      <div class=\"dn-field\" style=\"max-width:340px\">\n        <label for=\"tx-search\">Search transactions</label>\n        <input id=\"tx-search\" type=\"text\" class=\"dn-input\" placeholder=\"Merchant or biller name\" />\n      </div>\n      <div id=\"tx-error\" role=\"alert\" class=\"dn-alert dn-hidden\"></div>\n      <table class=\"dn-table\" aria-label=\"Transactions table\">\n        <thead><tr><th>ID</th><th>Merchant</th><th>Amount</th><th>Status</th></tr></thead>\n        <tbody id=\"tx-tbody\"></tbody>\n      </table>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var searchEl = document.getElementById('tx-search');\n  var tbody = document.getElementById('tx-tbody');\n  var errEl = document.getElementById('tx-error');\n  var latestSeq = 0;\n\n  async function runQuery(q) {\n    var seq = ++latestSeq;\n    errEl.classList.add('dn-hidden');\n    try {\n      var res = await window.fetch('/api/transactions?q=' + encodeURIComponent(q));\n      if (!res.ok) throw new Error('HTTP ' + res.status);\n      var data = await res.json();\n      if (seq !== latestSeq) return;\n      var items = Array.isArray(data.items) ? data.items : [];\n      tbody.innerHTML = '';\n      for (var i = 0; i < items.length; i++) {\n        var row = items[i];\n        var tr = document.createElement('tr');\n        var vals = [row.id, row.merchant, row.amount, row.status];\n        for (var c = 0; c < vals.length; c++) {\n          var td = document.createElement('td');\n          td.textContent = String(vals[c]);\n          tr.appendChild(td);\n        }\n        tbody.appendChild(tr);\n      }\n    } catch (err) {\n      if (seq !== latestSeq) return;\n      errEl.textContent = 'Failed to fetch transactions.';\n      errEl.classList.remove('dn-hidden');\n    }\n  }\n\n  searchEl.addEventListener('input', function() {\n    runQuery(searchEl.value.trim());\n  });\n})();\n</script>\n</body></html>",
+        "/tests/transaction-search.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('filters transactions deterministically', async ({ page }) => {\n  await page.goto('/app/transactions.html');\n  await page.getByLabel('Search transactions').fill('kopi');\n  await page.waitForTimeout(250);\n  await expect(page.getByRole('row').filter({ hasText: 'Kopi' })).toHaveCount(2);\n});",
+        "/artifacts/ci-flake.log": "[CI Flake Tracker · DompetNusa Web]\nSpec    : tests/transaction-search.spec.ts\nFlake % : 35.2% (last 120 runs)\nWarning : Forbidden hardcoded waitForTimeout(250) detected.\nFailure : Expected 2 rows matching \"Kopi\", received 0 (live API timeout / race).\n"
+      },
+      "editableFiles": [
+        "/tests/transaction-search.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('filters transactions deterministically', async ({ page }) => {\n  await page.goto('/app/transactions.html');\n  await page.getByLabel('Search transactions').fill('kopi');\n  await page.waitForTimeout(250);\n  await expect(page.getByRole('row').filter({ hasText: 'Kopi' })).toHaveCount(2);\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('filters transactions deterministically', async ({ page }) => {\n  await page.route('**/api/transactions*', async (route, request) => {\n    const rawUrl = request.url();\n    if (rawUrl.includes('q=kopi')) {\n      await route.fulfill({\n        status: 200,\n        json: {\n          items: [\n            { id: 'TX-101', merchant: 'Kopi Kenangan', amount: 'Rp 28.000', status: 'Settled' },\n            { id: 'TX-102', merchant: 'Kopi Tuku', amount: 'Rp 24.000', status: 'Settled' },\n          ],\n        },\n      });\n      return;\n    }\n    await route.fulfill({\n      status: 200,\n      json: {\n        items: [\n          { id: 'TX-209', merchant: 'PLN Listrik Pascabayar', amount: 'Rp 310.000', status: 'Settled' },\n        ],\n      },\n    });\n  });\n\n  await page.goto('/app/transactions.html');\n  await page.getByLabel('Search transactions').fill('kopi');\n  await expect(page.getByRole('row').filter({ hasText: 'Kopi' })).toHaveCount(2);\n\n  await page.getByLabel('Search transactions').fill('listrik');\n  await expect(page.getByRole('row').filter({ hasText: 'Kopi' })).toHaveCount(0);\n  await expect(page.getByRole('row').filter({ hasText: 'PLN Listrik Pascabayar' })).toHaveCount(1);\n  await expect(page.getByRole('row').filter({ hasText: 'TX-209' })).toContainText('PLN Listrik Pascabayar');\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toHaveCount",
+          "toContainText"
+        ],
+        "requiredMethods": [
+          "route",
+          "goto",
+          "getByLabel",
+          "fill",
+          "getByRole",
+          "filter"
+        ],
+        "forbiddenMethods": [
+          "waitForTimeout"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "method",
+            "method": "route",
+            "target": "page"
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveCount",
+            "arguments": [
+              2
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveCount",
+            "arguments": [
+              1
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toContainText",
+            "arguments": [
+              "PLN Listrik Pascabayar"
+            ]
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "dompetnusa-sprint-3",
+        "sprintTitle": {
+          "en": "DompetNusa Payment Portal",
+          "id": "DompetNusa Payment Portal"
+        },
+        "sprintSubtitle": {
+          "en": "Tackle senior SDET automation scenarios: embedded 3DS bank OTP iframes, POST payload contract mocking, async search race conditions, session reload bugs, and drag-and-drop triage boards.",
+          "id": "Tangani skenario SDET tingkat lanjut: iframe OTP 3DS bank, contract testing payload POST, race condition pencarian async, bug reload sesi, dan board triage drag-and-drop."
+        },
+        "sprintLevel": "senior",
+        "releaseVersion": "v3.0.2",
+        "ticketKey": "DN-303",
+        "ticketOrder": 3,
+        "ticketType": "flaky_fix",
+        "severity": "high",
+        "environmentLabel": "ci.dompetnusa.id/flake-tracker",
+        "branchName": "fix/deflake-transaction-search",
+        "reporter": {
+          "name": "CI Flake Tracker",
+          "role": "Automated CI Gate"
+        },
+        "contextNote": {
+          "en": "Our flake policy rejects waitForTimeout completely. Stub the search API per query parameter and let Playwright auto-retry assertions settle the table.",
+          "id": "Kebijakan CI melarang total waitForTimeout. Stub API pencarian berdasarkan query dan biarkan auto-retrying assertion menunggu hasil tabel."
+        },
+        "reproSteps": {
+          "en": [
+            "Remove waitForTimeout(250) from the test.",
+            "Intercept **/api/transactions* returning 2 rows for kopi and 1 row (PLN Listrik Pascabayar) for listrik.",
+            "Fill kopi and assert 2 Kopi rows; fill listrik and assert 0 Kopi rows plus 1 PLN Listrik Pascabayar row."
+          ],
+          "id": [
+            "Hapus waitForTimeout(250) dari test.",
+            "Intercept **/api/transactions* agar mengembalikan 2 baris untuk kopi dan 1 baris (PLN Listrik Pascabayar) untuk listrik.",
+            "Isi kopi dan assert 2 baris Kopi; isi listrik dan assert 0 baris Kopi serta 1 baris PLN Listrik Pascabayar."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "Zero waitForTimeout calls anywhere in the spec",
+            "Mocks **/api/transactions* deterministically via page.route",
+            "Verifies query switch from kopi (2 rows) to listrik (1 row, PLN Listrik Pascabayar)"
+          ],
+          "id": [
+            "Tidak ada panggilan waitForTimeout sama sekali",
+            "Stub **/api/transactions* secara deterministik lewat page.route",
+            "Memverifikasi pergantian query kopi (2 baris) ke listrik (1 baris, PLN Listrik Pascabayar)"
+          ]
+        },
+        "passNote": {
+          "en": "Flake eliminated! Hardcoded sleeps replaced with deterministic route stubbing and auto-retrying assertions.",
+          "id": "Flakiness tuntas! Sleep statis diganti route stubbing deterministik dan auto-retrying assertion."
+        }
+      },
+      "tags": [
+        "playwright",
+        "flaky",
+        "network",
+        "sprint-3",
+        "dompetnusa"
+      ]
+    },
+    {
+      "slug": "sprint3-dn-304-session-reload-bug",
+      "type": "PLAYWRIGHT",
+      "difficulty": "HARD",
+      "category": "e2e-sprint",
+      "xpReward": 85,
+      "order": 4924,
+      "title": {
+        "en": "Catch auth session loss on browser reload",
+        "id": "Tangkap bug hilangnya sesi login saat reload browser"
+      },
+      "description": {
+        "en": "Automate TC-304 to catch a Staging v3.0.2 auth regression: session lives only in JS memory and disappears after page.reload().",
+        "id": "Automate TC-304 untuk menangkap bug autentikasi Staging v3.0.2: sesi hanya tersimpan di memori JS dan hilang saat page.reload()."
+      },
+      "instructions": {
+        "en": "Automate Manual Test Case TC-304 verifying session persistence across page.reload() and proper sign-out redirect.",
+        "id": "Automate Manual Test Case TC-304 untuk mengecek persistensi sesi melewati page.reload() dan redirect setelah Sign Out."
+      },
+      "hints": {
+        "en": [
+          "After signing in (`ops@dompetnusa.id` / `Vault#2026`), call `await page.reload()` and re-assert `vault-balance` shows `Rp 12.750.000`.",
+          "Then click `Sign Out`, navigate directly back to `/app/wallet.html`, and assert the page shows `Sign in to DompetNusa`."
+        ],
+        "id": [
+          "Setelah login (`ops@dompetnusa.id` / `Vault#2026`), panggil `await page.reload()` lalu assert ulang `vault-balance` menampilkan `Rp 12.750.000`.",
+          "Selanjutnya klik `Sign Out`, buka langsung `/app/wallet.html`, dan assert halaman menampilkan `Sign in to DompetNusa`."
+        ]
+      },
+      "files": {
+        "/app/login.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Sign In</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\"><div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div></header>\n  <main class=\"dn-main\" style=\"max-width:420px\">\n    <div class=\"dn-card\">\n      <h1 class=\"dn-h1\">Sign in to DompetNusa</h1>\n      <p class=\"dn-sub\">Treasury operator access</p>\n      <div id=\"login-error\" role=\"alert\" class=\"dn-alert dn-hidden\"></div>\n      <form id=\"login-form\">\n        <div class=\"dn-field\"><label for=\"email\">Email</label><input id=\"email\" type=\"email\" class=\"dn-input\" /></div>\n        <div class=\"dn-field\"><label for=\"password\">Password</label><input id=\"password\" type=\"password\" class=\"dn-input\" /></div>\n        <button type=\"submit\" class=\"dn-btn dn-btn-primary\" style=\"width:100%\">Sign In</button>\n      </form>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var form = document.getElementById('login-form');\n  var emailEl = document.getElementById('email');\n  var passEl = document.getElementById('password');\n  var errEl = document.getElementById('login-error');\n  form.addEventListener('submit', function(e) {\n    e.preventDefault();\n    var email = emailEl.value.trim();\n    var pass = passEl.value;\n    if (email !== 'ops@dompetnusa.id' || pass !== 'Vault#2026') {\n      errEl.textContent = 'Invalid email or password.';\n      errEl.classList.remove('dn-hidden');\n      return;\n    }\n    var session = JSON.stringify({ email: email, balance: 'Rp 12.750.000' });\n    window.__APP_STATE__ = window.__APP_STATE__ || {};\n    window.__APP_STATE__.session = session;\n    window.localStorage.removeItem('dn_session');\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/wallet.html');\n    }\n  });\n})();\n</script>\n</body></html>",
+        "/app/wallet.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Wallet</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\">\n    <div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div>\n    <div class=\"dn-meta\">\n      <span id=\"session-email\"></span>\n      <button id=\"signout-btn\" type=\"button\" class=\"dn-btn\" style=\"height:28px;padding:0 10px\">Sign Out</button>\n    </div>\n  </header>\n  <main class=\"dn-main\">\n    <div class=\"dn-card\" style=\"max-width:460px\">\n      <div style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;font-weight:600\">Primary Vault Balance</div>\n      <div id=\"vault-balance\" data-testid=\"vault-balance\" style=\"margin-top:6px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums\"></div>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var raw = null;\n  try { raw = window.localStorage.getItem('dn_session'); } catch (e) {}\n  if (!raw && window.__APP_STATE__ && window.__APP_STATE__.session) {\n    raw = window.__APP_STATE__.session;\n  }\n  if (!raw) {\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/login.html');\n    }\n    return;\n  }\n  var parsed = JSON.parse(raw);\n  document.getElementById('session-email').textContent = parsed.email;\n  document.getElementById('vault-balance').textContent = parsed.balance;\n  document.getElementById('signout-btn').addEventListener('click', function() {\n    try { window.localStorage.removeItem('dn_session'); } catch (e) {}\n    if (window.__APP_STATE__) delete window.__APP_STATE__.session;\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/login.html');\n    }\n  });\n})();\n</script>\n</body></html>",
+        "/tests/session-reload.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('TC-304: preserves session across reload and redirects after sign out', async ({ page }) => {\n  await page.goto('/app/login.html');\n\n});",
+        "/artifacts/PR-209.diff": "diff --git a/app/login.html b/app/login.html\n--- a/app/login.html\n+++ b/app/login.html\n@@ -24,3 +24,3 @@\n   window.__APP_STATE__.session = session;\n-  window.localStorage.setItem('dn_session', session);\n+  window.localStorage.removeItem('dn_session'); // refactor: avoid localStorage cache\n"
+      },
+      "editableFiles": [
+        "/tests/session-reload.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('TC-304: preserves session across reload and redirects after sign out', async ({ page }) => {\n  await page.goto('/app/login.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('TC-304: preserves session across reload and redirects after sign out', async ({ page }) => {\n  await page.goto('/app/login.html');\n\n  await page.getByLabel('Email').fill('ops@dompetnusa.id');\n  await page.getByLabel('Password').fill('Vault#2026');\n  await page.getByRole('button', { name: 'Sign In' }).click();\n\n  await expect(page.getByTestId('vault-balance')).toHaveText('Rp 12.750.000');\n\n  await page.reload();\n  await expect(page.getByTestId('vault-balance')).toHaveText('Rp 12.750.000');\n\n  await page.getByRole('button', { name: 'Sign Out' }).click();\n  await expect(page.getByRole('heading', { name: 'Sign in to DompetNusa' })).toBeVisible();\n\n  await page.goto('/app/wallet.html');\n  await expect(page.getByRole('heading', { name: 'Sign in to DompetNusa' })).toBeVisible();\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toHaveText",
+          "toBeVisible"
+        ],
+        "requiredMethods": [
+          "goto",
+          "getByLabel",
+          "fill",
+          "getByRole",
+          "click",
+          "getByTestId",
+          "reload"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "method",
+            "method": "reload",
+            "target": "page"
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveText",
+            "arguments": [
+              "Rp 12.750.000"
+            ]
+          },
+          {
+            "type": "method",
+            "method": "click",
+            "target": "locator",
+            "locator": {
+              "method": "getByRole",
+              "value": "button",
+              "name": "Sign Out"
+            }
+          },
+          {
+            "type": "method",
+            "method": "goto",
+            "target": "page",
+            "arguments": [
+              "/app/wallet.html"
+            ]
+          }
+        ]
+      },
+      "verificationGate": {
+        "mode": "red_green",
+        "previewToggleEnabled": true,
+        "stages": [
+          {
+            "id": "staging-v302",
+            "label": {
+              "en": "Staging v3.0.2 (Buggy)",
+              "id": "Staging v3.0.2 (Bug)"
+            },
+            "shortLabel": {
+              "en": "Staging v3.0.2",
+              "id": "Staging v3.0.2"
+            },
+            "urlPath": "/app/login.html",
+            "expectedOutcome": "fail",
+            "files": {
+              "/app/login.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Sign In</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\"><div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div></header>\n  <main class=\"dn-main\" style=\"max-width:420px\">\n    <div class=\"dn-card\">\n      <h1 class=\"dn-h1\">Sign in to DompetNusa</h1>\n      <p class=\"dn-sub\">Treasury operator access</p>\n      <div id=\"login-error\" role=\"alert\" class=\"dn-alert dn-hidden\"></div>\n      <form id=\"login-form\">\n        <div class=\"dn-field\"><label for=\"email\">Email</label><input id=\"email\" type=\"email\" class=\"dn-input\" /></div>\n        <div class=\"dn-field\"><label for=\"password\">Password</label><input id=\"password\" type=\"password\" class=\"dn-input\" /></div>\n        <button type=\"submit\" class=\"dn-btn dn-btn-primary\" style=\"width:100%\">Sign In</button>\n      </form>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var form = document.getElementById('login-form');\n  var emailEl = document.getElementById('email');\n  var passEl = document.getElementById('password');\n  var errEl = document.getElementById('login-error');\n  form.addEventListener('submit', function(e) {\n    e.preventDefault();\n    var email = emailEl.value.trim();\n    var pass = passEl.value;\n    if (email !== 'ops@dompetnusa.id' || pass !== 'Vault#2026') {\n      errEl.textContent = 'Invalid email or password.';\n      errEl.classList.remove('dn-hidden');\n      return;\n    }\n    var session = JSON.stringify({ email: email, balance: 'Rp 12.750.000' });\n    window.__APP_STATE__ = window.__APP_STATE__ || {};\n    window.__APP_STATE__.session = session;\n    window.localStorage.removeItem('dn_session');\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/wallet.html');\n    }\n  });\n})();\n</script>\n</body></html>",
+              "/app/wallet.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Wallet</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\">\n    <div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div>\n    <div class=\"dn-meta\">\n      <span id=\"session-email\"></span>\n      <button id=\"signout-btn\" type=\"button\" class=\"dn-btn\" style=\"height:28px;padding:0 10px\">Sign Out</button>\n    </div>\n  </header>\n  <main class=\"dn-main\">\n    <div class=\"dn-card\" style=\"max-width:460px\">\n      <div style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;font-weight:600\">Primary Vault Balance</div>\n      <div id=\"vault-balance\" data-testid=\"vault-balance\" style=\"margin-top:6px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums\"></div>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var raw = null;\n  try { raw = window.localStorage.getItem('dn_session'); } catch (e) {}\n  if (!raw && window.__APP_STATE__ && window.__APP_STATE__.session) {\n    raw = window.__APP_STATE__.session;\n  }\n  if (!raw) {\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/login.html');\n    }\n    return;\n  }\n  var parsed = JSON.parse(raw);\n  document.getElementById('session-email').textContent = parsed.email;\n  document.getElementById('vault-balance').textContent = parsed.balance;\n  document.getElementById('signout-btn').addEventListener('click', function() {\n    try { window.localStorage.removeItem('dn_session'); } catch (e) {}\n    if (window.__APP_STATE__) delete window.__APP_STATE__.session;\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/login.html');\n    }\n  });\n})();\n</script>\n</body></html>"
+            },
+            "mismatchMessage": {
+              "en": "Your spec passed on Staging v3.0.2! Call page.reload() and re-verify the vault balance remains visible.",
+              "id": "Spec kamu lolos di Staging v3.0.2! Panggil page.reload() lalu cek ulang apakah saldo vault tetap tampil."
+            }
+          },
+          {
+            "id": "hotfix-v303",
+            "label": {
+              "en": "Hotfix v3.0.3 (Patched)",
+              "id": "Hotfix v3.0.3 (Fix)"
+            },
+            "shortLabel": {
+              "en": "Hotfix v3.0.3",
+              "id": "Hotfix v3.0.3"
+            },
+            "urlPath": "/app/login.html",
+            "expectedOutcome": "pass",
+            "files": {
+              "/app/login.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Sign In</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\"><div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div></header>\n  <main class=\"dn-main\" style=\"max-width:420px\">\n    <div class=\"dn-card\">\n      <h1 class=\"dn-h1\">Sign in to DompetNusa</h1>\n      <p class=\"dn-sub\">Treasury operator access</p>\n      <div id=\"login-error\" role=\"alert\" class=\"dn-alert dn-hidden\"></div>\n      <form id=\"login-form\">\n        <div class=\"dn-field\"><label for=\"email\">Email</label><input id=\"email\" type=\"email\" class=\"dn-input\" /></div>\n        <div class=\"dn-field\"><label for=\"password\">Password</label><input id=\"password\" type=\"password\" class=\"dn-input\" /></div>\n        <button type=\"submit\" class=\"dn-btn dn-btn-primary\" style=\"width:100%\">Sign In</button>\n      </form>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var form = document.getElementById('login-form');\n  var emailEl = document.getElementById('email');\n  var passEl = document.getElementById('password');\n  var errEl = document.getElementById('login-error');\n  form.addEventListener('submit', function(e) {\n    e.preventDefault();\n    var email = emailEl.value.trim();\n    var pass = passEl.value;\n    if (email !== 'ops@dompetnusa.id' || pass !== 'Vault#2026') {\n      errEl.textContent = 'Invalid email or password.';\n      errEl.classList.remove('dn-hidden');\n      return;\n    }\n    var session = JSON.stringify({ email: email, balance: 'Rp 12.750.000' });\n    window.__APP_STATE__ = window.__APP_STATE__ || {};\n    window.__APP_STATE__.session = session;\n    window.localStorage.setItem('dn_session', session);\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/wallet.html');\n    }\n  });\n})();\n</script>\n</body></html>",
+              "/app/wallet.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Wallet</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\">\n    <div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div>\n    <div class=\"dn-meta\">\n      <span id=\"session-email\"></span>\n      <button id=\"signout-btn\" type=\"button\" class=\"dn-btn\" style=\"height:28px;padding:0 10px\">Sign Out</button>\n    </div>\n  </header>\n  <main class=\"dn-main\">\n    <div class=\"dn-card\" style=\"max-width:460px\">\n      <div style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;font-weight:600\">Primary Vault Balance</div>\n      <div id=\"vault-balance\" data-testid=\"vault-balance\" style=\"margin-top:6px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums\"></div>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var raw = null;\n  try { raw = window.localStorage.getItem('dn_session'); } catch (e) {}\n  if (!raw && window.__APP_STATE__ && window.__APP_STATE__.session) {\n    raw = window.__APP_STATE__.session;\n  }\n  if (!raw) {\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/login.html');\n    }\n    return;\n  }\n  var parsed = JSON.parse(raw);\n  document.getElementById('session-email').textContent = parsed.email;\n  document.getElementById('vault-balance').textContent = parsed.balance;\n  document.getElementById('signout-btn').addEventListener('click', function() {\n    try { window.localStorage.removeItem('dn_session'); } catch (e) {}\n    if (window.__APP_STATE__) delete window.__APP_STATE__.session;\n    if (typeof window.__VFS_NAVIGATE__ === 'function') {\n      window.__VFS_NAVIGATE__('/app/login.html');\n    }\n  });\n})();\n</script>\n</body></html>"
+            },
+            "mismatchMessage": {
+              "en": "Test failed on Hotfix v3.0.3. Verify your login credentials and post-logout redirect checks.",
+              "id": "Test gagal di Hotfix v3.0.3. Periksa kredensial login dan assertion redirect setelah Sign Out."
+            }
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "dompetnusa-sprint-3",
+        "sprintTitle": {
+          "en": "DompetNusa Payment Portal",
+          "id": "DompetNusa Payment Portal"
+        },
+        "sprintSubtitle": {
+          "en": "Tackle senior SDET automation scenarios: embedded 3DS bank OTP iframes, POST payload contract mocking, async search race conditions, session reload bugs, and drag-and-drop triage boards.",
+          "id": "Tangani skenario SDET tingkat lanjut: iframe OTP 3DS bank, contract testing payload POST, race condition pencarian async, bug reload sesi, dan board triage drag-and-drop."
+        },
+        "sprintLevel": "senior",
+        "releaseVersion": "v3.0.2",
+        "ticketKey": "DN-304",
+        "ticketOrder": 4,
+        "ticketType": "bug_hunt",
+        "severity": "critical",
+        "environmentLabel": "staging.dompetnusa.id/login",
+        "branchName": "test/tc-304-session-reload",
+        "prNumber": "PR #209",
+        "reporter": {
+          "name": "Rizky Hidayat",
+          "role": "SDET Lead"
+        },
+        "contextNote": {
+          "en": "PR #209 removed localStorage caching as a cleanup refactor. Verify your test catches the session loss on Staging v3.0.2 and turns green on Hotfix v3.0.3.",
+          "id": "PR #209 menghapus penyimpanan localStorage saat refactor. Pastikan test kamu gagal di Staging v3.0.2 dan lulus di Hotfix v3.0.3."
+        },
+        "reproSteps": {
+          "en": [
+            "Login, assert balance, reload, verify balance persists, Sign Out, revisit /app/wallet.html."
+          ],
+          "id": [
+            "Login, cek saldo, reload, pastikan saldo tetap tampil, Sign Out, buka ulang /app/wallet.html."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "CI Gate Stage 1 (Staging v3.0.2): FAILS because reload clears the in-memory session",
+            "CI Gate Stage 2 (Hotfix v3.0.3): PASSES with persistent localStorage session and working Sign Out redirect"
+          ],
+          "id": [
+            "CI Gate Stage 1 (Staging v3.0.2): GAGAL karena reload menghapus sesi di memori",
+            "CI Gate Stage 2 (Hotfix v3.0.3): LULUS dengan sesi localStorage persisten dan redirect Sign Out"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-304",
+          "suite": {
+            "en": "Auth & Session",
+            "id": "Autentikasi & Sesi"
+          },
+          "priority": "P0",
+          "preconditions": {
+            "en": [
+              "User starts unauthenticated on /app/login.html."
+            ],
+            "id": [
+              "User belum login dan berada di /app/login.html."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Email",
+                "id": "Email"
+              },
+              "value": "ops@dompetnusa.id"
+            },
+            {
+              "label": {
+                "en": "Password",
+                "id": "Password"
+              },
+              "value": "Vault#2026"
+            },
+            {
+              "label": {
+                "en": "Balance",
+                "id": "Saldo"
+              },
+              "value": "Rp 12.750.000"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Sign in with ops@dompetnusa.id / Vault#2026.",
+                "id": "Masuk memakai ops@dompetnusa.id / Vault#2026."
+              },
+              "expected": {
+                "en": "Redirects to /app/wallet.html showing balance Rp 12.750.000.",
+                "id": "Mengarahkan ke /app/wallet.html dengan saldo Rp 12.750.000."
+              }
+            },
+            {
+              "action": {
+                "en": "Reload the browser page.",
+                "id": "Muat ulang halaman browser (page.reload())."
+              },
+              "expected": {
+                "en": "User stays signed in and Rp 12.750.000 remains visible.",
+                "id": "User tetap login dan saldo Rp 12.750.000 tetap tampil."
+              }
+            },
+            {
+              "action": {
+                "en": "Click Sign Out, then navigate directly to /app/wallet.html.",
+                "id": "Klik Sign Out, lalu akses langsung /app/wallet.html."
+              },
+              "expected": {
+                "en": "App redirects unauthenticated visitor back to \"Sign in to DompetNusa\".",
+                "id": "Aplikasi mengarahkan kembali ke halaman \"Sign in to DompetNusa\"."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "Auth persistence bug caught on reload and verified against Hotfix v3.0.3.",
+          "id": "Bug hilangnya sesi saat reload berhasil tertangkap dan terverifikasi di Hotfix v3.0.3."
+        }
+      },
+      "tags": [
+        "playwright",
+        "red-green",
+        "auth",
+        "reload",
+        "sprint-3",
+        "dompetnusa"
+      ]
+    },
+    {
+      "slug": "sprint3-dn-305-dispute-kanban-drag",
+      "type": "PLAYWRIGHT",
+      "difficulty": "HARD",
+      "category": "e2e-sprint",
+      "xpReward": 90,
+      "order": 4925,
+      "title": {
+        "en": "Automate fraud dispute triage drag-and-drop board",
+        "id": "Automate board triage dispute dengan drag-and-drop"
+      },
+      "description": {
+        "en": "Automate TC-305: move DSP-881 across Kanban columns via dragTo, log a Refund Approved resolution note, resolve the ticket, and verify audit history.",
+        "id": "Automate TC-305: pindahkan kartu DSP-881 antar kolom Kanban memakai dragTo, simpan resolusi Refund Approved, selesaikan tiket, dan verifikasi audit log."
+      },
+      "instructions": {
+        "en": "Automate Manual Test Case TC-305 using locator.dragTo().",
+        "id": "Automate Manual Test Case TC-305 menggunakan locator.dragTo()."
+      },
+      "hints": {
+        "en": [
+          "Use `page.getByTestId('card-DSP-881').dragTo(page.getByTestId('col-investigating'))` first.",
+          "Fill `Resolution Note`, select `Refund Approved` in `Verdict`, click `Save Resolution`, then `dragTo` `col-resolved`."
+        ],
+        "id": [
+          "Gunakan `page.getByTestId('card-DSP-881').dragTo(page.getByTestId('col-investigating'))` dulu.",
+          "Isi `Resolution Note`, pilih `Refund Approved` pada `Verdict`, klik `Save Resolution`, lalu `dragTo` ke `col-resolved`."
+        ]
+      },
+      "files": {
+        "/app/disputes.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>DompetNusa — Dispute Triage</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f3f6f9; color: #0b1f33; }\n  .dn-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .dn-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0b1f33; color: #f8fafc; }\n  .dn-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .dn-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #38bdf8; }\n  .dn-meta { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }\n  .dn-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; flex: 1; }\n  .dn-h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.02em; }\n  .dn-sub { margin: 0 0 16px; font-size: 13px; color: #475569; }\n  .dn-card { background: #fff; border: 1px solid #dbe4ee; border-radius: 10px; padding: 18px; margin-bottom: 14px; }\n  .dn-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .dn-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .dn-input, .dn-select, .dn-textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0b1f33; }\n  .dn-input, .dn-select { height: 36px; }\n  .dn-btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0b1f33; font-size: 12.5px; font-weight: 600; cursor: pointer; }\n  .dn-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .dn-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }\n  .dn-btn-primary:hover:not(:disabled) { background: #0369a1; }\n  .dn-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .dn-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .dn-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .dn-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 12px; border-bottom: 1px solid #dbe4ee; background: #f8fafc; }\n  .dn-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n  .dn-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; }\n  .dn-badge-green { background: #dcfce7; color: #166534; }\n  .dn-hidden { display: none !important; }\n  .dn-modal-bg { position: fixed; inset: 0; background: rgba(11, 31, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .dn-modal { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; padding: 16px; }\n  .dn-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }\n  .dn-col { background: #e8eef4; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; min-height: 220px; display: flex; flex-direction: column; gap: 8px; }\n  .dn-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1e293b; }\n  .dn-count { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px; font-size: 11px; }\n  .dn-ticket { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; cursor: grab; font-size: 12.5px; }\n  .dn-ticket-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #0369a1; }\n</style></head>\n<body>\n<div class=\"dn-shell\">\n  <header class=\"dn-nav\">\n    <div class=\"dn-brand\"><span class=\"dn-mark\"></span>DompetNusa</div>\n    <div class=\"dn-meta\">Fraud &amp; Disputes Desk</div>\n  </header>\n  <main class=\"dn-main\">\n    <h1 class=\"dn-h1\">Dispute Triage Board</h1>\n    <p class=\"dn-sub\">Move chargeback tickets across columns and log a resolution verdict before closing.</p>\n    <div id=\"board-error\" role=\"alert\" class=\"dn-alert dn-hidden\"></div>\n    <div class=\"dn-board\">\n      <section id=\"col-incoming\" data-testid=\"col-incoming\" data-col=\"incoming\" class=\"dn-col\">\n        <div class=\"dn-col-head\"><span>Incoming</span><span class=\"dn-count\" data-testid=\"count-incoming\">2</span></div>\n        <div id=\"card-DSP-881\" data-testid=\"card-DSP-881\" draggable=\"true\" class=\"dn-ticket\">\n          <div class=\"dn-ticket-id\">DSP-881</div>\n          <div>Duplicate debit · Rp 450.000</div>\n          <div class=\"dn-ticket-badge\"></div>\n        </div>\n        <div id=\"card-DSP-882\" data-testid=\"card-DSP-882\" draggable=\"true\" class=\"dn-ticket\">\n          <div class=\"dn-ticket-id\">DSP-882</div>\n          <div>Unrecognized QR · Rp 125.000</div>\n          <div class=\"dn-ticket-badge\"></div>\n        </div>\n      </section>\n      <section id=\"col-investigating\" data-testid=\"col-investigating\" data-col=\"investigating\" class=\"dn-col\">\n        <div class=\"dn-col-head\"><span>Investigating</span><span class=\"dn-count\" data-testid=\"count-investigating\">0</span></div>\n      </section>\n      <section id=\"col-resolved\" data-testid=\"col-resolved\" data-col=\"resolved\" class=\"dn-col\">\n        <div class=\"dn-col-head\"><span>Resolved</span><span class=\"dn-count\" data-testid=\"count-resolved\">0</span></div>\n      </section>\n    </div>\n\n    <div class=\"dn-card\" style=\"margin-top:14px;display:grid;grid-template-columns:1fr 200px auto;gap:10px;align-items:end\">\n      <div class=\"dn-field\" style=\"margin:0\">\n        <label for=\"resolution-note\">Resolution Note</label>\n        <input id=\"resolution-note\" type=\"text\" class=\"dn-input\" placeholder=\"Summarize settlement finding\" />\n      </div>\n      <div class=\"dn-field\" style=\"margin:0\">\n        <label for=\"resolution-verdict\">Verdict</label>\n        <select id=\"resolution-verdict\" class=\"dn-select\">\n          <option value=\"\">Select verdict</option>\n          <option value=\"Refund Approved\">Refund Approved</option>\n          <option value=\"Claim Rejected\">Claim Rejected</option>\n        </select>\n      </div>\n      <button id=\"save-resolution\" type=\"button\" class=\"dn-btn dn-btn-primary\" style=\"height:36px\">Save Resolution</button>\n    </div>\n\n    <div class=\"dn-card\" style=\"margin-top:12px\">\n      <div style=\"font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;margin-bottom:6px\">Audit Log</div>\n      <ul id=\"audit-log\" data-testid=\"audit-log\" style=\"margin:0;padding-left:18px;font-size:12.5px;color:#334155\"></ul>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var activeDragId = '';\n  var savedResolution = null;\n  var errEl = document.getElementById('board-error');\n  var noteEl = document.getElementById('resolution-note');\n  var verdictEl = document.getElementById('resolution-verdict');\n  var saveBtn = document.getElementById('save-resolution');\n  var auditEl = document.getElementById('audit-log');\n\n  function updateCounts() {\n    var names = ['incoming', 'investigating', 'resolved'];\n    for (var i = 0; i < names.length; i++) {\n      var col = document.getElementById('col-' + names[i]);\n      var cnt = document.querySelector('[data-testid=\"count-' + names[i] + '\"]');\n      if (col && cnt) cnt.textContent = String(col.querySelectorAll('.dn-ticket').length);\n    }\n  }\n\n  var tickets = document.querySelectorAll('.dn-ticket');\n  for (var i = 0; i < tickets.length; i++) {\n    tickets[i].addEventListener('dragstart', function(e) {\n      activeDragId = this.id;\n      if (e.dataTransfer && typeof e.dataTransfer.setData === 'function') {\n        e.dataTransfer.setData('text/plain', this.id);\n      }\n    });\n  }\n\n  saveBtn.addEventListener('click', function() {\n    errEl.classList.add('dn-hidden');\n    var note = noteEl.value.trim();\n    var verdict = verdictEl.value;\n    if (!note || !verdict) {\n      errEl.textContent = 'Resolution note and verdict are required.';\n      errEl.classList.remove('dn-hidden');\n      return;\n    }\n    savedResolution = { note: note, verdict: verdict };\n  });\n\n  var cols = document.querySelectorAll('.dn-col');\n  for (var c = 0; c < cols.length; c++) {\n    cols[c].addEventListener('dragover', function(e) {\n      e.preventDefault();\n    });\n    cols[c].addEventListener('drop', function(e) {\n      e.preventDefault();\n      errEl.classList.add('dn-hidden');\n      var cardId = (e.dataTransfer && typeof e.dataTransfer.getData === 'function' ? e.dataTransfer.getData('text/plain') : '') || activeDragId;\n      var card = cardId ? document.getElementById(cardId) : null;\n      if (!card) return;\n      var targetCol = this.getAttribute('data-col');\n      if (targetCol === 'resolved') {\n        if (!savedResolution) {\n          errEl.textContent = 'Save a resolution verdict before moving to Resolved.';\n          errEl.classList.remove('dn-hidden');\n          return;\n        }\n        var badgeHolder = card.querySelector('.dn-ticket-badge');\n        if (badgeHolder) {\n          badgeHolder.innerHTML = '<span class=\"dn-badge dn-badge-green\" style=\"margin-top:6px\">' + savedResolution.verdict + '</span>';\n        }\n        var li = document.createElement('li');\n        li.textContent = cardId.replace('card-', '') + ' — ' + savedResolution.verdict + ': ' + savedResolution.note;\n        auditEl.appendChild(li);\n      }\n      this.appendChild(card);\n      updateCounts();\n      activeDragId = '';\n    });\n  }\n\n  updateCounts();\n})();\n</script>\n</body></html>",
+        "/tests/dispute-triage.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('TC-305: triages dispute card across columns and records resolution audit', async ({ page }) => {\n  await page.goto('/app/disputes.html');\n\n});",
+        "/artifacts/TC-305-handoff.log": "[TestRail Export · Suite: Fraud Operations]\nCase ID : TC-305\nPriority: P1\nOwner   : Manual QA Team\nTarget  : /app/disputes.html\nNotes   : Moving a ticket directly to Resolved without saving a verdict must be blocked.\n"
+      },
+      "editableFiles": [
+        "/tests/dispute-triage.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('TC-305: triages dispute card across columns and records resolution audit', async ({ page }) => {\n  await page.goto('/app/disputes.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('TC-305: triages dispute card across columns and records resolution audit', async ({ page }) => {\n  await page.goto('/app/disputes.html');\n\n  const card = page.getByTestId('card-DSP-881');\n  await expect(page.getByTestId('count-incoming')).toHaveText('2');\n  await expect(page.getByTestId('count-investigating')).toHaveText('0');\n\n  await card.dragTo(page.getByTestId('col-investigating'));\n  await expect(page.getByTestId('count-incoming')).toHaveText('1');\n  await expect(page.getByTestId('count-investigating')).toHaveText('1');\n\n  await page.getByLabel('Resolution Note').fill('Verified duplicate debit via bank settlement log');\n  await page.getByLabel('Verdict').selectOption('Refund Approved');\n  await page.getByRole('button', { name: 'Save Resolution' }).click();\n\n  await card.dragTo(page.getByTestId('col-resolved'));\n  await expect(page.getByTestId('count-resolved')).toHaveText('1');\n  await expect(card).toContainText('Refund Approved');\n  await expect(page.getByTestId('audit-log')).toContainText('DSP-881');\n  await expect(page.getByTestId('audit-log')).toContainText('Refund Approved');\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toHaveText",
+          "toContainText"
+        ],
+        "requiredMethods": [
+          "goto",
+          "getByTestId",
+          "dragTo",
+          "getByLabel",
+          "fill",
+          "selectOption",
+          "getByRole",
+          "click"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "method",
+            "method": "dragTo",
+            "target": "locator"
+          },
+          {
+            "type": "method",
+            "method": "selectOption",
+            "target": "locator",
+            "arguments": [
+              "Refund Approved"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveText",
+            "arguments": [
+              "1"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toContainText",
+            "arguments": [
+              "Refund Approved"
+            ]
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "dompetnusa-sprint-3",
+        "sprintTitle": {
+          "en": "DompetNusa Payment Portal",
+          "id": "DompetNusa Payment Portal"
+        },
+        "sprintSubtitle": {
+          "en": "Tackle senior SDET automation scenarios: embedded 3DS bank OTP iframes, POST payload contract mocking, async search race conditions, session reload bugs, and drag-and-drop triage boards.",
+          "id": "Tangani skenario SDET tingkat lanjut: iframe OTP 3DS bank, contract testing payload POST, race condition pencarian async, bug reload sesi, dan board triage drag-and-drop."
+        },
+        "sprintLevel": "senior",
+        "releaseVersion": "v3.0.2",
+        "ticketKey": "DN-305",
+        "ticketOrder": 5,
+        "ticketType": "manual_to_auto",
+        "severity": "high",
+        "environmentLabel": "staging.dompetnusa.id/disputes",
+        "branchName": "test/tc-305-dispute-kanban",
+        "reporter": {
+          "name": "Ayu Permata",
+          "role": "Senior QA Engineer"
+        },
+        "contextNote": {
+          "en": "Fraud analysts triage chargebacks visually on this board. Automate the complete move → document verdict → resolve → audit trail flow.",
+          "id": "Tim fraud memproses sengketa secara visual di board ini. Automate alur pindah kolom → simpan verdict → selesai → cek audit log."
+        },
+        "reproSteps": {
+          "en": [
+            "Drag DSP-881 to Investigating, save resolution note & verdict, drag to Resolved, verify counts & audit log."
+          ],
+          "id": [
+            "Drag DSP-881 ke Investigating, simpan catatan & verdict, drag ke Resolved, verifikasi counter & audit log."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "Moves DSP-881 from Incoming (2 → 1) to Investigating (0 → 1) using dragTo",
+            "Saves Resolution Note and Verdict = Refund Approved",
+            "Moves DSP-881 to Resolved (count = 1), shows Refund Approved badge, and logs DSP-881 in Audit Log"
+          ],
+          "id": [
+            "Memindahkan DSP-881 dari Incoming (2 → 1) ke Investigating (0 → 1) memakai dragTo",
+            "Menyimpan Resolution Note dan Verdict = Refund Approved",
+            "Memindahkan DSP-881 ke Resolved (count = 1), menampilkan badge Refund Approved, dan mencatat DSP-881 di Audit Log"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-305",
+          "suite": {
+            "en": "Fraud Operations",
+            "id": "Operasi Fraud"
+          },
+          "priority": "P1",
+          "preconditions": {
+            "en": [
+              "Incoming column has 2 disputes (DSP-881 and DSP-882); Investigating and Resolved are empty."
+            ],
+            "id": [
+              "Kolom Incoming memiliki 2 tiket (DSP-881 dan DSP-882); Investigating dan Resolved kosong."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Card ID",
+                "id": "ID Kartu"
+              },
+              "value": "DSP-881"
+            },
+            {
+              "label": {
+                "en": "Note",
+                "id": "Catatan"
+              },
+              "value": "Verified duplicate debit via bank settlement log"
+            },
+            {
+              "label": {
+                "en": "Verdict",
+                "id": "Verdict"
+              },
+              "value": "Refund Approved"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Drag card DSP-881 from Incoming into the Investigating column.",
+                "id": "Drag kartu DSP-881 dari Incoming ke kolom Investigating."
+              },
+              "expected": {
+                "en": "Incoming counter drops from 2 to 1; Investigating counter increases from 0 to 1.",
+                "id": "Counter Incoming turun dari 2 ke 1; Investigating naik dari 0 ke 1."
+              }
+            },
+            {
+              "action": {
+                "en": "Fill Resolution Note, select Refund Approved, and click Save Resolution.",
+                "id": "Isi Resolution Note, pilih Refund Approved, lalu klik Save Resolution."
+              },
+              "expected": {
+                "en": "Resolution verdict is saved with no validation alert.",
+                "id": "Verdict resolusi tersimpan tanpa alert error."
+              }
+            },
+            {
+              "action": {
+                "en": "Drag card DSP-881 from Investigating into the Resolved column.",
+                "id": "Drag kartu DSP-881 dari Investigating ke kolom Resolved."
+              },
+              "expected": {
+                "en": "Resolved counter becomes 1, DSP-881 shows Refund Approved badge, and Audit Log records DSP-881 and Refund Approved.",
+                "id": "Counter Resolved menjadi 1, DSP-881 menampilkan badge Refund Approved, dan Audit Log mencatat DSP-881 serta Refund Approved."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "All 3 QA Engineering Sprints complete! DompetNusa v3.0.2 is ready for release sign-off.",
+          "id": "Semua 3 Sprint QA Engineering selesai! DompetNusa v3.0.2 siap untuk release sign-off."
+        }
+      },
+      "tags": [
+        "playwright",
+        "manual-to-auto",
+        "drag-and-drop",
+        "sprint-3",
+        "dompetnusa"
+      ]
+    }
+  ]
+}

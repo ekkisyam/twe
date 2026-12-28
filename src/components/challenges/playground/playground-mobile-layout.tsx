@@ -7,12 +7,15 @@ import { MarkdownRenderer } from '@/components/markdown-renderer';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { cn } from '@/lib/utils';
 import { WebComponentPreview } from '../web-component-preview';
+import { SprintTicketPanel } from '../sprint/sprint-ticket-panel';
+import { resolvePreviewConfig } from '../sprint/sprint-preview-helpers';
 import { EditorPanel } from './editor-panel';
 import { SelectorPanel } from './selector-panel';
 import { ResultsPanel } from './results-panel';
 import { FileExplorer } from '../file-explorer';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
 import { demoteInstructionHeadings } from './playground-desktop-layout';
+import { getInitialVfsPath } from './use-playground-state';
 import type { Challenge, PlaygroundState } from './types';
 import type { SelectorType } from '../selector-input';
 import type { ChallengeExecution } from './use-challenge-execution';
@@ -22,6 +25,7 @@ interface PlaygroundMobileLayoutProps {
   state: PlaygroundState;
   execution: ChallengeExecution;
   previewIframeRef: React.RefObject<HTMLIFrameElement | null>;
+  userId?: string;
 }
 
 export function PlaygroundMobileLayout({
@@ -29,6 +33,7 @@ export function PlaygroundMobileLayout({
   state,
   execution,
   previewIframeRef,
+  userId,
 }: PlaygroundMobileLayoutProps) {
   const { t } = useTranslation(['challenges']);
   const {
@@ -40,6 +45,8 @@ export function PlaygroundMobileLayout({
     selectorType,
     isCodeChallenge,
     isSelectorChallenge,
+    activeStageId,
+    setActiveStageId,
   } = state;
 
   const {
@@ -53,6 +60,22 @@ export function PlaygroundMobileLayout({
     handlePreviewValidation,
   } = execution;
 
+  const isSprintTicket = Boolean(challenge.sprint);
+  const previewConfig = resolvePreviewConfig(
+    challenge,
+    currentVfsPath,
+    activeStageId,
+    {
+      active: Boolean(state.executionHtmlSnapshot),
+      url: state.executionSnapshotUrl,
+      stageId: state.executionSnapshotStageId,
+    },
+  );
+  const clearExecutionSnapshot = () => {
+    state.setExecutionHtmlSnapshot(null);
+    state.setExecutionSnapshotUrl(null);
+    state.setExecutionSnapshotStageId(null);
+  };
   const hasHtml = !!(challenge.htmlContent || challenge.files);
   const activeMode =
     activeTab === 'preview' || activeTab === 'code'
@@ -73,14 +96,18 @@ export function PlaygroundMobileLayout({
               className="min-h-10 gap-1.5 rounded-sm px-2 text-xs text-workspace-muted data-[state=active]:bg-workspace-panel data-[state=active]:text-workspace-text"
             >
               <Info className="h-3.5 w-3.5" />
-              {t('challenges:playground.instructions')}
+              {isSprintTicket
+                ? t('challenges:sprint.workspace.tabTicket', 'Ticket')
+                : t('challenges:playground.instructions')}
             </TabsTrigger>
             <TabsTrigger
               value="preview"
               className="min-h-10 gap-1.5 rounded-sm px-2 text-xs text-workspace-muted data-[state=active]:bg-workspace-panel data-[state=active]:text-workspace-text"
             >
               <Eye className="h-3.5 w-3.5" />
-              {t('challenges:playground.preview')}
+              {isSprintTicket
+                ? t('challenges:sprint.workspace.tabBrowser', 'Browser')
+                : t('challenges:playground.preview')}
             </TabsTrigger>
             <TabsTrigger
               value="code"
@@ -99,15 +126,33 @@ export function PlaygroundMobileLayout({
             hidden={activeMode !== 'instructions'}
             className="m-0 min-h-0 flex-1 overflow-y-auto p-4 focus-visible:ring-0 data-[state=inactive]:hidden"
           >
-            <div className="flex items-center gap-2 border-b border-workspace-border pb-3 text-xs font-medium uppercase tracking-[0.12em] text-workspace-muted">
-              <BookOpen className="h-4 w-4 text-[var(--brand-orange-text)]" />
-              {t('challenges:playground.instructions')}
-            </div>
-            <div className="prose prose-sm mt-4 max-w-none prose-headings:text-workspace-text prose-p:text-workspace-text prose-li:text-workspace-text prose-pre:border prose-pre:border-workspace-border">
-              <MarkdownRenderer
-                content={demoteInstructionHeadings(challenge.instructions)}
+            {isSprintTicket ? (
+              <SprintTicketPanel
+                challenge={challenge}
+                locale={state.locale}
+                hasPassed={state.hasPassed}
+                revealedHintsCount={state.revealedHintsCount}
+                onRevealNextHint={execution.handleRevealNextHint}
+                onOpenBrowser={() => setActiveTab('preview')}
+                activeFilePath={state.selectedFile}
+                onOpenArtifact={(path) => {
+                  handleSelectFile(path);
+                  setActiveTab('code');
+                }}
               />
-            </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 border-b border-workspace-border pb-3 text-xs font-medium uppercase tracking-[0.12em] text-workspace-muted">
+                  <BookOpen className="h-4 w-4 text-[var(--brand-orange-text)]" />
+                  {t('challenges:playground.instructions')}
+                </div>
+                <div className="prose prose-sm mt-4 max-w-none prose-headings:text-workspace-text prose-p:text-workspace-text prose-li:text-workspace-text prose-pre:border prose-pre:border-workspace-border">
+                  <MarkdownRenderer
+                    content={demoteInstructionHeadings(challenge.instructions)}
+                  />
+                </div>
+              </>
+            )}
           </TabsContent>
 
           <TabsContent
@@ -119,13 +164,7 @@ export function PlaygroundMobileLayout({
             {hasHtml ? (
               <div className="flex h-full min-h-0 flex-col">
                 <WebComponentPreview
-                  htmlContent={
-                    challenge.files
-                      ? challenge.files[currentVfsPath] ||
-                        challenge.files['/index.html'] ||
-                        '<div></div>'
-                      : challenge.htmlContent || '<div></div>'
-                  }
+                  htmlContent={previewConfig.htmlContent}
                   cssContent={
                     challenge.category?.startsWith('e2e')
                       ? e2eSelectorStyles
@@ -133,6 +172,17 @@ export function PlaygroundMobileLayout({
                   }
                   {...omitUndefined({
                     userSelector: isSelectorChallenge ? selector : undefined,
+                    files: previewConfig.files,
+                    displayUrl: previewConfig.displayUrl,
+                    resolvedVfsPath: previewConfig.resolvedVfsPath,
+                    environmentOptions: previewConfig.environmentOptions,
+                    activeEnvironmentId: previewConfig.activeEnvironmentId,
+                    onEnvironmentChange: previewConfig.environmentOptions
+                      ? (envId: string) => {
+                          setActiveStageId(envId);
+                          clearExecutionSnapshot();
+                        }
+                      : undefined,
                   })}
                   selectorType={selectorType as SelectorType}
                   targetSelector={challenge.targetSelector as string}
@@ -144,9 +194,21 @@ export function PlaygroundMobileLayout({
                   showControls={true}
                   height="100%"
                   iframeRef={previewIframeRef}
-                  {...omitUndefined({ files: challenge.files })}
                   currentPath={currentVfsPath}
-                  onNavigate={(path) => setCurrentVfsPath(path)}
+                  onNavigate={(path) => {
+                    clearExecutionSnapshot();
+                    setCurrentVfsPath(path);
+                  }}
+                  onReloadPreview={() => {
+                    clearExecutionSnapshot();
+                    setCurrentVfsPath(getInitialVfsPath(challenge));
+                  }}
+                  executionSnapshotHtml={state.executionHtmlSnapshot}
+                  onResetSnapshot={clearExecutionSnapshot}
+                  inspectorMode={
+                    challenge.type === 'PLAYWRIGHT' ? 'playwright' : 'selector'
+                  }
+                  onElementInspectClick={execution.handleInspectElementClick}
                 />
               </div>
             ) : (
@@ -187,7 +249,10 @@ export function PlaygroundMobileLayout({
                     </SheetTrigger>
                     <SheetContent
                       side="bottom"
-                      className="h-[70vh] rounded-t-xl border-workspace-border bg-workspace-panel p-0 text-workspace-text"
+                      className={cn(
+                        'h-[70vh] rounded-t-xl border-workspace-border bg-workspace-panel p-0 text-workspace-text',
+                        isCodeChallenge && 'technical-surface',
+                      )}
                     >
                       <div className="mx-auto mt-2 mb-2 h-1.5 w-12 rounded-full bg-workspace-border" />
                       <div className="border-b border-workspace-border px-5 py-3 text-sm font-medium">
@@ -207,20 +272,6 @@ export function PlaygroundMobileLayout({
                     </SheetContent>
                   </Sheet>
                 )}
-                <Button
-                  size="sm"
-                  onClick={
-                    isCodeChallenge
-                      ? () => void handleRunCode()
-                      : handleValidateSelector
-                  }
-                  disabled={
-                    state.isRunning || (isSelectorChallenge && !state.selector)
-                  }
-                  className="min-h-9 rounded-md bg-brand-orange px-3 text-sm font-medium text-workspace-background hover:bg-brand-orange/90"
-                >
-                  {state.isRunning ? 'RUNNING…' : t('common:actions.run')}
-                </Button>
               </div>
             </div>
 
@@ -232,6 +283,8 @@ export function PlaygroundMobileLayout({
                     state={state}
                     onSelectorChange={handleSelectorChange}
                     onValidate={handleValidateSelector}
+                    onSubmit={execution.handleSubmit}
+                    isAuthenticated={Boolean(userId)}
                   />
                 </div>
               ) : (
@@ -239,6 +292,7 @@ export function PlaygroundMobileLayout({
                   <EditorPanel
                     challenge={challenge}
                     state={state}
+                    {...omitUndefined({ userId })}
                     isMobile={true}
                     onRunCode={() => void handleRunCode()}
                     onReset={handleReset}
@@ -262,6 +316,12 @@ export function PlaygroundMobileLayout({
                       ? () => void handleRunCode()
                       : handleValidateSelector
                   }
+                  onSubmit={execution.handleSubmit}
+                  isAuthenticated={Boolean(userId)}
+                  onRevealNextHint={execution.handleRevealNextHint}
+                  onRequestSolution={() => state.setIsSolutionConfirmOpen(true)}
+                  onApplySolution={execution.handleApplySolution}
+                  isLoadingSolution={execution.solutionMutation.isPending}
                 />
               </div>
             )}

@@ -262,4 +262,46 @@ describe.skipIf(isCI)('Iframe Executor', () => {
     expect(result.status).toMatch(/FAILED|TIMEOUT/);
     expect(result.output).toContain('💡 Tip:');
   });
+
+  test('should preserve host localStorage and sessionStorage across runs', async () => {
+    window.localStorage.setItem('twe-theme', 'dark');
+    window.sessionStorage.setItem('twe-session-keep', 'yes');
+
+    const result = await executePlaywrightCode(
+      `
+        window.localStorage.setItem('challenge-only', 'temp');
+        return window.localStorage.getItem('twe-theme');
+      `,
+      '<div></div>',
+      { strictMode: false },
+    );
+
+    expect(result.status).toBe('PASSED');
+    expect(result.returnValue).toBeNull();
+    expect(window.localStorage.getItem('twe-theme')).toBe('dark');
+    expect(window.localStorage.getItem('challenge-only')).toBeNull();
+    expect(window.sessionStorage.getItem('twe-session-keep')).toBe('yes');
+  });
+
+  test('should capture sanitized post-run DOM snapshot including form values', async () => {
+    const result = await executePlaywrightCode(
+      `
+        await page.getByLabel('Name').fill('Ekki');
+        await page.getByRole('button', { name: 'Save' }).click();
+      `,
+      `
+        <label for="name">Name</label>
+        <input id="name" type="text" value="" />
+        <button type="button" onclick="document.getElementById('out').textContent = 'Saved!'">Save</button>
+        <div id="out"></div>
+        <script>window.__ignored = true;</script>
+      `,
+      { strictMode: true },
+    );
+
+    expect(result.status).toBe('PASSED');
+    expect(result.finalHtmlSnapshot).toContain('Saved!');
+    expect(result.finalHtmlSnapshot).toContain('value="Ekki"');
+    expect(result.finalHtmlSnapshot).not.toContain('<script');
+  });
 });

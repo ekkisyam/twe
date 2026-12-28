@@ -276,7 +276,12 @@
       "kind": "core",
       "estimatedMinutes": 18,
       "tags": ["css", "fallback", "legacy-dom"],
-      "practice": []
+      "practice": [
+        { "slug": "css-selector-101-id-class", "role": "additional" },
+        { "slug": "css-attribute-selectors", "role": "additional" },
+        { "slug": "css-combining-basics", "role": "additional" },
+        { "slug": "css-forms-boss", "role": "additional" }
+      ]
     },
     {
       "slug": "xpath-strategies",
@@ -286,7 +291,12 @@
       "kind": "optional",
       "estimatedMinutes": 16,
       "tags": ["xpath", "optional", "legacy-dom"],
-      "practice": []
+      "practice": [
+        { "slug": "xpath-basics-101", "role": "additional" },
+        { "slug": "xpath-text-content", "role": "additional" },
+        { "slug": "xpath-contains-starts-with", "role": "additional" },
+        { "slug": "xpath-complex-table", "role": "additional" }
+      ]
     },
     {
       "slug": "element-interactions",

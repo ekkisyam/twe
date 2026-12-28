@@ -1,10 +1,12 @@
-import { createFileRoute, getRouteApi } from '@tanstack/react-router';
+import { createFileRoute, getRouteApi, Link } from '@tanstack/react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  CheckCircle2,
   ChevronDown,
+  Clock,
   Code2,
   LayoutGrid,
   List,
@@ -12,6 +14,7 @@ import {
   Play,
   Search,
   SlidersHorizontal,
+  Zap,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -20,6 +23,7 @@ import {
   PracticeChallengeGridCard,
   PracticeChallengeRow,
 } from '@/components/challenges/practice-challenge-item';
+import { SprintReleaseHub } from '@/components/challenges/sprint/sprint-release-hub';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -104,6 +108,12 @@ const PRACTICE_STEPS = [
   { key: 'review', icon: Check },
 ] as const;
 
+const STARTER_CHALLENGE_SLUGS = [
+  'pw-first-test',
+  'pw-locator-intro',
+  'pw-get-by-role',
+] as const;
+
 const routeApi = getRouteApi('/$locale/practice/');
 
 export function ChallengesPage() {
@@ -183,7 +193,34 @@ export function ChallengesPage() {
   const hasCatalogResponseError = Boolean(
     challengesResponse && !challengesResponse.success,
   );
-  const filteredChallenges = filterPracticeChallenges(challenges, {
+  const sprintChallenges = challenges
+    .filter((challenge) => Boolean(challenge.sprint))
+    .sort(
+      (a, b) =>
+        a.order - b.order ||
+        (a.sprint?.ticketOrder ?? 0) - (b.sprint?.ticketOrder ?? 0) ||
+        a.slug.localeCompare(b.slug),
+    );
+  const sprintCount = new Set(
+    sprintChallenges
+      .map((challenge) => challenge.sprint?.sprintId)
+      .filter((sprintId): sprintId is string => Boolean(sprintId)),
+  ).size;
+  const hasSprints = sprintChallenges.length > 0;
+  const drillChallenges = challenges.filter((challenge) => !challenge.sprint);
+  const hasDrillFilterParams = Boolean(
+    q ||
+      tier ||
+      difficulty ||
+      searchParams.hideCompleted !== undefined ||
+      searchParams.view !== undefined ||
+      (searchParams.track && searchParams.track !== 'all'),
+  );
+  const activeMode: 'sprints' | 'drills' =
+    searchParams.mode ??
+    (hasDrillFilterParams || !hasSprints ? 'drills' : 'sprints');
+
+  const filteredChallenges = filterPracticeChallenges(drillChallenges, {
     query: q,
     track: activeTrackId,
     tier,
@@ -195,6 +232,7 @@ export function ChallengesPage() {
   const clearFilters = () => {
     setCollapsedGroups(new Set());
     updateSearch({
+      mode: activeMode === 'drills' && hasSprints ? 'drills' : undefined,
       q: undefined,
       track: undefined,
       tier: undefined,
@@ -206,6 +244,10 @@ export function ChallengesPage() {
   const hasActiveFilters = Boolean(
     q || tier || difficulty || hideCompleted || activeTrackId !== 'all',
   );
+
+  const starterChallenges = STARTER_CHALLENGE_SLUGS.map((slug) =>
+    drillChallenges.find((challenge) => challenge.slug === slug),
+  ).filter((challenge): challenge is PracticeChallenge => Boolean(challenge));
 
   const handleSearchChange = (value: string) => {
     updateSearch({ q: value || undefined }, { replace: true });
@@ -316,6 +358,78 @@ export function ChallengesPage() {
           </p>
         </section>
 
+        {hasSprints && (
+          <div
+            role="group"
+            aria-label={t('sprint.modes.label')}
+            className="mb-6 inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1 lg:mb-8"
+          >
+            <button
+              type="button"
+              data-testid="practice-mode-sprints"
+              aria-pressed={activeMode === 'sprints'}
+              onClick={() =>
+                updateSearch({
+                  mode: undefined,
+                  q: undefined,
+                  track: undefined,
+                  tier: undefined,
+                  difficulty: undefined,
+                  hideCompleted: undefined,
+                  view: undefined,
+                })
+              }
+              className={cn(
+                'inline-flex min-h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                activeMode === 'sprints'
+                  ? 'bg-background text-foreground border border-border'
+                  : 'border border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <span>{t('sprint.modes.sprints')}</span>
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {t('sprint.modes.sprintsMeta', {
+                  sprints: sprintCount,
+                  count: sprintChallenges.length,
+                })}
+              </span>
+            </button>
+            <button
+              type="button"
+              data-testid="practice-mode-drills"
+              aria-pressed={activeMode === 'drills'}
+              onClick={() => updateSearch({ mode: 'drills', sprint: undefined })}
+              className={cn(
+                'inline-flex min-h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                activeMode === 'drills'
+                  ? 'bg-background text-foreground border border-border'
+                  : 'border border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <span>{t('sprint.modes.drills')}</span>
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {t('sprint.modes.drillsMeta', {
+                  count: drillChallenges.length,
+                })}
+              </span>
+            </button>
+          </div>
+        )}
+
+        {activeMode === 'sprints' && hasSprints ? (
+          <SprintReleaseHub
+            tickets={sprintChallenges}
+            selectedSprintId={searchParams.sprint}
+            onSelectSprint={(sprintId) =>
+              updateSearch({ sprint: sprintId, mode: undefined })
+            }
+            drillCount={drillChallenges.length}
+            locale={locale}
+            isAuthenticated={Boolean(auth?.user)}
+            onSwitchToDrills={() => updateSearch({ mode: 'drills' })}
+          />
+        ) : (
+        <>
         <section
           aria-labelledby="how-practice-works"
           style={stagger(3)}
@@ -364,6 +478,87 @@ export function ChallengesPage() {
             </ol>
           </div>
         </section>
+
+        {!hasSprints && !hasActiveFilters && starterChallenges.length > 0 && (
+          <section
+            aria-labelledby="practice-starter-title"
+            data-testid="practice-starter-strip"
+            className="mb-8 rounded-xl border border-border bg-card p-5 sm:p-6 lg:mb-10"
+          >
+            <div className="mb-5 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--brand-orange-text)]">
+                  {t('starter.eyebrow')}
+                </p>
+                <h2
+                  id="practice-starter-title"
+                  className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl"
+                >
+                  {t('starter.title')}
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+                  {t('starter.description')}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-3">
+              {starterChallenges.map((challenge, index) => (
+                <Link
+                  key={challenge.slug}
+                  to="/$locale/practice/$slug"
+                  params={{ locale, slug: challenge.slug }}
+                  className="motion-hover-lift motion-hover-arrow-small-group group flex flex-col justify-between rounded-lg border border-border bg-background p-4 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                      <span className="text-[var(--brand-orange-text)]">
+                        {t('starter.stepLabel', { number: index + 1 })}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        {t('starter.duration')}
+                      </span>
+                    </div>
+                    <p className="mt-2.5 text-base font-semibold leading-6 text-foreground group-hover:text-primary">
+                      {challenge.title}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                      {challenge.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+                        <Zap
+                          className="h-3.5 w-3.5 text-[var(--brand-orange-text)]"
+                          aria-hidden="true"
+                        />
+                        {challenge.xpReward} XP
+                      </span>
+                      {challenge.isCompleted && (
+                        <span className="inline-flex items-center gap-1 font-medium text-brand-success">
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t('labels.completedState')}
+                        </span>
+                      )}
+                    </div>
+                    <span className="inline-flex items-center gap-1 font-medium text-primary">
+                      {challenge.isCompleted
+                        ? t('labels.review')
+                        : t('labels.start')}
+                      <ArrowRight
+                        className="motion-hover-arrow-small h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section
           aria-label={t('library.discoveryLabel')}
@@ -690,6 +885,8 @@ export function ChallengesPage() {
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
     </div>
   );

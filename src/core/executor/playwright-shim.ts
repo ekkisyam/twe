@@ -645,7 +645,7 @@ export class MockedPlaywrightPage {
     attachOnclickHandlers({
       document: this.targetDocument,
       window: win,
-      excludeKeys: ['__MOCK_ROUTES__', '__VFS_NAVIGATE__', 'page'],
+      excludeKeys: ['__MOCK_ROUTES__', '__NETWORK_LOGS__', '__VFS_NAVIGATE__', 'page'],
       errorPrefix: 'VFS',
     });
   }
@@ -656,6 +656,14 @@ export class MockedPlaywrightPage {
 
   async reload(): Promise<void> {
     logger.debug('Reloading page');
+    if (this.vfs && this.currentUrl && this.currentUrl !== 'about:blank') {
+      const win = this.targetDocument.defaultView;
+      if (win) {
+        win.__APP_STATE__ = {};
+      }
+      await this.goto(this.currentUrl);
+      return;
+    }
     this.targetDocument.location.reload();
     await this.delay(100);
   }
@@ -1075,70 +1083,22 @@ export class MockedPlaywrightPage {
         getByRole: (role: string, options?: LocatorOptions) => {
           return this.createLocator(() => {
             const doc = getFrameDoc();
-            if (!doc) return [];
-            // const page = new MockedPlaywrightPage(doc); // Unused
-            // Use page's internal getByRole logic indirectly via querying
-            const roleSelector = `[role="${role}"]`;
-            let elements = Array.from(
-              doc.querySelectorAll<HTMLElement>(roleSelector),
-            );
-            if (options?.name) {
-              elements = elements.filter((el) => {
-                const text =
-                  el.textContent || el.getAttribute('aria-label') || '';
-                return options.name instanceof RegExp
-                  ? options.name.test(text)
-                  : text.includes(options.name as string);
-              });
-            }
-            return elements;
+            if (!doc || !doc.body) return [];
+            return this._findByRole(doc, role, options);
           });
         },
         getByText: (text: string | RegExp, options?: { exact?: boolean }) => {
           return this.createLocator(() => {
             const doc = getFrameDoc();
-            if (!doc) return [];
-            const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
-            const elements: HTMLElement[] = [];
-            let node: Node | null;
-            while ((node = walker.nextNode())) {
-              const content = node.textContent || '';
-              const matches =
-                text instanceof RegExp
-                  ? text.test(content)
-                  : options?.exact
-                    ? content === text
-                    : content.includes(text);
-              if (matches && node.parentElement) {
-                elements.push(node.parentElement);
-              }
-            }
-            return elements;
+            if (!doc || !doc.body) return [];
+            return this._findByText(doc.body, text, options);
           });
         },
         getByLabel: (text: string | RegExp, options?: { exact?: boolean }) => {
           return this.createLocator(() => {
             const doc = getFrameDoc();
-            if (!doc) return [];
-            const labels = Array.from(doc.querySelectorAll('label'));
-            const elements: HTMLElement[] = [];
-            for (const label of labels) {
-              const labelText = label.textContent || '';
-              const matches =
-                text instanceof RegExp
-                  ? text.test(labelText)
-                  : options?.exact
-                    ? labelText === text
-                    : labelText.includes(text);
-              if (matches) {
-                const forId = label.getAttribute('for');
-                if (forId) {
-                  const input = doc.getElementById(forId);
-                  if (input) elements.push(input);
-                }
-              }
-            }
-            return elements;
+            if (!doc || !doc.body) return [];
+            return this._findByLabel(doc, text, options);
           });
         },
         getByPlaceholder: (
@@ -1147,18 +1107,8 @@ export class MockedPlaywrightPage {
         ) => {
           return this.createLocator(() => {
             const doc = getFrameDoc();
-            if (!doc) return [];
-            const inputs = Array.from(
-              doc.querySelectorAll<HTMLElement>('[placeholder]'),
-            );
-            return inputs.filter((el) => {
-              const placeholder = el.getAttribute('placeholder') || '';
-              return text instanceof RegExp
-                ? text.test(placeholder)
-                : options?.exact
-                  ? placeholder === text
-                  : placeholder.includes(text);
-            });
+            if (!doc || !doc.body) return [];
+            return this._findByPlaceholder(doc, text, options);
           });
         },
         getByTestId: (testId: string) => {
@@ -1362,9 +1312,10 @@ export class MockedPlaywrightPage {
     // 1. aria-labelledby
     const labeledBy = el.getAttribute('aria-labelledby');
     if (labeledBy) {
+      const ownerDoc = el.ownerDocument || this.targetDocument;
       const ids = labeledBy.split(/\s+/);
       const parts = ids.map((id) => {
-        const target = this.targetDocument.getElementById(id);
+        const target = ownerDoc.getElementById(id);
         return target ? (target.textContent || '').trim() : '';
       });
       return parts.join(' ').trim();
@@ -1486,7 +1437,11 @@ export class MockedPlaywrightPage {
     const matches: HTMLElement[] = [];
 
     for (const cont of containers) {
-      const walker = this.targetDocument.createTreeWalker(cont, NodeFilter.SHOW_ELEMENT);
+      const ownerDoc =
+        cont.nodeType === Node.DOCUMENT_NODE
+          ? (cont as Document)
+          : (cont.ownerDocument || this.targetDocument);
+      const walker = ownerDoc.createTreeWalker(cont, NodeFilter.SHOW_ELEMENT);
 
       let node: Node | null;
       while ((node = walker.nextNode())) {
@@ -1566,7 +1521,11 @@ export class MockedPlaywrightPage {
         if (matches) {
           const forId = label.getAttribute('for');
           if (forId) {
-            const input = this.targetDocument.getElementById(forId);
+            const ownerDoc =
+              cont.nodeType === Node.DOCUMENT_NODE
+                ? (cont as Document)
+                : (cont.ownerDocument || this.targetDocument);
+            const input = ownerDoc.getElementById(forId);
             if (input) matchingElements.push(input);
           } else {
             const input = label.querySelector('input, textarea, select');
@@ -2139,24 +2098,70 @@ export class MockedPlaywrightPage {
         logger.debug(`[Action] setInputFiles`);
         await this._highlight(el);
 
-        const dataTransfer = new DataTransfer();
+        const inferMimeType = (fileName: string): string => {
+          const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
+          switch (ext) {
+            case 'pdf':
+              return 'application/pdf';
+            case 'png':
+              return 'image/png';
+            case 'jpg':
+            case 'jpeg':
+              return 'image/jpeg';
+            case 'csv':
+              return 'text/csv';
+            case 'txt':
+              return 'text/plain';
+            case 'exe':
+              return 'application/x-msdownload';
+            default:
+              return 'application/octet-stream';
+          }
+        };
+
         const fileList = Array.isArray(files) ? files : [files];
+        const createdFiles: File[] = [];
 
         for (const f of fileList) {
           if (typeof f === 'string') {
-            // Support string as filename for convenience
-            const file = new File([''], f, {
-              type: 'application/octet-stream',
-            });
-            dataTransfer.items.add(file);
+            createdFiles.push(
+              new File([''], f, {
+                type: inferMimeType(f),
+              }),
+            );
           } else {
-            const bufferData = f.buffer ? [f.buffer as BlobPart] : [''];
-            const file = new File(bufferData, f.name, { type: f.mimeType });
-            dataTransfer.items.add(file);
+            const bufferData: BlobPart[] = f.buffer
+              ? [f.buffer as BlobPart]
+              : [''];
+            createdFiles.push(
+              new File(bufferData, f.name, {
+                type: f.mimeType || inferMimeType(f.name),
+              }),
+            );
           }
         }
 
-        el.files = dataTransfer.files;
+        if (typeof DataTransfer !== 'undefined') {
+          const dataTransfer = new DataTransfer();
+          for (const file of createdFiles) {
+            dataTransfer.items.add(file);
+          }
+          el.files = dataTransfer.files;
+        } else {
+          const indexedFiles = Object.fromEntries(
+            createdFiles.map((file, idx) => [String(idx), file]),
+          );
+          const fallbackFileList = {
+            ...indexedFiles,
+            length: createdFiles.length,
+            item: (index: number) => createdFiles.at(index) ?? null,
+            [Symbol.iterator]: () => createdFiles[Symbol.iterator](),
+          };
+          Object.defineProperty(el, 'files', {
+            configurable: true,
+            value: fallbackFileList,
+          });
+        }
         el.dispatchEvent(new Event('change', { bubbles: true }));
         el.dispatchEvent(new Event('input', { bubbles: true }));
       },

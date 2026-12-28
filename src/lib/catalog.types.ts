@@ -5,7 +5,9 @@ import type {
   CurriculumItemKind,
   SerializableExpectedStateRule,
   PracticeRole,
+  SprintTicketMetadata,
   TestCaseDefinition,
+  VerificationGate,
 } from './content.types';
 
 /**
@@ -54,6 +56,7 @@ export interface ChallengeCatalogListItem {
   description: string;
   tags: string[];
   tutorialSlug?: string;
+  sprint?: SprintTicketMetadata;
 }
 
 export interface ChallengeCatalogDetail extends ChallengeCatalogListItem {
@@ -68,6 +71,7 @@ export interface ChallengeCatalogDetail extends ChallengeCatalogListItem {
   solution: string;
   expectedState?: SerializableExpectedStateRule[];
   validation?: ChallengeValidationDefinition;
+  verificationGate?: VerificationGate;
 }
 
 export type ChallengeCatalogList = ChallengeCatalogListItem[];

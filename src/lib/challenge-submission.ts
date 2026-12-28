@@ -12,6 +12,7 @@ export interface ChallengeSubmissionPayload {
   challengeSlug: string;
   code: string;
   isPractice: boolean;
+  revealedSolution?: boolean;
   testResults: ChallengeSubmissionTestResult[];
   executionTime?: number;
   locale: string;
@@ -21,6 +22,7 @@ interface BuildChallengeSubmissionPayloadInput {
   challengeSlug: string;
   code: string;
   isPractice: boolean;
+  revealedSolution?: boolean;
   testResults: {
     id: string;
     passed: boolean;
@@ -35,6 +37,7 @@ export function buildChallengeSubmissionPayload({
   challengeSlug,
   code,
   isPractice,
+  revealedSolution,
   testResults,
   executionTime,
   locale,
@@ -51,7 +54,7 @@ export function buildChallengeSubmissionPayload({
         error,
       }),
     })),
-    ...omitUndefined({ executionTime }),
+    ...omitUndefined({ revealedSolution, executionTime }),
     locale,
   };
 }

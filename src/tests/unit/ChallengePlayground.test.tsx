@@ -57,7 +57,11 @@ describe('ChallengePlayground', () => {
         handleSelectFile: mock(),
         handleCloseFile: mock(),
         handlePreviewValidation: mock(),
+        handleInspectElementClick: mock(),
+        handleRevealNextHint: mock(),
+        handleApplySolution: mock(),
         hintMutation: { isPending: false, mutate: mock() },
+        solutionMutation: { isPending: false, mutate: mock() },
     };
 
     beforeEach(() => {

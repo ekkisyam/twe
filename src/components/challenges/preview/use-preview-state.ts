@@ -1,15 +1,47 @@
 import { useState, useEffect, useCallback } from 'react';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { HIGHLIGHT_STYLES, INJECTED_SCRIPTS } from './constants';
 import type {
+    ElementInspectorInfo,
     WebComponentPreviewProps,
     ViewMode,
 } from './types';
 
 type PreviewMessage =
-    | { type: 'elementClick'; path: string }
-    | { type: 'elementHover'; path: string }
+    | { type: 'elementClick'; path: string; inspector?: ElementInspectorInfo }
+    | {
+          type: 'elementHover';
+          path: string | null;
+          inspector?: ElementInspectorInfo | null;
+      }
     | { type: 'validationResult'; isValid: boolean; matchCount: number }
     | { type: 'vfsNavigate'; path: string };
+
+function isElementInspectorInfo(value: unknown): value is ElementInspectorInfo {
+    if (typeof value !== 'object' || value === null) return false;
+    if (!('path' in value) || typeof value.path !== 'string') return false;
+    if (!('tag' in value) || typeof value.tag !== 'string') return false;
+    if ('role' in value && value.role !== undefined && typeof value.role !== 'string') {
+        return false;
+    }
+    if ('name' in value && value.name !== undefined && typeof value.name !== 'string') {
+        return false;
+    }
+    if ('testId' in value && value.testId !== undefined && typeof value.testId !== 'string') {
+        return false;
+    }
+    if ('id' in value && value.id !== undefined && typeof value.id !== 'string') {
+        return false;
+    }
+    if (
+        'suggestedLocator' in value &&
+        value.suggestedLocator !== undefined &&
+        typeof value.suggestedLocator !== 'string'
+    ) {
+        return false;
+    }
+    return true;
+}
 
 function isPreviewMessage(value: unknown): value is PreviewMessage {
     if (typeof value !== 'object' || value === null || !('type' in value)) {
@@ -28,8 +60,29 @@ function isPreviewMessage(value: unknown): value is PreviewMessage {
         );
     }
 
+    if (type === 'elementHover') {
+        const hasValidPath =
+            'path' in value &&
+            (typeof value.path === 'string' || value.path === null);
+        const hasValidInspector =
+            !('inspector' in value) ||
+            value.inspector === null ||
+            value.inspector === undefined ||
+            isElementInspectorInfo(value.inspector);
+        return hasValidPath && hasValidInspector;
+    }
+
+    if (type === 'elementClick') {
+        const hasValidPath = 'path' in value && typeof value.path === 'string';
+        const hasValidInspector =
+            !('inspector' in value) ||
+            value.inspector === undefined ||
+            isElementInspectorInfo(value.inspector);
+        return hasValidPath && hasValidInspector;
+    }
+
     return (
-        (type === 'elementClick' || type === 'elementHover' || type === 'vfsNavigate') &&
+        type === 'vfsNavigate' &&
         'path' in value &&
         typeof value.path === 'string'
     );
@@ -47,15 +100,25 @@ export function usePreviewState(
         userSelector,
         selectorType = 'css',
         onElementClick,
+        onElementInspectClick,
         onValidationChange,
         onNavigate,
         targetSelectorType = 'css',
+        executionSnapshotHtml,
+        interactivePickerToggle = false,
     } = props;
 
     const [zoom, setZoom] = useState(100);
     const [hoveredElement, setHoveredElement] = useState<string | null>(null);
+    const [hoveredInspector, setHoveredInspector] =
+        useState<ElementInspectorInfo | null>(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [viewMode, setViewMode] = useState<ViewMode>('preview');
+    const [pickLocatorActive, setPickLocatorActive] = useState(false);
+    const [reloadTick, setReloadTick] = useState(0);
+
+    const activeHtml = executionSnapshotHtml ?? htmlContent;
+    const pickerEnabledByDefault = !interactivePickerToggle;
 
     // Generate the full HTML document for the iframe
     const getFullIframeDocument = useCallback(() => {
@@ -78,9 +141,14 @@ export function usePreviewState(
           ${HIGHLIGHT_STYLES}
           ${cssContent || ''}
         </style>
+        <script>
+          window.__TWE_PREVIEW_MODE__ = true;
+          window.__TWE_PICK_LOCATOR__ = ${pickerEnabledByDefault ? 'true' : 'false'};
+          window.__TWE_PICK_INTERCEPT__ = ${interactivePickerToggle ? 'true' : 'false'};
+        </script>
       </head>
       <body>
-        ${htmlContent}
+        ${activeHtml}
         <script>${INJECTED_SCRIPTS}</script>
         <script>
           // Initial highlight of target element
@@ -101,7 +169,15 @@ export function usePreviewState(
       </body>
       </html>
     `;
-    }, [htmlContent, cssContent, targetElementId, targetSelector]);
+    }, [
+        activeHtml,
+        cssContent,
+        targetElementId,
+        targetSelector,
+        pickerEnabledByDefault,
+        interactivePickerToggle,
+        reloadTick,
+    ]);
 
     // Effect: Update iframe content when the preview document changes. The
     // iframe stays mounted while source mode is shown, so switching modes
@@ -115,6 +191,21 @@ export function usePreviewState(
         // preview access to the parent origin.
         iframe.srcdoc = getFullIframeDocument();
     }, [getFullIframeDocument, iframeRef]);
+
+    // Sync interactive Pick Locator mode state into the iframe without reloading srcdoc
+    useEffect(() => {
+        if (!interactivePickerToggle) return;
+        const iframe = iframeRef.current;
+        if (!iframe?.contentWindow) return;
+        iframe.contentWindow.postMessage(
+            {
+                type: 'setPickLocator',
+                enabled: pickLocatorActive,
+                intercept: true,
+            },
+            '*',
+        );
+    }, [interactivePickerToggle, pickLocatorActive, iframeRef]);
 
     // Effect: Listen for messages from the iframe
     useEffect(() => {
@@ -132,9 +223,29 @@ export function usePreviewState(
             switch (data.type) {
                 case 'elementClick':
                     onElementClick?.(data.path);
+                    if (data.inspector) {
+                        onElementInspectClick?.({
+                            path: data.inspector.path,
+                            tag: data.inspector.tag,
+                            ...omitUndefined({
+                                role: data.inspector.role,
+                                name: data.inspector.name,
+                                testId: data.inspector.testId,
+                                id: data.inspector.id,
+                                suggestedLocator:
+                                    data.inspector.suggestedLocator,
+                            }),
+                        });
+                    }
+                    if (interactivePickerToggle) {
+                        setPickLocatorActive(false);
+                        setHoveredElement(null);
+                        setHoveredInspector(null);
+                    }
                     break;
                 case 'elementHover':
                     setHoveredElement(data.path);
+                    setHoveredInspector(data.inspector ?? null);
                     break;
                 case 'validationResult':
                     onValidationChange?.({
@@ -150,7 +261,14 @@ export function usePreviewState(
 
         window.addEventListener('message', handleMessage);
         return () => window.removeEventListener('message', handleMessage);
-    }, [onElementClick, onValidationChange, onNavigate]);
+    }, [
+        onElementClick,
+        onElementInspectClick,
+        onValidationChange,
+        onNavigate,
+        iframeRef,
+        interactivePickerToggle,
+    ]);
 
     // Effect: Highlight user's selector matches
     useEffect(() => {
@@ -178,15 +296,21 @@ export function usePreviewState(
 
     const handleZoomIn = () => setZoom((prev) => Math.min(prev + 25, 200));
     const handleZoomOut = () => setZoom((prev) => Math.max(prev - 25, 50));
+    const handleTogglePickLocator = () => setPickLocatorActive((prev) => !prev);
+    const handleReload = () => setReloadTick((prev) => prev + 1);
 
     return {
         zoom,
         setZoom,
         hoveredElement,
+        hoveredInspector,
         viewMode,
         setViewMode,
         isFullscreen,
         setIsFullscreen,
+        pickLocatorActive,
+        handleTogglePickLocator,
+        handleReload,
         handleZoomIn,
         handleZoomOut,
     };

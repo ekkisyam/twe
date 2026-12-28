@@ -26,9 +26,15 @@ export {
   PLAYWRIGHT_PAGE_METHODS,
 } from './playwright-methods';
 export { validateChallengeExecution } from './challenge-validator';
+export {
+  evaluateVerificationStage,
+  isNonTestExecutionFailure,
+  runVerificationGate,
+} from './verification-gate';
 export type {
   ExecutionResult,
   ExecuteOptions,
+  NetworkLogEntry,
   TestCase,
   TestCaseResult,
 } from './executor.types';
@@ -46,3 +52,10 @@ export type {
   ChallengeValidationFailure,
   ChallengeValidationFailureKind,
 } from './challenge-validator';
+export type {
+  RunVerificationGateOptions,
+  VerificationGateRunOutput,
+  VerificationGateSummary,
+  VerificationStageBadge,
+  VerificationStageResult,
+} from './verification-gate';

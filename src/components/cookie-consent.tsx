@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import * as Sentry from '@sentry/react';
@@ -11,6 +12,7 @@ interface CookieConsentProps {
 }
 
 export function CookieConsent({ onConsentChange, initialConsent }: CookieConsentProps) {
+    const { t } = useTranslation('common');
     const { locale } = useParams({ strict: false });
     const currentLocale = locale || 'en';
     const [isVisible, setIsVisible] = useState(false);
@@ -55,18 +57,18 @@ export function CookieConsent({ onConsentChange, initialConsent }: CookieConsent
             <Card className="border-primary/20 shadow-2xl bg-card/95 backdrop-blur-sm">
                 <CardContent className="p-4 space-y-3">
                     <div className="space-y-2">
-                        <h3 className="font-semibold text-sm">We value your privacy</h3>
+                        <h3 className="font-semibold text-sm">{t('cookieConsent.title')}</h3>
                         <p className="text-xs text-muted-foreground">
-                            We use cookies to improve your experience and analyze extensive traffic.
-                            Review our <Link to="/$locale/privacy" params={{ locale: currentLocale }} className="underline hover:text-primary">Privacy Policy</Link>.
+                            {t('cookieConsent.description')}{' '}
+                            <Link to="/$locale/privacy" params={{ locale: currentLocale }} className="underline hover:text-primary">{t('cookieConsent.privacyPolicy')}</Link>.
                         </p>
                     </div>
                     <div className="flex gap-2 justify-end">
                         <Button variant="outline" size="sm" onClick={handleDecline} className="text-xs h-8">
-                            Decline
+                            {t('cookieConsent.decline')}
                         </Button>
                         <Button size="sm" onClick={handleAccept} className="text-xs h-8">
-                            Accept All
+                            {t('cookieConsent.accept')}
                         </Button>
                     </div>
                 </CardContent>

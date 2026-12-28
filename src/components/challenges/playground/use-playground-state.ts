@@ -4,11 +4,56 @@ import { generateTypeDefinitions } from '@/core/type-generator';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { useMediaQuery } from '@/lib/use-media-query';
 import type {
+    Challenge,
     ChallengePlaygroundProps,
-    PlaygroundState
+    PlaygroundState,
 } from './types';
 import type { TestResult } from '../test-results';
 import type { LogEntry } from '../console-output';
+import type { FormattedTraceStep } from '@/lib/execution-trace';
+import type { VerificationGateSummary } from '@/core/executor/verification-gate';
+
+export function getInitialVfsPath(challenge: Challenge): string {
+    const stageFiles = challenge.verificationGate?.stages[0]?.files;
+    const files = challenge.files
+        ? stageFiles
+            ? { ...challenge.files, ...stageFiles }
+            : challenge.files
+        : stageFiles;
+
+    if (!files) {
+        return '/index.html';
+    }
+
+    const paths = Object.keys(files);
+    if (paths.includes('/app/index.html')) {
+        return '/app/index.html';
+    }
+    if (paths.includes('/index.html')) {
+        return '/index.html';
+    }
+
+    const htmlFile = paths.find((path) => path.endsWith('.html'));
+    return htmlFile ?? '/index.html';
+}
+
+export function getInitialOpenFiles(challenge: Challenge): string[] {
+    if (!challenge.files) {
+        return [];
+    }
+
+    const allKeys = Object.keys(challenge.files);
+    const firstFile = allKeys[0];
+    const editable = challenge.editableFiles ?? (firstFile ? [firstFile] : []);
+    const artifactTabs = challenge.sprint
+        ? allKeys.filter(
+              (key) =>
+                  !editable.includes(key) &&
+                  (key.endsWith('.diff') || key.endsWith('.log')),
+          )
+        : [];
+    return [...editable, ...artifactTabs];
+}
 
 export function usePlaygroundState({
     challenge,
@@ -40,6 +85,32 @@ export function usePlaygroundState({
     );
 
     const [revealedHintsCount, setRevealedHintsCount] = useState(0);
+    const [traceSteps, setTraceSteps] = useState<FormattedTraceStep[]>([]);
+    const [networkLogs, setNetworkLogs] = useState<
+        import('@/core/executor').NetworkLogEntry[]
+    >([]);
+    const [pickedLocator, setPickedLocator] = useState<string | null>(null);
+    const [executionHtmlSnapshot, setExecutionHtmlSnapshot] = useState<
+        string | null
+    >(null);
+    const [executionSnapshotUrl, setExecutionSnapshotUrl] = useState<
+        string | null
+    >(null);
+    const [executionSnapshotStageId, setExecutionSnapshotStageId] = useState<
+        string | null
+    >(null);
+    const [lastTestNames, setLastTestNames] = useState<string[]>([]);
+    const [failedAttempts, setFailedAttempts] = useState(0);
+    const [revealedSolution, setRevealedSolution] = useState<string | null>(
+        null,
+    );
+    const [hasRevealedSolution, setHasRevealedSolution] = useState(false);
+    const [isSolutionConfirmOpen, setIsSolutionConfirmOpen] = useState(false);
+    const [activeStageId, setActiveStageId] = useState<string | null>(
+        challenge.verificationGate?.stages[0]?.id ?? null,
+    );
+    const [verificationGateSummary, setVerificationGateSummary] =
+        useState<VerificationGateSummary | null>(null);
 
     // Keep this in sync with the playground's responsive CSS without a resize listener.
     const isMobile = useMediaQuery('(max-width: 1023px)');
@@ -54,9 +125,9 @@ export function usePlaygroundState({
 
     // Generate type definitions for the editor
     const extraLibs = useMemo(() => {
-        if (!challenge.files) return undefined;
-        return generateTypeDefinitions(challenge.files, challenge.preloadModules);
-    }, [challenge.files, challenge.preloadModules]);
+        if (!challenge.files && challenge.type !== 'PLAYWRIGHT') return undefined;
+        return generateTypeDefinitions(challenge.files ?? {}, challenge.preloadModules);
+    }, [challenge.files, challenge.preloadModules, challenge.type]);
 
     const [isLayoutReady, setIsLayoutReady] = useState(!isCodeChallenge);
 
@@ -81,12 +152,25 @@ export function usePlaygroundState({
         setHintContent(null);
         setHintUsed(initialHintUsed);
         setRevealedHintsCount(0);
+        setTraceSteps([]);
+        setNetworkLogs([]);
+        setPickedLocator(null);
+        setExecutionHtmlSnapshot(null);
+        setExecutionSnapshotUrl(null);
+        setExecutionSnapshotStageId(null);
+        setLastTestNames([]);
+        setFailedAttempts(0);
+        setRevealedSolution(null);
+        setHasRevealedSolution(false);
+        setIsSolutionConfirmOpen(false);
+        setActiveStageId(challenge.verificationGate?.stages[0]?.id ?? null);
+        setVerificationGateSummary(null);
 
         if (challenge.files) {
             setFileContents({ ...challenge.files });
             const firstFile = Object.keys(challenge.files)[0];
             const editable = challenge.editableFiles ?? (firstFile ? [firstFile] : []);
-            setOpenFiles([...editable]);
+            setOpenFiles(getInitialOpenFiles(challenge));
             setSelectedFile(editable[0] ?? '');
         } else {
             setFileContents({});
@@ -109,28 +193,13 @@ export function usePlaygroundState({
         matchCount: number;
     } | null>(null);
 
-    const [currentVfsPath, setCurrentVfsPath] = useState<string>('/index.html');
+    const [currentVfsPath, setCurrentVfsPath] = useState<string>(() =>
+        getInitialVfsPath(challenge),
+    );
 
     // Initialization effect for VFS path
     useEffect(() => {
-        if (challenge.files) {
-            const paths = Object.keys(challenge.files);
-            if (paths.includes('/app/index.html')) {
-                setCurrentVfsPath('/app/index.html');
-            } else if (paths.includes('/index.html')) {
-                setCurrentVfsPath('/index.html');
-            } else if (paths.length > 0) {
-                const htmlFile = paths.find(p => p.endsWith('.html'));
-                const firstPath = paths[0];
-                if (htmlFile) {
-                    setCurrentVfsPath(htmlFile);
-                } else if (firstPath) {
-                    setCurrentVfsPath(firstPath);
-                }
-            }
-        } else {
-            setCurrentVfsPath('/index.html');
-        }
+        setCurrentVfsPath(getInitialVfsPath(challenge));
     }, [challenge.id]);
 
     return {
@@ -179,6 +248,32 @@ export function usePlaygroundState({
         setCurrentVfsPath,
         revealedHintsCount,
         setRevealedHintsCount,
+        traceSteps,
+        setTraceSteps,
+        networkLogs,
+        setNetworkLogs,
+        pickedLocator,
+        setPickedLocator,
+        executionHtmlSnapshot,
+        setExecutionHtmlSnapshot,
+        executionSnapshotUrl,
+        setExecutionSnapshotUrl,
+        executionSnapshotStageId,
+        setExecutionSnapshotStageId,
+        lastTestNames,
+        setLastTestNames,
+        failedAttempts,
+        setFailedAttempts,
+        revealedSolution,
+        setRevealedSolution,
+        hasRevealedSolution,
+        setHasRevealedSolution,
+        isSolutionConfirmOpen,
+        setIsSolutionConfirmOpen,
+        activeStageId,
+        setActiveStageId,
+        verificationGateSummary,
+        setVerificationGateSummary,
         isCodeChallenge,
         isSelectorChallenge,
         ...omitUndefined({ extraLibs }),

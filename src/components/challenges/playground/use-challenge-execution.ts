@@ -3,14 +3,20 @@ import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
     executePlaywrightCode,
+    runVerificationGate,
     validateChallengeExecution,
 } from '@/core/executor';
 import type { ChallengeValidationFailure } from '@/core/executor';
 import { generatePreloadCode } from '@/core/executor/module-preloader';
+import { trackEvent } from '@/lib/analytics';
+import { formatRuntimeTraceSteps } from '@/lib/execution-trace';
+import { markGuestSprintTicketCompleted } from '@/lib/sprint-progress';
 import { storage } from '@/lib/storage-adapter';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { defaultSelectorStyles, e2eSelectorStyles } from './constants';
-import { INJECTED_SCRIPTS, HIGHLIGHT_STYLES } from '../preview/constants';
+import { cancelPendingEditorSaves } from '../editor/use-editor-persistence';
+import type { ElementInspectorInfo } from '../preview/types';
+import { getInitialOpenFiles, getInitialVfsPath } from './use-playground-state';
 import type { ChallengePlaygroundProps, PlaygroundState } from './types';
 import type { TestResult } from '../test-results';
 import type { SelectorType } from '../selector-input';
@@ -29,7 +35,14 @@ export interface ChallengeExecution {
         isValid: boolean;
         matchCount: number;
     }) => void;
+    handleInspectElementClick: (info: ElementInspectorInfo) => void;
+    handleRevealNextHint: () => void;
+    handleApplySolution: (solution: string) => void;
     hintMutation: {
+        isPending: boolean;
+        mutate: () => void;
+    };
+    solutionMutation: {
         isPending: boolean;
         mutate: () => void;
     };
@@ -77,6 +90,7 @@ export function useChallengeExecution(
     props: ChallengePlaygroundProps,
     previewIframeRef: React.RefObject<HTMLIFrameElement | null>,
 ): ChallengeExecution {
+    void previewIframeRef;
     const { challenge, onSubmit, userId } = props;
     const {
         code,
@@ -111,22 +125,27 @@ export function useChallengeExecution(
 
     // Run code for Playwright/JS challenges
     const handleRunCode = useCallback(async () => {
-        const needsHtmlRun =
+        const needsHtmlRun = Boolean(
             (challenge.htmlContent || challenge.files) &&
-            challenge.type !== 'JAVASCRIPT';
+                challenge.type !== 'JAVASCRIPT',
+        );
 
         if (!isCodeChallenge) return;
 
         // Initial path is set by usePlaygroundState. We don't reset it here
         // to avoid blank previews for challenges starting on /app/ or other paths.
 
-        if (needsHtmlRun) {
+        if (needsHtmlRun && !state.isMobile && !challenge.sprint) {
             setActiveTab('preview');
         }
 
         setIsRunning(true);
         setTestResults([]);
         setConsoleLogs([]);
+        state.setTraceSteps([]);
+        state.setNetworkLogs([]);
+        state.setVerificationGateSummary(null);
+        state.setLastTestNames([]);
 
         await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -152,6 +171,108 @@ export function useChallengeExecution(
                 });
             }
 
+            const sharedCssContent = challenge.category?.startsWith('e2e')
+                ? e2eSelectorStyles
+                : defaultSelectorStyles;
+
+            if (challenge.verificationGate) {
+                const gateOutput = await runVerificationGate({
+                    code: preloadCode + '\n' + codeToRun,
+                    gate: challenge.verificationGate,
+                    baseHtml: initialHtml,
+                    ...omitUndefined({
+                        baseFiles: challenge.files,
+                        onNavigate: needsHtmlRun
+                            ? undefined
+                            : (path: string) => setCurrentVfsPath(path),
+                    }),
+                    executeOptions: {
+                        timeout: 8000,
+                        ...omitUndefined({
+                            expectedState: challenge.expectedState,
+                            validation: challenge.validation,
+                            interactionSequence:
+                                challenge.validation?.interactionSequence,
+                        }),
+                        strictMode: challenge.type === 'PLAYWRIGHT',
+                        cssContent: sharedCssContent,
+                        isTypeScript:
+                            challenge.type === 'TYPESCRIPT' ||
+                            challenge.type === 'PLAYWRIGHT',
+                    },
+                });
+
+                state.setVerificationGateSummary(gateOutput.summary);
+                state.setTraceSteps(
+                    formatRuntimeTraceSteps(
+                        gateOutput.primaryResult.runtimeTrace,
+                    ),
+                );
+                state.setNetworkLogs(
+                    gateOutput.primaryResult.networkLogs ?? [],
+                );
+                const hasSnapshot = Boolean(
+                    needsHtmlRun && gateOutput.snapshotHtml,
+                );
+                state.setExecutionHtmlSnapshot(
+                    hasSnapshot ? (gateOutput.snapshotHtml ?? null) : null,
+                );
+                state.setExecutionSnapshotUrl(
+                    hasSnapshot ? (gateOutput.snapshotUrl ?? null) : null,
+                );
+                state.setExecutionSnapshotStageId(
+                    hasSnapshot ? (gateOutput.snapshotStageId ?? null) : null,
+                );
+                state.setLastTestNames(
+                    gateOutput.primaryResult.testNames ?? [],
+                );
+
+                const mappedResults: TestResult[] = gateOutput.summary.stages.map(
+                    (stage) => ({
+                        id: stage.stageId,
+                        name: stage.label,
+                        passed: stage.passed,
+                        ...omitUndefined({
+                            error: stage.passed
+                                ? undefined
+                                : stage.validationFailure
+                                  ? formatValidationFailure(
+                                        stage.validationFailure,
+                                        t,
+                                    )
+                                  : stage.error || stage.message,
+                        }),
+                        executionTime: stage.executionTime,
+                    }),
+                );
+
+                setTestResults(mappedResults);
+                setHasPassed(gateOutput.summary.passed);
+
+                if (gateOutput.summary.passed && challenge.sprint) {
+                    markGuestSprintTicketCompleted(challenge.slug);
+                } else if (!gateOutput.summary.passed) {
+                    state.setFailedAttempts((prev) => prev + 1);
+                }
+
+                trackEvent('challenge_run', {
+                    slug: challenge.slug,
+                    type: challenge.type,
+                    passed: gateOutput.summary.passed,
+                    authenticated: Boolean(userId),
+                });
+
+                if (gateOutput.primaryResult.logs) {
+                    setConsoleLogs(
+                        gateOutput.primaryResult.logs.map((log) => ({
+                            type: log.type as 'log' | 'warn' | 'error',
+                            message: log.message,
+                        })),
+                    );
+                }
+                return;
+            }
+
             const result = await executePlaywrightCode(
                 preloadCode + '\n' + codeToRun,
                 initialHtml,
@@ -163,17 +284,31 @@ export function useChallengeExecution(
                         validation: challenge.validation,
                         interactionSequence:
                             challenge.validation?.interactionSequence,
+                        onNavigate: needsHtmlRun
+                            ? undefined
+                            : (path: string) => setCurrentVfsPath(path),
                     }),
                     strictMode: challenge.type === 'PLAYWRIGHT',
-                    cssContent: challenge.category?.startsWith('e2e')
-                        ? e2eSelectorStyles
-                        : defaultSelectorStyles,
-                    onNavigate: (path) => setCurrentVfsPath(path),
+                    cssContent: sharedCssContent,
                     isTypeScript:
                         challenge.type === 'TYPESCRIPT' ||
                         challenge.type === 'PLAYWRIGHT',
                 },
             );
+
+            state.setTraceSteps(formatRuntimeTraceSteps(result.runtimeTrace));
+            state.setNetworkLogs(result.networkLogs ?? []);
+            const hasSnapshot = Boolean(
+                needsHtmlRun && result.finalHtmlSnapshot,
+            );
+            state.setExecutionHtmlSnapshot(
+                hasSnapshot ? (result.finalHtmlSnapshot ?? null) : null,
+            );
+            state.setExecutionSnapshotUrl(
+                hasSnapshot ? (result.finalUrl ?? null) : null,
+            );
+            state.setExecutionSnapshotStageId(null);
+            state.setLastTestNames(result.testNames ?? []);
 
             const grading = validateChallengeExecution(
                 result,
@@ -255,6 +390,17 @@ export function useChallengeExecution(
 
             setTestResults([testResult]);
             setHasPassed(validationPassed);
+            if (validationPassed && challenge.sprint) {
+                markGuestSprintTicketCompleted(challenge.slug);
+            } else if (!validationPassed) {
+                state.setFailedAttempts((prev) => prev + 1);
+            }
+            trackEvent('challenge_run', {
+                slug: challenge.slug,
+                type: challenge.type,
+                passed: validationPassed,
+                authenticated: Boolean(userId),
+            });
 
             if (result.logs) {
                 setConsoleLogs(
@@ -265,6 +411,10 @@ export function useChallengeExecution(
                 );
             }
         } catch (error) {
+            state.setExecutionHtmlSnapshot(null);
+            state.setExecutionSnapshotUrl(null);
+            state.setExecutionSnapshotStageId(null);
+            state.setLastTestNames([]);
             setTestResults([
                 {
                     id: 'error',
@@ -277,43 +427,30 @@ export function useChallengeExecution(
                 },
             ]);
             setHasPassed(false);
+            state.setFailedAttempts((prev) => prev + 1);
         } finally {
             setIsRunning(false);
-
-            // Re-inject inspector scripts after execution
-            // This is necessary because executePlaywrightCode overwrites the iframe content
-            const iframe = previewIframeRef.current;
-            if (iframe?.contentDocument) {
-                const doc = iframe.contentDocument;
-
-                // Re-inject styles if not present
-                if (!doc.querySelector('style[data-twe-inspector]')) {
-                    const style = doc.createElement('style');
-                    style.setAttribute('data-twe-inspector', 'true');
-                    style.textContent = HIGHLIGHT_STYLES;
-                    doc.head?.appendChild(style);
-                }
-
-                // Re-inject scripts
-                if (!doc.querySelector('script[data-twe-inspector]')) {
-                    const script = doc.createElement('script');
-                    script.setAttribute('data-twe-inspector', 'true');
-                    script.textContent = INJECTED_SCRIPTS;
-                    doc.body?.appendChild(script);
-                }
-            }
         }
     }, [
         code,
         challenge,
         isCodeChallenge,
-        previewIframeRef,
+        state.isMobile,
+        state.setTraceSteps,
+        state.setNetworkLogs,
+        state.setExecutionHtmlSnapshot,
+        state.setExecutionSnapshotUrl,
+        state.setExecutionSnapshotStageId,
+        state.setLastTestNames,
+        state.setFailedAttempts,
+        state.setVerificationGateSummary,
         setCurrentVfsPath,
         setActiveTab,
         setIsRunning,
         setTestResults,
         setConsoleLogs,
         setHasPassed,
+        userId,
         t,
     ]);
 
@@ -392,6 +529,15 @@ export function useChallengeExecution(
         }
 
         setHasPassed(isValid);
+        if (!isValid) {
+            state.setFailedAttempts((prev) => prev + 1);
+        }
+        trackEvent('challenge_run', {
+            slug: challenge.slug,
+            type: challenge.type,
+            passed: isValid,
+            authenticated: Boolean(userId),
+        });
 
         if (isValid) {
             setTestResults([
@@ -413,11 +559,15 @@ export function useChallengeExecution(
         }
     }, [
         selector,
+        challenge.slug,
+        challenge.type,
         challenge.targetSelector,
         isSelectorChallenge,
         previewValidation,
         setHasPassed,
         setTestResults,
+        state.setFailedAttempts,
+        userId,
         t,
     ]);
 
@@ -439,9 +589,14 @@ export function useChallengeExecution(
               ]
             : [storageKey];
 
+        const uniqueStorageKeys = [...new Set(storageKeys)];
+        cancelPendingEditorSaves(uniqueStorageKeys);
+
         await Promise.all(
-            [...new Set(storageKeys)].map((key) => storage.removeItem(key)),
+            uniqueStorageKeys.map((key) => storage.removeItem(key)),
         );
+
+        cancelPendingEditorSaves(uniqueStorageKeys);
 
         setCode(challenge.starterCode);
         if (challenge.files) {
@@ -449,13 +604,22 @@ export function useChallengeExecution(
             const firstFile = Object.keys(challenge.files)[0];
             const editableFiles =
                 challenge.editableFiles ?? (firstFile ? [firstFile] : []);
-            setOpenFiles([...editableFiles]);
+            setOpenFiles(getInitialOpenFiles(challenge));
             setSelectedFile(editableFiles[0] ?? '');
         }
         setSelector('');
         setTestResults([]);
         setHasPassed(false);
         setPreviewValidation(null);
+        state.setTraceSteps([]);
+        state.setNetworkLogs([]);
+        state.setExecutionHtmlSnapshot(null);
+        state.setExecutionSnapshotUrl(null);
+        state.setExecutionSnapshotStageId(null);
+        state.setLastTestNames([]);
+        state.setVerificationGateSummary(null);
+        setCurrentVfsPath(getInitialVfsPath(challenge));
+        state.setFailedAttempts(0);
         setResetCount((prev) => prev + 1);
         setIsResetConfirmOpen(false);
     }, [
@@ -466,6 +630,15 @@ export function useChallengeExecution(
         setTestResults,
         setHasPassed,
         setPreviewValidation,
+        state.setTraceSteps,
+        state.setNetworkLogs,
+        state.setExecutionHtmlSnapshot,
+        state.setExecutionSnapshotUrl,
+        state.setExecutionSnapshotStageId,
+        state.setLastTestNames,
+        state.setVerificationGateSummary,
+        setCurrentVfsPath,
+        state.setFailedAttempts,
         setResetCount,
         setFileContents,
         setSelectedFile,
@@ -489,6 +662,7 @@ export function useChallengeExecution(
             passed: hasPassed,
             testResults,
             executionTime: totalExecutionTime,
+            revealedSolution: state.hasRevealedSolution,
         });
     }, [
         code,
@@ -499,6 +673,7 @@ export function useChallengeExecution(
         testResults,
         challenge.files,
         fileContents,
+        state.hasRevealedSolution,
     ]);
 
     const handleSelectorChange = useCallback(
@@ -558,6 +733,115 @@ export function useChallengeExecution(
         ],
     );
 
+    const handleInspectElementClick = useCallback(
+        (info: ElementInspectorInfo) => {
+            if (challenge.type !== 'PLAYWRIGHT' || !info.suggestedLocator) {
+                return;
+            }
+            state.setPickedLocator(info.suggestedLocator);
+            void navigator.clipboard?.writeText(info.suggestedLocator);
+            toast.success(
+                t('challenges:playground.locatorCopied', {
+                    locator: info.suggestedLocator,
+                    defaultValue: 'Copied: {{locator}}',
+                }),
+            );
+        },
+        [challenge.type, state.setPickedLocator, t],
+    );
+
+    const handleRevealNextHint = useCallback(() => {
+        const maxHints = challenge.hints?.length ?? 0;
+        if (state.revealedHintsCount < maxHints) {
+            state.setRevealedHintsCount(state.revealedHintsCount + 1);
+        }
+    }, [challenge.hints, state.revealedHintsCount, state.setRevealedHintsCount]);
+
+    const solutionMutation = useMutation({
+        mutationFn: async () => {
+            const { getChallengeSolution } = await import(
+                '@/server/challenges.fn'
+            );
+            return getChallengeSolution({
+                data: { slug: challenge.slug, locale },
+            });
+        },
+        onSuccess: (result) => {
+            state.setIsSolutionConfirmOpen(false);
+            if (result.success) {
+                state.setRevealedSolution(result.solution);
+                state.setHasRevealedSolution(true);
+                trackEvent('solution_revealed', {
+                    slug: challenge.slug,
+                    failedAttempts: state.failedAttempts,
+                });
+            } else {
+                toast.error(result.error);
+            }
+        },
+        onError: (error) => {
+            state.setIsSolutionConfirmOpen(false);
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : t('common:messages.error'),
+            );
+        },
+    });
+
+    const handleApplySolution = useCallback(
+        (solutionText: string) => {
+            if (isSelectorChallenge) {
+                handleSelectorChange(solutionText, state.selectorType);
+                toast.success(
+                    t('challenges:hints.solutionLoaded', 'Solution loaded'),
+                );
+                return;
+            }
+
+            let nextCode = solutionText;
+            if (
+                challenge.type === 'PLAYWRIGHT' &&
+                !solutionText.includes('test(') &&
+                !solutionText.includes('import ')
+            ) {
+                const indented = solutionText
+                    .split('\n')
+                    .map((line) => (line ? `  ${line}` : line))
+                    .join('\n');
+                nextCode = `import { test, expect } from '@playwright/test';\n\ntest('practice', async ({ page }) => {\n${indented}\n});`;
+            }
+
+            if (challenge.files) {
+                const targetPath =
+                    challenge.editableFiles?.[0] || '/test.spec.ts';
+                handleFileChange(targetPath, nextCode);
+            } else {
+                setCode(nextCode);
+            }
+            state.setExecutionHtmlSnapshot(null);
+            state.setExecutionSnapshotUrl(null);
+            state.setExecutionSnapshotStageId(null);
+            toast.success(
+                t('challenges:hints.solutionLoaded', 'Solution loaded'),
+            );
+        },
+        [
+            isSelectorChallenge,
+            handleSelectorChange,
+            state.selectorType,
+            challenge.type,
+            challenge.files,
+            challenge.editableFiles,
+            handleFileChange,
+            setCode,
+            state.setExecutionHtmlSnapshot,
+            state.setExecutionSnapshotUrl,
+            state.setExecutionSnapshotStageId,
+            t,
+        ],
+    );
+
     return {
         handleRunCode,
         handleValidateSelector,
@@ -569,6 +853,10 @@ export function useChallengeExecution(
         handleSelectFile,
         handleCloseFile,
         handlePreviewValidation,
+        handleInspectElementClick,
+        handleRevealNextHint,
+        handleApplySolution,
         hintMutation,
+        solutionMutation,
     };
 }

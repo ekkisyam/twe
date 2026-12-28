@@ -285,4 +285,172 @@ describe('ChallengesPage', () => {
     // Should show clear filter button or link
     expect(screen.getByRole('button', { name: /clear/i })).toBeTruthy();
   });
+
+  it('shows the starter strip when unfiltered and hides it when a filter is active', async () => {
+    const withStarterChallenges = [
+      ...mockChallenges,
+      {
+        id: 'starter-1',
+        slug: 'pw-first-test',
+        title: 'Open Cart and Prove Result',
+        description: 'Run your first Playwright test.',
+        type: 'PLAYWRIGHT',
+        difficulty: 'EASY',
+        category: 'playwright-locators',
+        xpReward: 15,
+        order: 0,
+        completionCount: 0,
+        isCompleted: false,
+        tags: [],
+      },
+    ];
+    globalThis.mockUseQuery.mockImplementation((options) => {
+      if (options.queryKey?.[0] === 'auth') {
+        return { data: { user: null } };
+      }
+      return { data: { success: true, data: withStarterChallenges } };
+    });
+
+    await renderPage();
+    expect(screen.getByTestId('practice-starter-strip')).toBeTruthy();
+
+    cleanup();
+    globalThis.mockSearchParams = {
+      ...globalThis.mockSearchParams,
+      q: 'Cart',
+    };
+    await renderPage();
+    expect(screen.queryByTestId('practice-starter-strip')).toBeNull();
+  });
+
+  it('defaults to Real QA Sprints when Sprint 1 tickets exist and switches cleanly to Skill Drills', async () => {
+    const withSprintTicket = [
+      ...mockChallenges,
+      {
+        id: 'sprint-1',
+        slug: 'sprint1-tme-101-cart-triage',
+        title: 'Cart link renamed in navbar',
+        description: 'Fix the broken smoke test locator.',
+        type: 'PLAYWRIGHT',
+        difficulty: 'EASY',
+        category: 'e2e-sprint',
+        xpReward: 30,
+        order: 4901,
+        completionCount: 0,
+        isCompleted: false,
+        tags: ['sprint-1'],
+        sprint: {
+          sprintId: 'tokomeerkat-sprint-1',
+          sprintTitle: 'TokoMeerkat Storefront',
+          releaseVersion: 'v1.4.3',
+          ticketKey: 'TME-101',
+          ticketOrder: 1,
+          ticketType: 'ci_triage',
+          severity: 'medium',
+          environmentLabel: 'staging.tokomeerkat.id/products',
+          branchName: 'fix/smoke-cart-link',
+          reporter: { name: 'QA Automation Lead', role: 'Staff QA Engineer' },
+          contextNote: 'Check the renamed navbar link.',
+          reproSteps: ['Inspect header link.'],
+          acceptanceCriteria: ['Click Cart link.'],
+          passNote: 'Smoke test green.',
+        },
+      },
+      {
+        id: 'sprint-2',
+        slug: 'sprint2-kk-201-invoice-table',
+        title: 'Automate invoice table filtering',
+        description: 'Translate TC-201 into Playwright.',
+        type: 'PLAYWRIGHT',
+        difficulty: 'MEDIUM',
+        category: 'e2e-sprint',
+        xpReward: 60,
+        order: 4911,
+        completionCount: 0,
+        isCompleted: false,
+        tags: ['sprint-2'],
+        sprint: {
+          sprintId: 'kasirkilat-sprint-2',
+          sprintTitle: 'KasirKilat Billing & Ops',
+          sprintLevel: 'mid',
+          releaseVersion: 'v2.1.0',
+          ticketKey: 'KK-201',
+          ticketOrder: 1,
+          ticketType: 'manual_to_auto',
+          severity: 'high',
+          environmentLabel: 'staging.kasirkilat.id/invoices',
+          branchName: 'test/tc-201-invoice-settlement',
+          reporter: { name: 'Nisa Wulandari', role: 'Manual QA Specialist' },
+          contextNote: 'Translate TC-201.',
+          reproSteps: ['Filter Overdue.'],
+          acceptanceCriteria: ['Mark Paid.'],
+          passNote: 'TC-201 green.',
+        },
+      },
+    ];
+    globalThis.mockUseQuery.mockImplementation((options) => {
+      if (options.queryKey?.[0] === 'auth') {
+        return { data: { user: null } };
+      }
+      return { data: { success: true, data: withSprintTicket } };
+    });
+
+    globalThis.mockSearchParams = {};
+    await renderPage();
+    expect(screen.getByTestId('sprint-release-queue')).toBeTruthy();
+    expect(screen.getByTestId('sprint-switcher')).toBeTruthy();
+    expect(screen.getByTestId('sprint-card-tokomeerkat-sprint-1')).toBeTruthy();
+    expect(screen.getByTestId('sprint-card-kasirkilat-sprint-2')).toBeTruthy();
+    expect(screen.getByTestId('practice-mode-sprints')).toBeTruthy();
+    expect(screen.queryByTestId('challenge-library-grid')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('sprint-card-kasirkilat-sprint-2'));
+    expect(globalThis.mockSearchParams).toMatchObject({
+      sprint: 'kasirkilat-sprint-2',
+    });
+
+    cleanup();
+    await renderPage();
+    expect(screen.getByTestId('sprint-ticket-row-kk-201')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('practice-mode-drills'));
+    expect(globalThis.mockNavigate).toHaveBeenCalled();
+    expect(globalThis.mockSearchParams).toMatchObject({ mode: 'drills' });
+
+    cleanup();
+    await renderPage();
+    expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
+    expect(screen.getAllByTestId('challenge-library-list').length).toBeGreaterThan(0);
+
+    cleanup();
+    globalThis.mockSearchParams = {
+      track: 'selectors',
+      q: '',
+      view: 'grid',
+      hideCompleted: false,
+    };
+    await renderPage();
+    expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
+    expect(screen.getByText('CSS Selector Master')).toBeTruthy();
+
+    cleanup();
+    globalThis.mockSearchParams = { view: 'grid' };
+    await renderPage();
+    expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
+    expect(screen.getAllByTestId('challenge-library-grid').length).toBeGreaterThan(0);
+
+    cleanup();
+    globalThis.mockSearchParams = { hideCompleted: false };
+    await renderPage();
+    expect(screen.queryByTestId('sprint-release-queue')).toBeNull();
+    expect(screen.getAllByTestId('challenge-library-list').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByTestId('practice-mode-sprints'));
+    expect(globalThis.mockSearchParams.view).toBeUndefined();
+    expect(globalThis.mockSearchParams.hideCompleted).toBeUndefined();
+
+    cleanup();
+    await renderPage();
+    expect(screen.getByTestId('sprint-release-queue')).toBeTruthy();
+  });
 });

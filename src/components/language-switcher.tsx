@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { LOCALE_COOKIE_NAME } from '@/lib/locale-detection';
 import { supportedLngs, type Locale } from '@/lib/i18n/settings';
 
 const languageNames: Record<Locale, string> = {
@@ -22,6 +23,8 @@ export function LanguageSwitcher() {
 
   const handleLanguageChange = (newLocale: Locale) => {
     if (newLocale === currentLocale) return;
+
+    document.cookie = `${LOCALE_COOKIE_NAME}=${newLocale}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
 
     // Replace the locale segment in the current path
     const currentPath = location.pathname;

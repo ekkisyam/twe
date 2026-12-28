@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Loader2, Play } from 'lucide-react';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { TestResults } from '../test-results';
@@ -10,12 +11,24 @@ interface ResultsPanelProps {
   challenge: Challenge;
   state: PlaygroundState;
   onRunCode: () => void;
+  onSubmit?: () => void;
+  isAuthenticated?: boolean;
+  onRevealNextHint?: () => void;
+  onRequestSolution?: () => void;
+  onApplySolution?: (solution: string) => void;
+  isLoadingSolution?: boolean;
 }
 
 export function ResultsPanel({
   challenge,
   state,
   onRunCode,
+  onSubmit,
+  isAuthenticated,
+  onRevealNextHint,
+  onRequestSolution,
+  onApplySolution,
+  isLoadingSolution = false,
 }: ResultsPanelProps) {
   const { t } = useTranslation(['challenges', 'common']);
   const {
@@ -25,7 +38,19 @@ export function ResultsPanel({
     setConsoleLogs,
     testResults,
     isRunning,
+    traceSteps,
+    verificationGateSummary,
+    failedAttempts,
+    revealedHintsCount,
+    revealedSolution,
+    hasRevealedSolution,
   } = state;
+
+  const hints = challenge.hints ?? [];
+  const revealedHints = hints.slice(0, revealedHintsCount);
+  const runButtonLabel = challenge.verificationGate
+    ? t('challenges:sprint.workspace.runCiCheck', 'Run CI Check')
+    : t('common:actions.run');
 
   return (
     <div className="workspace-panel flex h-full flex-col">
@@ -72,7 +97,7 @@ export function ResultsPanel({
           ) : (
             <Play className="h-3 w-3 mr-1" />
           )}
-          {t('common:actions.run')}
+          {runButtonLabel}
         </Button>
       </div>
       <div
@@ -87,7 +112,26 @@ export function ResultsPanel({
               results={testResults}
               isRunning={isRunning}
               challengeType={challenge.type}
+              isCompleted={Boolean(challenge.isCompleted)}
+              xpReward={hasRevealedSolution ? 0 : challenge.xp}
               className="border-0 shadow-none bg-transparent"
+              traceSteps={traceSteps}
+              verificationGateSummary={verificationGateSummary}
+              failedAttempts={failedAttempts}
+              hintsCount={hints.length}
+              revealedHintsCount={revealedHintsCount}
+              revealedHints={revealedHints}
+              canRevealSolution={Boolean(onRequestSolution)}
+              hasRevealedSolution={hasRevealedSolution}
+              revealedSolution={revealedSolution}
+              isLoadingSolution={isLoadingSolution}
+              {...omitUndefined({
+                onSubmit,
+                isAuthenticated,
+                onRevealNextHint,
+                onRequestSolution,
+                onApplySolution,
+              })}
             />
           </div>
         ) : (

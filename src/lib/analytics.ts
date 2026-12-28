@@ -18,7 +18,45 @@ export type AnalyticsEvent =
       params: { severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' };
     }
   | { name: 'user_registered'; params: Record<string, never> }
-  | { name: 'user_logged_in'; params: Record<string, never> };
+  | { name: 'user_logged_in'; params: Record<string, never> }
+  | {
+      name: 'lesson_viewed';
+      params: { slug: string; locale: string; module: string };
+    }
+  | {
+      name: 'challenge_viewed';
+      params: {
+        slug: string;
+        locale: string;
+        type: string;
+        difficulty: string;
+      };
+    }
+  | {
+      name: 'challenge_run';
+      params: {
+        slug: string;
+        type: string;
+        passed: boolean;
+        authenticated: boolean;
+      };
+    }
+  | {
+      name: 'auth_guard_shown';
+      params: { source: 'practice_submit' | 'learn_complete'; slug: string };
+    }
+  | {
+      name: 'share_clicked';
+      params: {
+        kind: 'challenge' | 'module' | 'track';
+        platform: 'linkedin' | 'x' | 'copy';
+        slug: string;
+      };
+    }
+  | {
+      name: 'solution_revealed';
+      params: { slug: string; failedAttempts: number };
+    };
 
 /**
  * Track an analytics event

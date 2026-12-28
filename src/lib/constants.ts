@@ -43,6 +43,7 @@ export const categoryLabels: Record<string, string> = {
   // Tier 4: E2E Testing (App Testing)
   'e2e-pom': '🏗️ Page Object Model',
   'e2e-integration': '🔄 Integration Patterns',
+  'e2e-sprint': 'Sprint Simulations',
   'playwright-data-driven': '📊 Data-Driven Testing',
   'playwright-infrastructure': '🔧 Test Infrastructure',
 };
@@ -109,4 +110,5 @@ export const CATEGORY_ORDER: Record<string, number> = {
   'e2e-integration': 2,
   'playwright-data-driven': 3,
   'playwright-infrastructure': 4,
+  'e2e-sprint': 5,
 };

@@ -4,6 +4,7 @@ export * from './use-playground-state';
 export * from './use-challenge-execution';
 export * from './reset-confirm-dialog';
 export * from './hint-confirm-dialog';
+export * from './solution-confirm-dialog';
 export * from './hint-display-panel';
 export * from './playground-header';
 export * from './playground-goal-bar';

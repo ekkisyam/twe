@@ -294,6 +294,149 @@ export interface ChallengeValidationDefinition {
   requiredEvidenceSequence?: RequiredEvidenceSequenceStep[];
 }
 
+export type SprintTicketType =
+  | 'ci_triage'
+  | 'bug_hunt'
+  | 'pr_refactor'
+  | 'flaky_fix'
+  | 'e2e_release'
+  | 'manual_to_auto';
+
+export type SprintTicketSeverity = 'critical' | 'high' | 'medium';
+export type SprintLevel = 'foundation' | 'mid' | 'senior';
+export type ManualTestCasePriority = 'P0' | 'P1' | 'P2';
+
+export interface SprintTicketReporter {
+  name: string;
+  role: string;
+}
+
+export interface ManualTestCaseDataItemDefinition {
+  label: LocalizedString;
+  value: string;
+}
+
+export interface ManualTestCaseDataItem {
+  label: string;
+  value: string;
+}
+
+export interface ManualTestCaseStepDefinition {
+  action: LocalizedString;
+  expected: LocalizedString;
+}
+
+export interface ManualTestCaseStep {
+  action: string;
+  expected: string;
+}
+
+export interface ManualTestCaseDefinition {
+  caseId: string;
+  suite: LocalizedString;
+  priority: ManualTestCasePriority;
+  preconditions: LocalizedArray;
+  testData: ManualTestCaseDataItemDefinition[];
+  steps: ManualTestCaseStepDefinition[];
+}
+
+export interface ManualTestCase {
+  caseId: string;
+  suite: string;
+  priority: ManualTestCasePriority;
+  preconditions: string[];
+  testData: ManualTestCaseDataItem[];
+  steps: ManualTestCaseStep[];
+}
+
+export interface SprintTicketMetadataDefinition {
+  sprintId: string;
+  sprintTitle: LocalizedString;
+  sprintSubtitle?: LocalizedString;
+  sprintLevel?: SprintLevel;
+  releaseVersion: string;
+  ticketKey: string;
+  ticketOrder: number;
+  ticketType: SprintTicketType;
+  severity: SprintTicketSeverity;
+  environmentLabel: string;
+  branchName: string;
+  prNumber?: string;
+  reporter: SprintTicketReporter;
+  contextNote: LocalizedString;
+  reproSteps: LocalizedArray;
+  acceptanceCriteria: LocalizedArray;
+  manualTestCase?: ManualTestCaseDefinition;
+  failureLog?: string;
+  passNote: LocalizedString;
+}
+
+export interface SprintTicketMetadata {
+  sprintId: string;
+  sprintTitle: string;
+  sprintSubtitle?: string;
+  sprintLevel?: SprintLevel;
+  releaseVersion: string;
+  ticketKey: string;
+  ticketOrder: number;
+  ticketType: SprintTicketType;
+  severity: SprintTicketSeverity;
+  environmentLabel: string;
+  branchName: string;
+  prNumber?: string;
+  reporter: SprintTicketReporter;
+  contextNote: string;
+  reproSteps: string[];
+  acceptanceCriteria: string[];
+  manualTestCase?: ManualTestCase;
+  failureLog?: string;
+  passNote: string;
+}
+
+export interface VerificationStageDefinition {
+  id: string;
+  label: LocalizedString;
+  shortLabel: LocalizedString;
+  urlPath?: string;
+  expectedOutcome: 'fail' | 'pass';
+  htmlContent?: string;
+  files?: Record<string, string>;
+  mismatchMessage: LocalizedString;
+}
+
+export interface VerificationStage {
+  id: string;
+  label: string;
+  shortLabel: string;
+  urlPath?: string;
+  expectedOutcome: 'fail' | 'pass';
+  htmlContent?: string;
+  files?: Record<string, string>;
+  mismatchMessage: string;
+}
+
+export interface VerificationGateDefinition {
+  mode: 'red_green' | 'resilience_ab';
+  previewToggleEnabled?: boolean;
+  stages: VerificationStageDefinition[];
+}
+
+export interface VerificationGate {
+  mode: 'red_green' | 'resilience_ab';
+  previewToggleEnabled?: boolean;
+  stages: VerificationStage[];
+}
+
+export interface SprintTicketNavItem {
+  slug: string;
+  ticketKey: string;
+  ticketOrder: number;
+  title: string;
+  isCompleted: boolean;
+  ticketType?: SprintTicketType;
+  severity?: SprintTicketSeverity;
+}
+
 /**
  * Challenge definition from tier JSON files
  */
@@ -326,6 +469,8 @@ export interface ChallengeDefinition {
   status?: ContentStatus;
   expectedState?: ExpectedStateRule[]; // DOM state validation rules
   validation?: ChallengeValidationDefinition;
+  sprint?: SprintTicketMetadataDefinition;
+  verificationGate?: VerificationGateDefinition;
 }
 
 /**
@@ -367,6 +512,8 @@ export interface Challenge {
   tags?: string[];
   expectedState?: ExpectedStateRule[]; // DOM state validation rules
   validation?: ChallengeValidationDefinition;
+  sprint?: SprintTicketMetadata;
+  verificationGate?: VerificationGate;
   // Dynamic fields (from DB)
   completionCount?: number;
   isCompleted?: boolean;

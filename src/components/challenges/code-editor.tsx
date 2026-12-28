@@ -3,6 +3,7 @@ import Editor from '@monaco-editor/react';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 import {
+  buildMonacoEditorOptions,
   type CodeEditorProps,
   useEditorPersistence,
   useMonacoSetup,
@@ -21,21 +22,39 @@ export function CodeEditor(props: CodeEditorProps) {
     language = 'javascript',
     onChange,
     storageKey,
+    fallbackStorageKey,
     readOnly = false,
     height = '400px',
     showMinimap = true,
+    fontSize = 14,
+    compactGutter = false,
+    wordWrap = 'on',
     className,
   } = props;
 
   // Monaco remains a focused dark technical surface inside the warm challenge
   // page shell.
   const monacoTheme = useMemo(() => 'customDark', []);
+  const editorOptions = useMemo(
+    () => ({
+      ...buildMonacoEditorOptions({
+        readOnly,
+        showMinimap,
+        fontSize,
+        compactGutter,
+        wordWrap,
+      }),
+      tabSize: 2,
+    }),
+    [readOnly, showMinimap, fontSize, compactGutter, wordWrap],
+  );
 
   // Hook: Handle storage loading and debounced persistence
   const { code, setCode, isStorageLoaded } = useEditorPersistence(
     storageKey,
     initialCode,
     onChange,
+    fallbackStorageKey,
   );
 
   // Hook: Handle Monaco lifecycle, themes, shortcuts, and typings
@@ -72,37 +91,7 @@ export function CodeEditor(props: CodeEditorProps) {
         }}
         onMount={handleEditorMount}
         theme={monacoTheme}
-        options={{
-          readOnly,
-          fontSize: 14,
-          fontFamily:
-            "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace",
-          minimap: { enabled: showMinimap },
-          lineNumbers: 'on',
-          scrollBeyondLastLine: false,
-          automaticLayout: true,
-          tabSize: 2,
-          wordWrap: 'on',
-          padding: { top: 12, bottom: 12 },
-          renderLineHighlight: 'all',
-          cursorBlinking: 'smooth',
-          cursorSmoothCaretAnimation: 'on',
-          smoothScrolling: true,
-          formatOnPaste: true,
-          formatOnType: true,
-          folding: true,
-          bracketPairColorization: { enabled: true },
-          autoClosingBrackets: 'always',
-          autoClosingQuotes: 'always',
-
-          // Clean IntelliSense (as requested in original file)
-          suggestOnTriggerCharacters: false,
-          quickSuggestions: false,
-          snippetSuggestions: 'none',
-          parameterHints: { enabled: false },
-          hover: { enabled: true },
-          contextmenu: true,
-        }}
+        options={editorOptions}
         loading={
           <div className="flex items-center justify-center h-full bg-workspace-background text-workspace-muted">
             <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none mr-2" />

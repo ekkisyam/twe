@@ -57,7 +57,7 @@ test.describe('Practice list state', () => {
     });
 
     test(`${locale} searches by a catalog category alias`, async ({ page }) => {
-      await page.goto(`/${locale}/practice`);
+      await page.goto(`/${locale}/practice?mode=drills`);
       await page
         .getByRole('textbox', {
           name: /Search practice challenges|Cari tantangan praktik/i,
@@ -72,7 +72,7 @@ test.describe('Practice list state', () => {
   }
 
   test('supports keyboard navigation across track tabs', async ({ page }) => {
-    await page.goto('/en/practice');
+    await page.goto('/en/practice?mode=drills');
     await waitForPracticeHydration(page);
     const firstTab = page.getByRole('tab').first();
     await firstTab.focus();
@@ -93,7 +93,7 @@ test.describe('Practice list state', () => {
     const { loginViaApi } = await import('../utils/auth');
     await loginViaApi(context, request, page);
 
-    await page.goto('/en/practice');
+    await page.goto('/en/practice?mode=drills');
     await waitForPracticeHydration(page);
 
     const search = page.getByRole('textbox', {

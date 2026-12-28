@@ -1,12 +1,13 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { omitUndefined } from '@/lib/omit-undefined';
 import {
   type WebComponentPreviewProps,
+  normalizePreviewVfsPath,
   usePreviewState,
   PreviewHeader,
   PreviewFooter,
-  IframeContainer
+  IframeContainer,
 } from './preview';
 
 /**
@@ -25,22 +26,75 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
     files,
     currentPath,
     targetElementId,
+    executionSnapshotHtml,
+    onResetSnapshot,
+    inspectorMode = 'selector',
+    displayUrl,
+    resolvedVfsPath,
+    chromeVariant = 'default',
+    pickedLocator,
+    onCopyPickedLocator,
+    onDismissPickedLocator,
+    environmentOptions,
+    activeEnvironmentId,
+    onEnvironmentChange,
+    interactivePickerToggle,
+    onReloadPreview,
+    onNavigate,
   } = props;
 
   const internalIframeRef = useRef<HTMLIFrameElement>(null);
   const iframeRef = externalIframeRef || internalIframeRef;
+  const isSnapshotActive = Boolean(executionSnapshotHtml);
+  const effectiveInteractivePicker =
+    interactivePickerToggle ?? chromeVariant === 'workstation';
+
+  const handleNavigate = useCallback(
+    (rawPath: string) => {
+      const safePath = normalizePreviewVfsPath(rawPath);
+      if (!safePath) return;
+      if (isSnapshotActive) {
+        onResetSnapshot?.();
+      }
+      onNavigate?.(safePath);
+    },
+    [isSnapshotActive, onNavigate, onResetSnapshot],
+  );
 
   // Delegate logic to custom hook
   const {
     zoom,
     hoveredElement,
+    hoveredInspector,
     viewMode,
     setViewMode,
     isFullscreen,
     setIsFullscreen,
+    pickLocatorActive,
+    handleTogglePickLocator,
+    handleReload,
     handleZoomIn,
     handleZoomOut,
-  } = usePreviewState(props, iframeRef);
+  } = usePreviewState(
+    {
+      ...props,
+      interactivePickerToggle: effectiveInteractivePicker,
+      ...omitUndefined({
+        onNavigate: onNavigate ? handleNavigate : undefined,
+      }),
+    },
+    iframeRef,
+  );
+
+  const shouldShowReload = Boolean(
+    onReloadPreview ||
+      effectiveInteractivePicker ||
+      chromeVariant === 'workstation',
+  );
+  const handleReloadPreview = useCallback(() => {
+    onReloadPreview?.();
+    handleReload();
+  }, [onReloadPreview, handleReload]);
 
   return (
     <div
@@ -52,7 +106,26 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
     >
       {/* Browser Window Frame with Toolbar */}
       <PreviewHeader
-        {...omitUndefined({ currentPath, files, targetElementId })}
+        {...omitUndefined({
+          currentPath,
+          files,
+          targetElementId,
+          onResetSnapshot,
+          displayUrl,
+          resolvedVfsPath,
+          environmentOptions,
+          activeEnvironmentId,
+          onEnvironmentChange,
+          pickLocatorActive: effectiveInteractivePicker
+            ? pickLocatorActive
+            : undefined,
+          onTogglePickLocator: effectiveInteractivePicker
+            ? handleTogglePickLocator
+            : undefined,
+          onReloadPreview: shouldShowReload ? handleReloadPreview : undefined,
+        })}
+        chromeVariant={chromeVariant}
+        isSnapshotActive={isSnapshotActive}
         viewMode={viewMode}
         setViewMode={setViewMode}
         zoom={zoom}
@@ -73,7 +146,15 @@ export function WebComponentPreview(props: WebComponentPreviewProps) {
       {viewMode === 'preview' && (
         <PreviewFooter
           hoveredElement={hoveredElement}
-          zoom={zoom}
+          hoveredInspector={hoveredInspector}
+          inspectorMode={inspectorMode}
+          chromeVariant={chromeVariant}
+          isPicking={effectiveInteractivePicker ? pickLocatorActive : false}
+          {...omitUndefined({
+            pickedLocator,
+            onCopyPickedLocator,
+            onDismissPickedLocator,
+          })}
         />
       )}
 

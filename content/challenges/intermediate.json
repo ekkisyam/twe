@@ -14,11 +14,11 @@
       },
       "description": {
         "en": "Locate a heading by semantic role and prove its exact visible content.",
-        "id": "Temukan heading berdasarkan semantic role lalu buktikan exact visible content-nya."
+        "id": "Temukan heading lewat role-nya, lalu pastikan teksnya persis sesuai."
       },
       "instructions": {
         "en": "# Read a Role Locator\n\nA locator describes how the test recognizes its target when an action or assertion runs. In this controlled page, the level-one heading is meaningful semantic structure.\n\nThis is a role-locator warm-up, not a rule that role is always the answer. The chosen page signal must still match the test intent.\n\n## Your task\n1. Locate the level-one heading with `getByRole('heading', { level: 1 })`.\n2. Use a web assertion to prove its exact text is `Welcome to Playwright`.",
-        "id": "# Baca Role Locator\n\nLocator menjelaskan cara test mengenali target saat action atau assertion dijalankan. Di controlled page ini, level-one heading adalah semantic structure yang bermakna.\n\nIni latihan awal role locator, bukan rule bahwa role selalu menjadi jawaban. Page signal yang dipilih tetap harus sesuai dengan intent test.\n\n## Tugas kamu\n1. Temukan level-one heading dengan `getByRole('heading', { level: 1 })`.\n2. Gunakan web assertion untuk membuktikan exact text-nya adalah `Welcome to Playwright`."
+        "id": "# Baca Role Locator\n\nLocator menjelaskan cara Playwright mengenali elemen di halaman saat aksi atau assertion dijalankan. Di halaman ini, judul utama (`<h1>`) punya makna struktur yang jelas.\n\nLatihan ini pemanasan memakai role locator—bukan aturan mutlak bahwa role selalu terbaik, tapi pilihan yang pas saat struktur halamannya jelas.\n\n## Tugas kamu\n1. Temukan judul utama dengan `getByRole('heading', { level: 1 })`.\n2. Pastikan teksnya persis `Welcome to Playwright` memakai assertion."
       },
       "hints": {
         "en": [
@@ -27,9 +27,9 @@
           "Pass that locator to `expect(...).toHaveText(...)` with the exact expected content."
         ],
         "id": [
-          "Target-nya adalah semantic document structure: level-one heading.",
-          "Buat locator dengan `page.getByRole('heading', { level: 1 })`.",
-          "Kirim locator itu ke `expect(...).toHaveText(...)` dengan exact expected content."
+          "Targetnya adalah judul utama (level 1 heading / `<h1>`).",
+          "Buat locator-nya dengan `page.getByRole('heading', { level: 1 })`.",
+          "Masukkan locator itu ke `expect(...).toHaveText(...)` dengan teks persis yang diminta."
         ]
       },
       "htmlContent": "<div class=\"welcome-page\">\n  <h1>Welcome to Playwright</h1>\n  <p>The best end-to-end testing framework.</p>\n  <button id=\"start-btn\">Get Started</button>\n</div>",
@@ -55,11 +55,11 @@
       },
       "description": {
         "en": "Identify one user-facing control by role and accessible name, then prove the action outcome.",
-        "id": "Kenali satu user-facing control berdasarkan role dan accessible name, lalu buktikan outcome action-nya."
+        "id": "Klik tombol Sign Up lewat role dan namanya, lalu pastikan pesan 'Signed up!' muncul."
       },
       "instructions": {
         "en": "# Choose a Role and Accessible Name\n\n## Scenario\nA visitor activates the `Sign Up` button. The page should then expose the status `Signed up!`.\n\n`getByRole` reflects the control's semantic role. The accessible name distinguishes it from other buttons. A successful click is not the final evidence, so the scenario also needs a status assertion.\n\n## Your task\n1. Locate the button with role `button` and accessible name `Sign Up`.\n2. Click that control.\n3. Locate the status by role and assert its exact text is `Signed up!`.",
-        "id": "# Pilih Role dan Accessible Name\n\n## Skenario\nVisitor mengaktifkan button `Sign Up`. Setelah itu, halaman harus menampilkan status `Signed up!`.\n\n`getByRole` menyatakan semantic role control. Accessible name membedakannya dari button lain. Click yang berhasil bukan final evidence, jadi skenario tetap membutuhkan status assertion.\n\n## Tugas kamu\n1. Temukan control dengan role `button` dan accessible name `Sign Up`.\n2. Klik control tersebut.\n3. Temukan status berdasarkan role lalu assert exact text-nya adalah `Signed up!`."
+        "id": "# Pilih Role dan Accessible Name\n\n## Skenario\nSaat pengunjung mengklik tombol `Sign Up`, halaman harus menampilkan status `Signed up!`.\n\n`getByRole` mencari elemen seperti cara pengguna melihatnya. Menambahkan nama tombol membedakannya dari tombol lain di halaman. Ingat, klik yang berhasil belum cukup sebagai bukti test—kita tetap perlu assertion untuk mengecek hasilnya.\n\n## Tugas kamu\n1. Cari tombol dengan role `button` dan nama `Sign Up`.\n2. Klik tombol tersebut.\n3. Cari elemen status berdasarkan role-nya (`status`), lalu pastikan teksnya persis `Signed up!`."
       },
       "hints": {
         "en": [
@@ -68,9 +68,9 @@
           "After the click, use the status role and a text assertion to prove the result."
         ],
         "id": [
-          "Action target-nya adalah button yang dikenali pengguna sebagai `Sign Up`.",
-          "Gunakan `page.getByRole('button', { name: 'Sign Up' })` untuk action.",
-          "Setelah click, gunakan status role dan text assertion untuk membuktikan hasilnya."
+          "Target yang diklik adalah tombol yang dikenali pengguna sebagai `Sign Up`.",
+          "Gunakan `page.getByRole('button', { name: 'Sign Up' })` untuk mengkliknya.",
+          "Setelah diklik, pakai role `status` dan assertion teks (`toHaveText`) untuk membuktikan hasilnya."
         ]
       },
       "htmlContent": "<div class=\"signup\">\n  <h1>Join Us</h1>\n  <button type=\"button\" onclick=\"document.getElementById('result').textContent = 'Signed up!'\">Sign Up</button>\n  <button type=\"button\">Learn More</button>\n  <div id=\"result\" role=\"status\"></div>\n</div>",
@@ -121,11 +121,11 @@
       },
       "description": {
         "en": "Locate non-interactive content by exact user-visible text and assert that it is visible.",
-        "id": "Temukan non-interactive content berdasarkan exact user-visible text lalu assert bahwa content terlihat."
+        "id": "Pastikan teks 'Order complete' benar-benar terlihat secara persis (bukan sekadar potongan kalimat)."
       },
       "instructions": {
         "en": "# Assert Visible Result Text\n\n## Scenario\nThe controlled page already shows the result of a completed order. The displayed words `Order complete` are the evidence to inspect.\n\nUse `getByText` for user-visible, non-interactive content when the wording is part of the contract. For a button or link, prefer its role and accessible name. A string match is a substring by default, so use `exact: true` when a longer message should not count.\n\n## Your task\n1. Locate the exact visible text `Order complete` with `getByText`.\n2. Assert that the matching content is visible.",
-        "id": "# Assert Teks Hasil yang Terlihat\n\n## Skenario\nControlled page sudah menampilkan hasil order yang selesai. Wording `Order complete` adalah bukti yang perlu diperiksa.\n\nGunakan `getByText` untuk user-visible, non-interactive content saat wording menjadi bagian kontrak. Untuk button atau link, utamakan role dan accessible name. String match memakai substring secara default, jadi gunakan `exact: true` kalau pesan yang lebih panjang nggak boleh ikut cocok.\n\n## Tugas kamu\n1. Temukan exact visible text `Order complete` dengan `getByText`.\n2. Assert bahwa content tersebut terlihat."
+        "id": "# Assert Teks Hasil yang Terlihat\n\n## Skenario\nHalaman ini sudah menampilkan hasil pesanan yang selesai. Kita ingin memastikan teks `Order complete` muncul di layar.\n\nPakai `getByText` untuk teks biasa (bukan tombol/link) yang kalimatnya penting bagi pengguna. Secara default, pencocokan teks bersifat substring (potongan kata)—jadi tambahkan `exact: true` supaya kalimat yang lebih panjang tidak ikut cocok.\n\n## Tugas kamu\n1. Temukan teks persis `Order complete` memakai `getByText`.\n2. Pastikan teks tersebut terlihat di halaman."
       },
       "hints": {
         "en": [
@@ -134,9 +134,9 @@
           "Pass the locator to `expect(...).toBeVisible()`."
         ],
         "id": [
-          "Target-nya adalah result content, bukan interactive control.",
+          "Targetnya adalah teks biasa di halaman, bukan tombol atau link.",
           "Gunakan `page.getByText('Order complete', { exact: true })`.",
-          "Kirim locator ke `expect(...).toBeVisible()`."
+          "Masukkan locator tersebut ke `expect(...).toBeVisible()`."
         ]
       },
       "htmlContent": "<section aria-label=\"Order result\">\n  <h2>Order complete</h2>\n  <p>Order complete details are available.</p>\n  <p>Confirmation number: ORD-104</p>\n</section>",
@@ -178,11 +178,11 @@
       },
       "description": {
         "en": "Fill form controls through their associated labels and verify the entered value.",
-        "id": "Isi form control lewat associated label lalu verifikasi value yang dimasukkan."
+        "id": "Isi form Username dan Password lewat labelnya, lalu cek nilainya."
       },
       "instructions": {
         "en": "# Locate Fields by Their Label Contract\n\nA labelled field can be located through the relationship between the visible label and its control. This should survive a generated ID change while still exposing a broken label association.\n\n## Your task\n1. Fill the field labelled `Username` with `testuser`.\n2. Fill the field labelled `Password` with the controlled value `practice-pass`.\n3. Assert the Username field has value `testuser` with `toHaveValue`.\n\nThis exercise uses controlled data. Do not put real credentials in challenge code or reports.",
-        "id": "# Temukan Field dari Kontrak Label\n\nLabelled field bisa ditemukan lewat relationship antara visible label dan control-nya. Kontrak ini seharusnya bertahan saat generated ID berubah, tapi tetap menunjukkan label association yang rusak.\n\n## Tugas kamu\n1. Isi field berlabel `Username` dengan `testuser`.\n2. Isi field berlabel `Password` dengan controlled value `practice-pass`.\n3. Assert Username field memiliki value `testuser` dengan `toHaveValue`.\n\nLatihan ini memakai controlled data. Jangan memasukkan credential sungguhan ke challenge code atau report."
+        "id": "# Temukan Field dari Kontrak Label\n\nKalau sebuah input terhubung dengan `<label>`, kita bisa langsung mencarinya lewat teks label yang dilihat pengguna. Cara ini tetap aman walau ID input berubah, sekaligus langsung mendeteksi kalau label-nya tidak terhubung dengan benar.\n\n## Tugas kamu\n1. Isi kolom berlabel `Username` dengan `testuser`.\n2. Isi kolom berlabel `Password` dengan `practice-pass`.\n3. Pastikan kolom `Username` berisi `testuser` memakai `toHaveValue`.\n\nLatihan ini pakai data dummy—jangan pernah menulis password asli di kode test atau laporan."
       },
       "hints": {
         "en": [
@@ -191,9 +191,9 @@
           "Use `toHaveValue('testuser')` on the Username locator for the evidence."
         ],
         "id": [
-          "Gunakan associated visible label, bukan generated input ID.",
-          "Panggil `getByLabel(...).fill(...)` dengan value yang diminta untuk kedua controlled field.",
-          "Gunakan `toHaveValue('testuser')` pada Username locator sebagai buktinya."
+          "Pakai label yang terlihat oleh pengguna, jangan ID input-nya.",
+          "Panggil `getByLabel(...).fill(...)` untuk kedua kolom sesuai nilai yang diminta.",
+          "Tambahkan `toHaveValue('testuser')` pada locator `Username` sebagai bukti."
         ]
       },
       "htmlContent": "<form>\n  <label for=\"user\">Username</label>\n  <input type=\"text\" id=\"user\" />\n  \n  <label for=\"pass\">Password</label>\n  <input type=\"password\" id=\"pass\" />\n</form>",
@@ -297,11 +297,11 @@
       },
       "description": {
         "en": "Use a developer-owned test ID for a technical counter while keeping the user action semantic.",
-        "id": "Gunakan test ID milik developer untuk technical counter sambil menjaga user action tetap semantic."
+        "id": "Klik tombol Add to Cart lewat role-nya, lalu cek angka keranjang lewat data-testid."
       },
       "instructions": {
         "en": "# Use an Explicit Test ID Contract\n\n## Scenario\nA customer activates `Add to Cart`. The technical cart counter has the supported test ID `cart-count` and should change from `0` to `1`.\n\nA test ID is an engineering agreement, not proof of user-facing semantics. Use the button's role and accessible name for the action, then the agreed test ID for the counter that lacks a useful visible identity.\n\n## Your task\n1. Click `Add to Cart` by role and accessible name.\n2. Locate the counter with `getByTestId('cart-count')`.\n3. Assert its text becomes `1`.",
-        "id": "# Gunakan Test ID Contract yang Eksplisit\n\n## Skenario\nCustomer mengaktifkan `Add to Cart`. Technical cart counter memiliki supported test ID `cart-count` dan harus berubah dari `0` menjadi `1`.\n\nTest ID adalah engineering agreement, bukan bukti user-facing semantics. Gunakan role dan accessible name button untuk action, lalu agreed test ID untuk counter yang nggak punya visible identity yang berguna.\n\n## Tugas kamu\n1. Klik `Add to Cart` berdasarkan role dan accessible name.\n2. Temukan counter dengan `getByTestId('cart-count')`.\n3. Assert text-nya berubah menjadi `1`."
+        "id": "# Gunakan Test ID Contract yang Eksplisit\n\n## Skenario\nSaat pengunjung mengklik tombol `Add to Cart`, angka pada counter keranjang (`data-testid=\"cart-count\"`) harus berubah dari `0` menjadi `1`.\n\nTest ID adalah kesepakatan dengan tim developer untuk elemen yang sulit dikenali dari teks/role-nya. Tetap gunakan role dan nama tombol untuk aksi klik, lalu gunakan test ID khusus untuk mengecek angka counter-nya.\n\n## Tugas kamu\n1. Klik tombol `Add to Cart` berdasarkan role dan namanya.\n2. Cari elemen counter memakai `getByTestId('cart-count')`.\n3. Pastikan teksnya berubah menjadi `1`."
       },
       "hints": {
         "en": [
@@ -310,9 +310,9 @@
           "Use `toHaveText('1')` on the test-ID locator for the result."
         ],
         "id": [
-          "Jaga customer action tetap user-facing: temukan Add to Cart button berdasarkan role dan name.",
-          "Explicit engineering contract milik counter adalah `cart-count`.",
-          "Gunakan `toHaveText('1')` pada test-ID locator sebagai hasil."
+          "Untuk klik tombol, tetap gunakan cara pengguna melihatnya: role dan nama `Add to Cart`.",
+          "Elemen counter punya atribut `data-testid=\"cart-count\"`.",
+          "Pakai `toHaveText('1')` pada locator `getByTestId('cart-count')` untuk memverifikasi hasilnya."
         ]
       },
       "htmlContent": "<div class=\"product\">\n  <h3>Widget Pro</h3>\n  <button type=\"button\" onclick=\"document.getElementById('cart-count').textContent = '1'\">Add to Cart</button>\n  <button type=\"button\">View Details</button>\n  <span id=\"cart-count\" data-testid=\"cart-count\">0</span>\n</div>",
@@ -1936,11 +1936,11 @@
       },
       "description": {
         "en": "Complete one focused test that opens the Cart and proves the destination page is visible.",
-        "id": "Lengkapi satu test yang fokus untuk membuka Cart dan membuktikan halaman tujuannya terlihat."
+        "id": "Klik link Cart dari halaman produk, lalu pastikan judul 'Your cart' terlihat."
       },
       "instructions": {
         "en": "# Open the Cart and Prove the Result\n\nThis Practice provides a products page and a separate cart page. The test already opens the products page. Complete the remaining flow:\n\n1. Locate and activate the **Cart** link by role and accessible name.\n2. Use a web-first assertion to prove the **Your cart** heading is visible after the action.\n\nThe goal is to connect one user action to visible evidence on the resulting page.",
-        "id": "# Buka Cart dan Buktikan Hasilnya\n\nPractice ini menyediakan products page dan cart page yang terpisah. Test-nya sudah membuka products page. Lengkapi flow berikut:\n\n1. Cari dan click link **Cart** berdasarkan role dan accessible name.\n2. Gunakan web-first assertion untuk membuktikan heading **Your cart** terlihat setelah action tersebut.\n\nTujuannya adalah menghubungkan satu user action dengan evidence yang terlihat di halaman yang terbuka."
+        "id": "# Buka Cart dan Buktikan Hasilnya\n\nDi latihan ini ada halaman produk dan halaman keranjang yang terpisah. Test sudah membuka halaman produk—tinggal lengkapi 2 langkah berikut:\n\n1. Cari dan klik link **Cart** berdasarkan role dan namanya.\n2. Pastikan judul **Your cart** terlihat setelah halaman berpindah.\n\nIntinya: setiap aksi pengguna di test harus diikuti bukti yang terlihat di halaman hasilnya."
       },
       "hints": {
         "en": [
@@ -1948,8 +1948,8 @@
           "After the click, locate the `Your cart` heading by role and assert that it is visible."
         ],
         "id": [
-          "Gunakan `getByRole('link', { name: 'Cart' })` untuk action target.",
-          "Setelah click, cari heading `Your cart` berdasarkan role lalu assert bahwa heading tersebut terlihat."
+          "Gunakan `getByRole('link', { name: 'Cart' })` lalu panggil `.click()`.",
+          "Setelah berpindah halaman, cari judul `Your cart` dengan `getByRole('heading', { name: 'Your cart' })` dan cek dengan `toBeVisible()`."
         ]
       },
       "files": {

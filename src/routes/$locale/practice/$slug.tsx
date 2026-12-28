@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-router';
 import { createClientOnlyFn } from '@tanstack/react-start';
 import { useTranslation } from 'react-i18next';
-import { lazy, Suspense, useCallback, useMemo } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
 import {
   useMutation,
   useQueryClient,
@@ -111,6 +111,20 @@ function ChallengeDetailPage() {
   const { data: challengeResponse } = useSuspenseQuery(
     challengeDetailQueryOptions(slug, locale, auth.user?.id),
   );
+
+  const viewedChallenge = challengeResponse.success
+    ? challengeResponse.data
+    : null;
+
+  useEffect(() => {
+    if (!viewedChallenge) return;
+    trackEvent('challenge_viewed', {
+      slug: viewedChallenge.slug,
+      locale,
+      type: viewedChallenge.type,
+      difficulty: viewedChallenge.difficulty,
+    });
+  }, [viewedChallenge?.slug, viewedChallenge?.type, viewedChallenge?.difficulty, locale]);
 
   if (!challengeResponse.success) {
     if (challengeResponse.errorCode === 'not-found') {
@@ -243,11 +257,16 @@ function ChallengeDetailPage() {
       passed: boolean;
       testResults: TestResult[];
       executionTime?: number;
+      revealedSolution?: boolean;
     }) => {
       if (!challenge) return;
 
       // Auth Guard: Check if user is logged in
       if (!userId) {
+        trackEvent('auth_guard_shown', {
+          source: 'practice_submit',
+          slug: challenge.slug,
+        });
         setShowAuthGuard(true);
         return;
       }
@@ -262,7 +281,10 @@ function ChallengeDetailPage() {
         code: data.code,
         isPractice: challenge.isCompleted, // Auto-detect practice mode
         testResults: data.testResults,
-        ...omitUndefined({ executionTime: data.executionTime }),
+        ...omitUndefined({
+          revealedSolution: data.revealedSolution,
+          executionTime: data.executionTime,
+        }),
         locale,
       });
 
@@ -328,6 +350,8 @@ function ChallengeDetailPage() {
           onClose={() => setShowSuccessDialog(false)}
           xpEarned={lastSubmissionResult.xpEarned}
           achievements={lastSubmissionResult.achievements}
+          challengeTitle={challenge.title}
+          challengeSlug={challenge.slug}
           {...omitUndefined({ levelUp: lastSubmissionResult.levelUp })}
           onRetry={() => setShowSuccessDialog(false)}
           {...omitUndefined({
@@ -342,7 +366,17 @@ function ChallengeDetailPage() {
                     },
                   });
                 }
-              : undefined,
+              : challenge.sprint
+                ? () => {
+                    const sprintId = challenge.sprint?.sprintId;
+                    setShowSuccessDialog(false);
+                    void navigate({
+                      to: '/$locale/practice',
+                      params: { locale },
+                      ...(sprintId ? { search: { sprint: sprintId } } : {}),
+                    });
+                  }
+                : undefined,
           })}
         />
       )}
@@ -350,8 +384,8 @@ function ChallengeDetailPage() {
       <AuthGuardDialog
         open={showAuthGuard}
         onOpenChange={setShowAuthGuard}
-        title={t('auth:guard.title')}
-        description={t('auth:guard.description')}
+        title={t('common:auth.signInToSubmit')}
+        description={t('common:auth.signInToSubmitDescription')}
       />
     </div>
   );

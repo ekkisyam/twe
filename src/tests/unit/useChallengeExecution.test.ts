@@ -36,6 +36,7 @@ describe('useChallengeExecution', () => {
         void mock.module('sonner', () => ({
             toast: {
                 error: mock(),
+                success: mock(),
             },
         }));
     });
@@ -630,5 +631,368 @@ describe('useChallengeExecution', () => {
         );
         // Main file update also updates 'code' state
         expect(mockState.setCode).toHaveBeenCalledWith('new content');
+    });
+
+    it('captures snapshot URL and testNames without mutating live currentVfsPath on single Playwright runs', async () => {
+        const setCurrentVfsPath = mock();
+        const setExecutionHtmlSnapshot = mock();
+        const setExecutionSnapshotUrl = mock();
+        const setExecutionSnapshotStageId = mock();
+        const setLastTestNames = mock();
+
+        const execSpy = spyOn(executor, 'executePlaywrightCode').mockResolvedValue({
+            status: 'PASSED',
+            output: 'All steps completed successfully',
+            executionTime: 120,
+            assertionCount: 2,
+            finalHtmlSnapshot: '<h1>Your Cart</h1>',
+            finalUrl: '/app/cart.html',
+            testNames: ['adds mechanical keyboard to cart from catalog'],
+        });
+
+        const state = createPlaygroundState({
+            ...mockState,
+            currentVfsPath: '/app/products.html',
+            setCurrentVfsPath,
+            setExecutionHtmlSnapshot,
+            setExecutionSnapshotUrl,
+            setExecutionSnapshotStageId,
+            setLastTestNames,
+        });
+        const props = createPlaygroundProps({
+            ...mockProps,
+            challenge: createChallenge({
+                id: 'tme-101',
+                slug: 'sprint1-tme-101-cart-triage',
+                type: 'PLAYWRIGHT',
+                files: {
+                    '/tests/catalog.spec.ts': 'test code',
+                    '/app/products.html': '<h1>Products</h1>',
+                    '/app/cart.html': '<h1>Your Cart</h1>',
+                },
+                editableFiles: ['/tests/catalog.spec.ts'],
+            }),
+        });
+
+        const { result } = renderHook(() =>
+            useChallengeExecution(state, props, mockIframe),
+        );
+
+        await act(async () => {
+            await result.current.handleRunCode();
+        });
+
+        const calledOptions = execSpy.mock.calls[0]?.[2];
+        expect(calledOptions?.onNavigate).toBeUndefined();
+        expect(setCurrentVfsPath).not.toHaveBeenCalled();
+        expect(setExecutionHtmlSnapshot).toHaveBeenCalledWith('<h1>Your Cart</h1>');
+        expect(setExecutionSnapshotUrl).toHaveBeenCalledWith('/app/cart.html');
+        expect(setExecutionSnapshotStageId).toHaveBeenCalledWith(null);
+        expect(setLastTestNames).toHaveBeenCalledWith([]);
+        expect(setLastTestNames).toHaveBeenLastCalledWith([
+            'adds mechanical keyboard to cart from catalog',
+        ]);
+    });
+
+    it('captures verification gate snapshot URL, stageId, and testNames without mutating live currentVfsPath', async () => {
+        const setCurrentVfsPath = mock();
+        const setExecutionHtmlSnapshot = mock();
+        const setExecutionSnapshotUrl = mock();
+        const setExecutionSnapshotStageId = mock();
+        const setLastTestNames = mock();
+        const setVerificationGateSummary = mock();
+
+        const gateSpy = spyOn(executor, 'runVerificationGate').mockResolvedValue({
+            summary: {
+                mode: 'resilience_ab',
+                passed: true,
+                totalExecutionTime: 95,
+                stages: [
+                    {
+                        stageId: 'build-a',
+                        label: 'Build A',
+                        shortLabel: 'Build A',
+                        expectedOutcome: 'pass',
+                        actualStatus: 'PASSED',
+                        passed: true,
+                        statusBadge: 'build_passed',
+                        executionTime: 45,
+                    },
+                    {
+                        stageId: 'build-b',
+                        label: 'Build B',
+                        shortLabel: 'Build B',
+                        expectedOutcome: 'pass',
+                        actualStatus: 'PASSED',
+                        passed: true,
+                        statusBadge: 'build_passed',
+                        executionTime: 50,
+                    },
+                ],
+            },
+            primaryResult: {
+                status: 'PASSED',
+                output: 'OK',
+                executionTime: 45,
+                assertionCount: 2,
+                testNames: ['recovers from invalid password'],
+            },
+            snapshotHtml: '<h1>Dashboard</h1>',
+            snapshotUrl: '/app/dashboard.html',
+            snapshotStageId: 'build-b',
+        });
+
+        const state = createPlaygroundState({
+            ...mockState,
+            currentVfsPath: '/app/login.html',
+            setCurrentVfsPath,
+            setExecutionHtmlSnapshot,
+            setExecutionSnapshotUrl,
+            setExecutionSnapshotStageId,
+            setLastTestNames,
+            setVerificationGateSummary,
+        });
+        const props = createPlaygroundProps({
+            ...mockProps,
+            challenge: createChallenge({
+                id: 'tme-103',
+                slug: 'sprint1-tme-103-resilient-login',
+                type: 'PLAYWRIGHT',
+                files: {
+                    '/tests/login.spec.ts': 'test code',
+                    '/app/login.html': '<h1>Login</h1>',
+                    '/app/dashboard.html': '<h1>Dashboard</h1>',
+                },
+                editableFiles: ['/tests/login.spec.ts'],
+                verificationGate: {
+                    mode: 'resilience_ab',
+                    previewToggleEnabled: true,
+                    stages: [
+                        {
+                            id: 'build-a',
+                            label: 'Build A',
+                            shortLabel: 'Build A',
+                            expectedOutcome: 'pass',
+                            mismatchMessage: 'A failed',
+                        },
+                        {
+                            id: 'build-b',
+                            label: 'Build B',
+                            shortLabel: 'Build B',
+                            expectedOutcome: 'pass',
+                            mismatchMessage: 'B failed',
+                        },
+                    ],
+                },
+            }),
+        });
+
+        const { result } = renderHook(() =>
+            useChallengeExecution(state, props, mockIframe),
+        );
+
+        await act(async () => {
+            await result.current.handleRunCode();
+        });
+
+        const gateCallArg = gateSpy.mock.calls[0]?.[0];
+        expect(gateCallArg?.onNavigate).toBeUndefined();
+        expect(setCurrentVfsPath).not.toHaveBeenCalled();
+        expect(setExecutionHtmlSnapshot).toHaveBeenCalledWith('<h1>Dashboard</h1>');
+        expect(setExecutionSnapshotUrl).toHaveBeenCalledWith('/app/dashboard.html');
+        expect(setExecutionSnapshotStageId).toHaveBeenCalledWith('build-b');
+        expect(setLastTestNames).toHaveBeenLastCalledWith([
+            'recovers from invalid password',
+        ]);
+    });
+
+    it('clears stale snapshot metadata on snapshot-less failure', async () => {
+        const setExecutionHtmlSnapshot = mock();
+        const setExecutionSnapshotUrl = mock();
+        const setExecutionSnapshotStageId = mock();
+        const setLastTestNames = mock();
+
+        spyOn(executor, 'executePlaywrightCode').mockResolvedValueOnce({
+            status: 'FAILED',
+            output: 'Strict Mode Error',
+            error: 'Strict Mode Error',
+            executionTime: 0,
+        });
+
+        const playwrightState = createPlaygroundState({
+            ...mockState,
+            setExecutionHtmlSnapshot,
+            setExecutionSnapshotUrl,
+            setExecutionSnapshotStageId,
+            setLastTestNames,
+        });
+        const playwrightProps = createPlaygroundProps({
+            ...mockProps,
+            challenge: createChallenge({
+                id: 'pw-strict',
+                type: 'PLAYWRIGHT',
+                htmlContent: '<div>Test</div>',
+            }),
+        });
+
+        const { result: pwHook } = renderHook(() =>
+            useChallengeExecution(playwrightState, playwrightProps, mockIframe),
+        );
+        await act(async () => {
+            await pwHook.current.handleRunCode();
+        });
+
+        expect(setExecutionHtmlSnapshot).toHaveBeenCalledWith(null);
+        expect(setExecutionSnapshotUrl).toHaveBeenCalledWith(null);
+        expect(setExecutionSnapshotStageId).toHaveBeenCalledWith(null);
+        expect(setLastTestNames).toHaveBeenLastCalledWith([]);
+    });
+
+    it('preserves onNavigate callback for non-snapshot JS runs', async () => {
+        const jsSetCurrentVfsPath = mock();
+        const jsExecSpy = spyOn(
+            executor,
+            'executePlaywrightCode',
+        ).mockResolvedValueOnce({
+            status: 'PASSED',
+            output: 'OK',
+            returnValue: 'hello',
+            executionTime: 10,
+        });
+        const jsState = createPlaygroundState({
+            ...mockState,
+            setCurrentVfsPath: jsSetCurrentVfsPath,
+        });
+        const { result: jsHook } = renderHook(() =>
+            useChallengeExecution(jsState, mockProps, mockIframe),
+        );
+        await act(async () => {
+            await jsHook.current.handleRunCode();
+        });
+
+        const jsOptions = jsExecSpy.mock.calls[0]?.[2];
+        expect(typeof jsOptions?.onNavigate).toBe('function');
+        jsOptions?.onNavigate?.('/next.html');
+        expect(jsSetCurrentVfsPath).toHaveBeenCalledWith('/next.html');
+    });
+
+    it('preserves sprint .diff and .log artifact tabs and resets snapshot metadata on confirmReset', async () => {
+        const setFileContents = mock();
+        const setSelectedFile = mock();
+        const setOpenFiles = mock();
+        const setExecutionHtmlSnapshot = mock();
+        const setExecutionSnapshotUrl = mock();
+        const setExecutionSnapshotStageId = mock();
+        const setLastTestNames = mock();
+        const setNetworkLogs = mock();
+        const setVerificationGateSummary = mock();
+        const setCurrentVfsPath = mock();
+
+        const files = {
+            '/tests/catalog.spec.ts': 'starter spec',
+            '/PR-39.diff': 'diff --git a/products.html b/products.html',
+            '/ci-output.log': 'FAIL catalog.spec.ts',
+            '/app/products.html': '<h1>Products</h1>',
+            '/app/cart.html': '<h1>Your Cart</h1>',
+        };
+        const sprintState = createPlaygroundState({
+            ...mockState,
+            fileContents: {
+                ...files,
+                '/tests/catalog.spec.ts': 'edited spec',
+            },
+            executionHtmlSnapshot: '<h1>Your Cart</h1>',
+            executionSnapshotUrl: '/app/cart.html',
+            executionSnapshotStageId: 'pr-patch',
+            lastTestNames: ['adds keyboard to cart'],
+            currentVfsPath: '/app/cart.html',
+            setFileContents,
+            setSelectedFile,
+            setOpenFiles,
+            setExecutionHtmlSnapshot,
+            setExecutionSnapshotUrl,
+            setExecutionSnapshotStageId,
+            setLastTestNames,
+            setNetworkLogs,
+            setVerificationGateSummary,
+            setCurrentVfsPath,
+        });
+        const sprintProps = createPlaygroundProps({
+            ...mockProps,
+            challenge: createChallenge({
+                id: 'sprint-tme-101',
+                slug: 'sprint1-tme-101-cart-triage',
+                type: 'PLAYWRIGHT',
+                starterCode: 'starter spec',
+                files,
+                editableFiles: ['/tests/catalog.spec.ts'],
+                sprint: {
+                    sprintId: 'sprint-1-tokomeerkat',
+                    sprintTitle: 'TokoMeerkat Storefront',
+                    releaseVersion: 'v1.4.3',
+                    ticketKey: 'TME-101',
+                    ticketOrder: 1,
+                    ticketType: 'ci_triage',
+                    severity: 'critical',
+                    environmentLabel: 'staging.tokomeerkat.id/products',
+                    branchName: 'fix/tme-101',
+                    reporter: { name: 'GitHub Actions', role: 'CI' },
+                    contextNote: 'Context',
+                    reproSteps: ['Step 1'],
+                    acceptanceCriteria: ['Criterion 1'],
+                    passNote: 'Verified',
+                },
+            }),
+        });
+
+        const { result } = renderHook(() =>
+            useChallengeExecution(sprintState, sprintProps, mockIframe),
+        );
+
+        await act(async () => {
+            await result.current.confirmReset();
+        });
+
+        expect(setOpenFiles).toHaveBeenCalledWith([
+            '/tests/catalog.spec.ts',
+            '/PR-39.diff',
+            '/ci-output.log',
+        ]);
+        expect(setSelectedFile).toHaveBeenCalledWith('/tests/catalog.spec.ts');
+        expect(setExecutionHtmlSnapshot).toHaveBeenCalledWith(null);
+        expect(setExecutionSnapshotUrl).toHaveBeenCalledWith(null);
+        expect(setExecutionSnapshotStageId).toHaveBeenCalledWith(null);
+        expect(setLastTestNames).toHaveBeenCalledWith([]);
+        expect(setNetworkLogs).toHaveBeenCalledWith([]);
+        expect(setVerificationGateSummary).toHaveBeenCalledWith(null);
+        expect(setCurrentVfsPath).toHaveBeenCalledWith('/app/products.html');
+    });
+
+    it('clears snapshot URL and stageId when applying a reference solution', () => {
+        const setExecutionHtmlSnapshot = mock();
+        const setExecutionSnapshotUrl = mock();
+        const setExecutionSnapshotStageId = mock();
+        const setCode = mock();
+
+        const state = createPlaygroundState({
+            ...mockState,
+            setCode,
+            setExecutionHtmlSnapshot,
+            setExecutionSnapshotUrl,
+            setExecutionSnapshotStageId,
+        });
+
+        const { result } = renderHook(() =>
+            useChallengeExecution(state, mockProps, mockIframe),
+        );
+
+        act(() => {
+            result.current.handleApplySolution('const result = "hello";');
+        });
+
+        expect(setCode).toHaveBeenCalledWith('const result = "hello";');
+        expect(setExecutionHtmlSnapshot).toHaveBeenCalledWith(null);
+        expect(setExecutionSnapshotUrl).toHaveBeenCalledWith(null);
+        expect(setExecutionSnapshotStageId).toHaveBeenCalledWith(null);
     });
 });

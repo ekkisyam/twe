@@ -37,8 +37,8 @@ test.describe('Hide/Show Completed', () => {
     await challengesPage.gotoChallenge(slug);
     await challengesPage.solveChallenge(solution, slug);
 
-    // 2. Go back to list
-    await challengesPage.gotoList();
+    // 2. Go back to Skill Drills list
+    await challengesPage.gotoDrills();
 
     // 3. Verify it is marked data-completed="true" or has check circle
     // The implementation adds CheckCircle2 which we can check, or class on the row/card
@@ -55,9 +55,12 @@ test.describe('Hide/Show Completed', () => {
 
     // 4. Toggle Hide Completed
     await challengesPage.hideCompletedToggle.click();
-    await expect(page).toHaveURL(
-      /\/en\/practice(?:\/)?\?hideCompleted=true$/,
-    );
+    await expect
+      .poll(() => {
+        const currentUrl = new URL(page.url());
+        return `${currentUrl.pathname}?hideCompleted=${currentUrl.searchParams.get('hideCompleted')}`;
+      })
+      .toBe('/en/practice?hideCompleted=true');
     await expect(challengesPage.hideCompletedToggle).toHaveAttribute(
       'aria-checked',
       'true',
@@ -69,9 +72,12 @@ test.describe('Hide/Show Completed', () => {
 
     // 6. Toggle back to show (optional, but good for symmetry)
     await challengesPage.hideCompletedToggle.click();
-    await expect(page).toHaveURL(
-      /\/en\/practice(?:\/)?(?:\?hideCompleted=false)?$/,
-    );
+    await expect
+      .poll(() => {
+        const currentUrl = new URL(page.url());
+        return `${currentUrl.pathname}?hideCompleted=${currentUrl.searchParams.get('hideCompleted')}`;
+      })
+      .toBe('/en/practice?hideCompleted=false');
     await expect(challengeLink.first()).toBeVisible();
   });
 

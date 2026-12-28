@@ -34,12 +34,15 @@ export const ROLE_TO_TAG: Record<string, string> = {
     alertdialog: '[role="alertdialog"]',
 
     // Landmarks
+    article: 'article, [role="article"]',
     navigation: 'nav, [role="navigation"]',
     main: 'main, [role="main"]',
     banner: 'header, [role="banner"]',
     contentinfo: 'footer, [role="contentinfo"]',
 
     // Widgets
+    alert: '[role="alert"]',
+    status: '[role="status"]',
     tab: '[role="tab"]',
     tablist: '[role="tablist"]',
     tabpanel: '[role="tabpanel"]',

@@ -16,7 +16,7 @@
   "library": {
     "eyebrow": "LATIHAN",
     "headline": "Latih kemampuanmu lewat tantangan nyata.",
-    "description": "Kerjakan tantangan Practice berdasarkan topik, atau buka pelajaran Learn kalau kamu membutuhkan konteks tambahan.",
+    "description": "Kerjakan sprint QA nyata, automate manual test case, atau latih fundamental selector, JS/TS, dan Playwright di Skill Drills.",
     "discoveryLabel": "Temukan Practice",
     "showingCount": "{{count}} tantangan",
     "completedByCount": "{{count}} selesai",
@@ -122,7 +122,18 @@
     "tryPrereq": "Coba {{missingName}} terlebih dahulu",
     "shimNote": "Lingkungan Simulasi",
     "shimDescription": "Berjalan di simulator berbasis browser untuk umpan balik instan. Event native dan beberapa perilaku lanjutan mungkin berbeda dari Playwright Node.js.",
-    "shimDescriptionTS": "Berjalan di simulator berbasis browser. API browser standar tersedia, tetapi modul spesifik Node.js (fs, path, dll.) tidak tersedia."
+    "shimDescriptionTS": "Berjalan di simulator berbasis browser. API browser standar tersedia, tetapi modul spesifik Node.js (fs, path, dll.) tidak tersedia.",
+    "submitWithXp": "Kirim (+{{xp}} XP)",
+    "signInToSaveXp": "Masuk & Simpan (+{{xp}} XP)",
+    "completePractice": "Selesaikan Latihan",
+    "previewVisualLabel": "Preview",
+    "previewHtmlLabel": "HTML",
+    "afterRunBadge": "Setelah Run",
+    "resetPreview": "Reset Preview",
+    "inspectPlaywrightPrompt": "Arahkan kursor ke elemen untuk melihat locator Playwright",
+    "clickToCopyLocator": "Klik untuk salin",
+    "locatorCopied": "Tersalin: {{locator}}",
+    "executionTraceTitle": "Langkah yang Dijalankan"
   },
   "success": {
     "title": "Tantangan Selesai!",
@@ -133,7 +144,14 @@
     "achievementsUnlocked": "Pencapaian Terbuka",
     "nextChallenge": "Tantangan Berikutnya",
     "retry": "Lagi",
-    "browseList": "Lihat Daftar"
+    "browseList": "Lihat Daftar",
+    "shareTitle": "Bagikan pencapaianmu",
+    "shareText": "Saya baru menyelesaikan tantangan \"{{title}}\" langsung di browser di TestingWithEkki!",
+    "shareBossText": "Saya baru menaklukkan boss challenge \"{{title}}\" di TestingWithEkki!",
+    "shareLinkedIn": "LinkedIn",
+    "shareX": "X",
+    "copyLink": "Salin tautan",
+    "copied": "Tersalin!"
   },
   "practice": {
     "badge": "Mode Latihan",
@@ -157,7 +175,21 @@
     "revealNext": "Buka Tips Berikutnya",
     "noneAvailable": "Tidak ada tips khusus untuk tantangan ini.",
     "unlockPrereq": "Buka semua tips terlebih dahulu untuk menggunakan bantuan AI.",
-    "penalty": "-50% XP"
+    "penalty": "-50% XP",
+    "coachStuckTitle": "Lagi mentok? Coba langkah ini dulu.",
+    "coachRevealTip": "Buka Tips {{current}}/{{total}} (Gratis)",
+    "coachViewSolution": "Lihat Referensi Solusi (0 XP)",
+    "solutionConfirmTitle": "Lihat Referensi Solusi?",
+    "solutionConfirmDescription": "Referensi solusi membantu kamu memahami pola yang benar dan lanjut ke soal berikutnya saat benar-benar mentok.",
+    "solutionConfirmAction": "Tampilkan Solusi (0 XP)",
+    "solutionBoxTitle": "Referensi Solusi",
+    "copySolution": "Salin",
+    "loadIntoEditor": "Masukkan ke Editor",
+    "solutionLoaded": "Solusi dimuat ke editor.",
+    "solutionZeroXpNote": "Membuka solusi membuat XP tantangan ini menjadi 0.",
+    "showSolution": "Lihat referensi patch",
+    "solutionTitle": "Referensi patch",
+    "applySolution": "Terapkan"
   },
   "types": {
     "css_selector": "Selektor CSS",
@@ -193,6 +225,7 @@
     "playwright-integration-patterns": "Pola Integrasi",
     "e2e-pom": "Page Object Model",
     "e2e-integration": "Pola Integrasi",
+    "e2e-sprint": "Simulasi Sprint",
     "e2e-testing": "Simulasi",
     "page-object-model": "Page Object Model"
   },
@@ -230,5 +263,225 @@
         "description": "Periksa hasil dan perbaiki"
       }
     }
+  },
+  "starter": {
+    "eyebrow": "MULAI DI SINI · 5 MENIT PERTAMA",
+    "title": "Baru pertama kali? Coba 3 tantangan ini dulu.",
+    "description": "Jalankan test Playwright langsung di browser—tanpa setup lokal dan bisa dicoba sebelum login.",
+    "stepLabel": "Langkah {{number}}",
+    "duration": "~3 mnt"
+  },
+  "sprint": {
+    "modes": {
+      "label": "Mode latihan",
+      "sprints": "Sprint QA Nyata",
+      "sprintsMeta": "{{sprints}} Sprint · {{count}}",
+      "drills": "Skill Drills",
+      "drillsMeta": "{{count}}"
+    },
+    "hub": {
+      "eyebrow": "SPRINT 01 · TOKOMEERKAT · RILIS {{version}}",
+      "sprintEyebrow": "SPRINT {{number}} · {{title}} · RILIS {{version}}",
+      "switcherLabel": "Sprint QA Engineering",
+      "portfolioProgress": "{{completed}}/{{total}} QA check hijau",
+      "levels": {
+        "foundation": "Dasar",
+        "mid": "Mid QA",
+        "senior": "Senior SDET"
+      },
+      "title": "Verifikasi QA Pra-Rilis",
+      "description": "Rilis TokoMeerkat v1.4.3 seperti QA automation engineer sungguhan: triage CI merah, tangkap regresi tersembunyi sebelum merge, perkuat locator rapuh, stabilkan mocking jaringan, lalu sign-off rilis.",
+      "checksPassing": "{{completed}}/{{total}} check hijau",
+      "statusBlocked": "TERBLOKIR · {{completed}}/{{total}} HIJAU",
+      "statusReady": "SIAP RILIS · {{completed}}/{{total}} HIJAU",
+      "startTicket": "Mulai {{key}}",
+      "continueTicket": "Lanjut {{key}}",
+      "openNextCheck": "Buka Check Berikutnya: {{key}}",
+      "inspectTicket": "Inspeksi",
+      "viewSignoff": "Lihat Laporan Sign-Off",
+      "totalXp": "Total +{{xp}} XP",
+      "columns": {
+        "ticket": "Tiket",
+        "summary": "Check & Sumber",
+        "gate": "Gate",
+        "severity": "Severity",
+        "xp": "XP",
+        "action": "Aksi"
+      },
+      "statusVerified": "Terverifikasi",
+      "statusOpen": "Terbuka",
+      "blockedTitle": "Rilis {{version}} masih diblokir",
+      "blockedDescription": "Tersisa {{remaining}} verification check sebelum QA sign-off.",
+      "needDrillsLink": "Mau latihan dasar dulu? Buka {{count}} Skill Drills",
+      "resetGuestProgress": "Reset progres sprint lokal"
+    },
+    "types": {
+      "ci_triage": "CI Triage",
+      "bug_hunt": "Red → Green",
+      "pr_refactor": "Build A/B",
+      "flaky_fix": "Network / Flake",
+      "e2e_release": "E2E Gate",
+      "manual_to_auto": "Manual → Auto"
+    },
+    "severity": {
+      "critical": "Kritis",
+      "high": "Tinggi",
+      "medium": "Sedang"
+    },
+    "manualCase": {
+      "heading": "Manual Test Case",
+      "preconditions": "Prasyarat",
+      "testData": "Test Data (klik untuk salin)",
+      "copyData": "Salin {{value}}",
+      "copied": "Disalin",
+      "action": "Langkah Aksi",
+      "expected": "Hasil Diharapkan",
+      "progress": "{{done}}/{{total}} langkah diceklis",
+      "markStepDone": "Tandai langkah manual {{number}} selesai"
+    },
+    "workspace": {
+      "backToSprint": "Sprint 1",
+      "tabTicket": "Tiket",
+      "tabBrowser": "Browser",
+      "runCiCheck": "Jalankan CI Check",
+      "statusVerified": "Terverifikasi",
+      "statusOpen": "Terbuka",
+      "branch": "Branch",
+      "environment": "Environment",
+      "reporter": "Pelapor",
+      "source": "Sumber",
+      "failureLog": "Log Kegagalan CI",
+      "reproSteps": "Langkah reproduksi & verifikasi",
+      "acceptanceCriteria": "Kriteria penerimaan",
+      "openBrowser": "Inspeksi di Browser",
+      "engineeringTips": "Catatan teknis",
+      "revealTip": "Buka tip {{current}}/{{total}}",
+      "postPassTitle": "Tiket terverifikasi",
+      "nextTicket": "Tiket berikutnya: {{key}}",
+      "returnToSignoff": "Buka Sign-Off Rilis",
+      "environmentLabel": "Build",
+      "ticketSwitcher": "Tiket Sprint 1",
+      "pickLocator": "Pick Locator",
+      "pickingLocator": "Pilih elemen...",
+      "reloadPreview": "Muat Ulang Preview",
+      "appSource": "File",
+      "editorTabs": "File editor"
+    },
+    "workstation": {
+      "backToRelease": "Rilis {{version}}",
+      "runPlaywright": "Jalankan Playwright",
+      "runCiGate": "Jalankan CI Gate",
+      "approveGate": "Approve QA Gate",
+      "statusRunning": "BERJALAN",
+      "statusGreen": "CHECK HIJAU",
+      "statusFailing": "CI GAGAL",
+      "statusOpen": "TRIAGE TERBUKA",
+      "activityBar": "Alat workstation",
+      "toggleBrief": "Buka/tutup Incident Brief",
+      "incidentBrief": "Incident Brief",
+      "hideBrief": "Tutup brief",
+      "runningSpec": "Menjalankan spec Playwright di sandbox...",
+      "idlePrompt": "Jalankan Playwright (Ctrl/Cmd + Enter) untuk mengeksekusi spec terhadap sandbox live dan melihat trace serta telemetri jaringan.",
+      "specPassed": "LULUS — Siap approve QA Gate",
+      "specFailed": "GAGAL — Assertion atau policy check belum lolos",
+      "emptyTrace": "Belum ada langkah runtime tercatat. Jalankan spec untuk merekam aksi dan assertion Playwright.",
+      "emptyNetwork": "Tidak ada HTTP request yang di-intercept pada run terakhir.",
+      "tabs": {
+        "checks": "CI Checks",
+        "trace": "Step Trace",
+        "network": "Network",
+        "console": "Console"
+      },
+      "briefShort": "Brief",
+      "tipsShort": "Tips",
+      "artifacts": "Artefak",
+      "openFile": "Buka {{file}}",
+      "switcherHeading": "Tiket sprint",
+      "switcherProgress": "{{completed}}/{{total}} hijau",
+      "currentTicket": "Aktif",
+      "openReleaseHub": "Hub Rilis {{version}} & Sign-Off",
+      "prevTicket": "Tiket sebelumnya",
+      "nextTicket": "Tiket berikutnya",
+      "rerunPlaywright": "Jalankan Ulang",
+      "nextTicketShort": "Lanjut {{key}}",
+      "signoffShort": "Sign-Off Rilis",
+      "acceptanceProgress": "{{done}}/{{total}}",
+      "copyBranch": "Salin nama branch",
+      "branchCopied": "Branch tersalin"
+    },
+    "ide": {
+      "sourceMenu": "Sumber",
+      "artifactsGroup": "Artefak",
+      "appHtmlGroup": "HTML Aplikasi",
+      "toggleWrap": "Aktifkan/matikan word wrap",
+      "closeTab": "Tutup {{file}}",
+      "readOnlyBanner": "Source aplikasi read-only — inspeksi DOM & atribut"
+    },
+    "dock": {
+      "assertionsSummary": "{{passed}}/{{total}} assertion",
+      "stepsSummary": "{{passed}}/{{total}} langkah",
+      "requestsSummary": "{{count}} req",
+      "inspectAllSteps": "Lihat semua {{count}} langkah",
+      "jumpToTrace": "Buka Step Trace",
+      "pendingChecks": "Check siap dijalankan",
+      "runShortcutHint": "Ctrl/⌘ + Enter untuk menjalankan",
+      "failingStep": "Langkah gagal",
+      "verifiedAssertions": "Assertion terverifikasi",
+      "networkMethod": "Metode",
+      "networkStatus": "Status",
+      "networkPath": "Path",
+      "networkSource": "Sumber",
+      "networkPayload": "Payload",
+      "copy": "Salin",
+      "dismiss": "Tutup"
+    },
+    "preview": {
+      "liveMode": "Live",
+      "exitSnapshot": "Keluar dari snapshot setelah run dan kembali ke preview live",
+      "pickingHint": "Pick Locator aktif — arahkan kursor lalu klik elemen untuk menyalin locator",
+      "routeTooltip": "{{url}} (rute: {{route}})"
+    },
+    "gate": {
+      "title": "CI Verification Gate",
+      "redGreen": "Red → Green",
+      "resilienceAb": "Build A / Build B",
+      "expectedFail": "Target: FAIL",
+      "expectedPass": "Target: PASS",
+      "badges": {
+        "bug_caught": "BUG TERTANGKAP",
+        "false_positive": "FALSE POSITIVE",
+        "verified": "FIX TERVERIFIKASI",
+        "build_passed": "BUILD HIJAU",
+        "build_broken": "BUILD GAGAL",
+        "syntax_error": "ERROR SINTAKS"
+      }
+    },
+    "signoff": {
+      "eyebrow": "QA RELEASE SIGN-OFF · {{version}}",
+      "title": "{{sprintTitle}} {{version}} disetujui untuk rilis",
+      "description": "Semua {{total}} verification gate pra-rilis untuk {{sprintTitle}} sudah hijau dan siap untuk QA release sign-off.",
+      "stampApproved": "DISETUJUI",
+      "metrics": {
+        "checks": "CI checks",
+        "bugCaught": "Bug tertangkap",
+        "manualToAuto": "Manual → Auto",
+        "resilience": "Build A/B",
+        "xp": "Total XP"
+      },
+      "guestNote": "Progres disimpan di browser ini. Masuk untuk mencatat XP dan tiket terverifikasi ke profil kamu.",
+      "summaryTitle": "Ringkasan rilis",
+      "copySummary": "Salin ringkasan",
+      "copied": "Disalin",
+      "shareLinkedIn": "Bagikan ke LinkedIn",
+      "shareX": "Bagikan ke X",
+      "shareText": "Selesai simulasi QA {{sprintTitle}} ({{version}}) di TestingWithEkki: {{completed}}/{{total}} verification gate hijau."
+    }
+  },
+  "console": {
+    "emptyTitle": "Output console akan muncul di sini",
+    "emptyHint": "Gunakan console.log() untuk debug kode kamu",
+    "entryCount_one": "{{count}} entri",
+    "entryCount_other": "{{count}} entri",
+    "clear": "Bersihkan"
   }
 }

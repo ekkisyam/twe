@@ -330,6 +330,8 @@ describe('Learn and Practice catalog contracts', () => {
       }
     }
     for (const challenge of challenges) {
+      expect(typeof challenge.tutorialSlug).toBe('string');
+      expect(challenge.tutorialSlug?.length).toBeGreaterThan(0);
       if (challenge.tutorialSlug) {
         expect(tutorialSlugs.has(challenge.tutorialSlug)).toBe(true);
       }
@@ -516,8 +518,18 @@ describe('Learn and Practice catalog contracts', () => {
       { slug: 'pw-dynamic-table', role: 'additional' },
       { slug: 'pw-locators-boss', role: 'core' },
     ]);
-    expect(cssLesson?.practice).toEqual([]);
-    expect(xpathLesson?.practice).toEqual([]);
+    expect(cssLesson?.practice).toEqual([
+      { slug: 'css-selector-101-id-class', role: 'additional' },
+      { slug: 'css-attribute-selectors', role: 'additional' },
+      { slug: 'css-combining-basics', role: 'additional' },
+      { slug: 'css-forms-boss', role: 'additional' },
+    ]);
+    expect(xpathLesson?.practice).toEqual([
+      { slug: 'xpath-basics-101', role: 'additional' },
+      { slug: 'xpath-text-content', role: 'additional' },
+      { slug: 'xpath-contains-starts-with', role: 'additional' },
+      { slug: 'xpath-complex-table', role: 'additional' },
+    ]);
 
     expect(xpathLesson?.kind).toBe('optional');
   });

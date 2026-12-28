@@ -1,0 +1,1164 @@
+{
+  "tier": "e2e",
+  "challenges": [
+    {
+      "slug": "sprint2-kk-201-invoice-table",
+      "type": "PLAYWRIGHT",
+      "difficulty": "MEDIUM",
+      "category": "e2e-sprint",
+      "xpReward": 60,
+      "order": 4911,
+      "title": {
+        "en": "Automate invoice table filtering & row settlement",
+        "id": "Automate filter tabel invoice & settlement per baris"
+      },
+      "description": {
+        "en": "Translate TC-201 into Playwright: filter overdue invoices, scope INV-2026-042 accurately, mark it paid, and verify KPI recalculation.",
+        "id": "Terjemahkan TC-201 ke Playwright: filter invoice overdue, scope baris INV-2026-042, tandai lunas, lalu verifikasi kalkulasi ulang KPI."
+      },
+      "instructions": {
+        "en": "Automate Manual Test Case TC-201 for KasirKilat Billing.",
+        "id": "Automate Manual Test Case TC-201 untuk KasirKilat Billing."
+      },
+      "hints": {
+        "en": [
+          "Use `getByRole('row').filter({ hasText: 'INV-2026-042' })` instead of brittle row indices.",
+          "Reset `Filter status` back to `All` after marking paid so you can confirm the updated `Paid` badge on the same invoice row.",
+          "Check KPI tiles using `getByTestId('overdue-count')` and `getByTestId('outstanding-balance')`."
+        ],
+        "id": [
+          "Gunakan `getByRole('row').filter({ hasText: 'INV-2026-042' })`, bukan index baris yang rapuh.",
+          "Kembalikan `Filter status` ke `All` setelah klik `Mark Paid` supaya status `Paid` pada baris invoice tersebut bisa diverifikasi.",
+          "Periksa kartu KPI dengan `getByTestId('overdue-count')` dan `getByTestId('outstanding-balance')`."
+        ]
+      },
+      "files": {
+        "/app/invoices.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>KasirKilat — Invoices</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; }\n  .kk-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .kk-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0f172a; color: #f8fafc; }\n  .kk-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .kk-brand-mark { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #10b981; }\n  .kk-user { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }\n  .kk-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }\n  .kk-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px; flex: 1; }\n  .kk-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }\n  .kk-header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }\n  .kk-sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }\n  .kk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }\n  .kk-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }\n  .kk-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; }\n  .kk-kpi-value { margin-top: 4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }\n  .kk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }\n  .kk-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-input, .kk-select { height: 34px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; font-size: 13px; background: #fff; color: #0f172a; }\n  .kk-input:focus, .kk-select:focus { outline: 2px solid #10b981; outline-offset: 1px; }\n  .kk-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .kk-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }\n  .kk-table tr:last-child td { border-bottom: 0; }\n  .kk-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }\n  .kk-badge-paid, .kk-badge-active { background: #dcfce7; color: #166534; }\n  .kk-badge-pending { background: #fef3c7; color: #92400e; }\n  .kk-badge-overdue, .kk-badge-suspended { background: #fee2e2; color: #991b1b; }\n  .kk-badge-neutral { background: #e2e8f0; color: #334155; }\n  .kk-btn { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }\n  .kk-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .kk-btn:disabled { opacity: 0.45; cursor: not-allowed; }\n  .kk-btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }\n  .kk-btn-primary:hover:not(:disabled) { background: #1e293b; }\n  .kk-btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }\n  .kk-btn-danger:hover:not(:disabled) { background: #b91c1c; }\n  .kk-btn-danger-outline { border-color: #fca5a5; color: #b91c1c; background: #fff; }\n  .kk-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .kk-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .kk-note { padding: 10px 12px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.5px; margin-bottom: 12px; }\n  .kk-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }\n  .kk-tab { padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }\n  .kk-tab[aria-selected=\"true\"] { color: #0f172a; border-bottom-color: #10b981; }\n  .kk-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .kk-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px; }\n  .kk-modal h2 { margin: 0 0 8px; font-size: 16px; }\n  .kk-modal p { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.5; }\n  .kk-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .kk-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .kk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }\n  .kk-hidden { display: none !important; }\n  @media (max-width: 560px) { .kk-main { padding: 12px; } .kk-table { font-size: 12px; } .kk-table th, .kk-table td { padding: 8px 6px; } .kk-btn { height: 28px; padding: 0 8px; white-space: nowrap; } }\n</style></head>\n<body>\n<div class=\"kk-shell\">\n  <header class=\"kk-nav\">\n    <div class=\"kk-brand\"><span class=\"kk-brand-mark\"></span>KasirKilat</div>\n    <div class=\"kk-user\">PT Nusantara Digital <span class=\"kk-pill\">Billing Ops</span></div>\n  </header>\n  <main class=\"kk-main\">\n    <div class=\"kk-header\">\n      <div><h1>Invoices</h1><p class=\"kk-sub\">Track customer billing status and record offline bank settlements.</p></div>\n    </div>\n    <section class=\"kk-kpis\">\n      <div class=\"kk-kpi\">\n        <div class=\"kk-kpi-label\">Overdue Invoices</div>\n        <div class=\"kk-kpi-value\" data-testid=\"overdue-count\">2</div>\n      </div>\n      <div class=\"kk-kpi\">\n        <div class=\"kk-kpi-label\">Outstanding Balance</div>\n        <div class=\"kk-kpi-value\" data-testid=\"outstanding-balance\">Rp 14.500.000</div>\n      </div>\n    </section>\n    <div class=\"kk-card\">\n      <div class=\"kk-toolbar\">\n        <label style=\"font-size:12px;font-weight:600;color:#475569\" for=\"status-filter\">Filter status</label>\n        <select id=\"status-filter\" aria-label=\"Filter status\" class=\"kk-select\">\n          <option value=\"All\">All</option>\n          <option value=\"Paid\">Paid</option>\n          <option value=\"Pending\">Pending</option>\n          <option value=\"Overdue\">Overdue</option>\n        </select>\n        <label style=\"font-size:12px;font-weight:600;color:#475569\" for=\"invoice-search\">Search invoice</label>\n        <input id=\"invoice-search\" aria-label=\"Search invoice\" type=\"text\" placeholder=\"INV-2026-...\" class=\"kk-input\" />\n      </div>\n      <table class=\"kk-table\" aria-label=\"Invoices table\">\n        <thead>\n          <tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr>\n        </thead>\n        <tbody id=\"invoice-tbody\"></tbody>\n      </table>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var invoices = [\n    { id: 'INV-2026-039', customer: 'CV Maju Jaya', amount: 3200000, status: 'Paid' },\n    { id: 'INV-2026-040', customer: 'PT Sinar Pagi', amount: 4000000, status: 'Pending' },\n    { id: 'INV-2026-041', customer: 'UD Karya Mandiri', amount: 5000000, status: 'Overdue' },\n    { id: 'INV-2026-042', customer: 'PT Bintang Timur', amount: 5500000, status: 'Overdue' },\n    { id: 'INV-2026-043', customer: 'Kopi Senja Group', amount: 2800000, status: 'Paid' },\n    { id: 'INV-2026-044', customer: 'PT Laut Biru', amount: 6100000, status: 'Paid' }\n  ];\n  var statusEl = document.getElementById('status-filter');\n  var searchEl = document.getElementById('invoice-search');\n  var tbody = document.getElementById('invoice-tbody');\n  var overdueEl = document.querySelector('[data-testid=\"overdue-count\"]');\n  var balanceEl = document.querySelector('[data-testid=\"outstanding-balance\"]');\n\n  function formatRupiah(num) {\n    return 'Rp ' + num.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\n  }\n\n  function render() {\n    var statusFilter = statusEl.value;\n    var query = searchEl.value.trim().toLowerCase();\n    var overdueCount = 0;\n    var outstanding = 0;\n    for (var i = 0; i < invoices.length; i++) {\n      if (invoices[i].status === 'Overdue') overdueCount++;\n      if (invoices[i].status !== 'Paid') outstanding += invoices[i].amount;\n    }\n    overdueEl.textContent = String(overdueCount);\n    balanceEl.textContent = formatRupiah(outstanding);\n\n    tbody.innerHTML = '';\n    for (var j = 0; j < invoices.length; j++) {\n      var inv = invoices[j];\n      if (statusFilter !== 'All' && inv.status !== statusFilter) continue;\n      if (query && inv.id.toLowerCase().indexOf(query) === -1 && inv.customer.toLowerCase().indexOf(query) === -1) continue;\n      var tr = document.createElement('tr');\n      var badgeCls = inv.status === 'Paid' ? 'kk-badge-paid' : (inv.status === 'Pending' ? 'kk-badge-pending' : 'kk-badge-overdue');\n      var tdId = document.createElement('td');\n      tdId.style.fontFamily = 'ui-monospace, monospace';\n      tdId.textContent = inv.id;\n      var tdCust = document.createElement('td');\n      tdCust.textContent = inv.customer;\n      var tdAmt = document.createElement('td');\n      tdAmt.textContent = formatRupiah(inv.amount);\n      var tdStatus = document.createElement('td');\n      var span = document.createElement('span');\n      span.className = 'kk-badge ' + badgeCls;\n      span.textContent = inv.status;\n      tdStatus.appendChild(span);\n      var tdAction = document.createElement('td');\n      if (inv.status !== 'Paid') {\n        var btn = document.createElement('button');\n        btn.type = 'button';\n        btn.className = 'kk-btn';\n        btn.textContent = 'Mark Paid';\n        btn.setAttribute('data-invoice-id', inv.id);\n        btn.addEventListener('click', (function(targetInv) {\n          return function() {\n            targetInv.status = 'Paid';\n            render();\n          };\n        })(inv));\n        tdAction.appendChild(btn);\n      } else {\n        var settled = document.createElement('span');\n        settled.style.color = '#94a3b8';\n        settled.style.fontSize = '12px';\n        settled.textContent = 'Settled';\n        tdAction.appendChild(settled);\n      }\n      tr.appendChild(tdId);\n      tr.appendChild(tdCust);\n      tr.appendChild(tdAmt);\n      tr.appendChild(tdStatus);\n      tr.appendChild(tdAction);\n      tbody.appendChild(tr);\n    }\n  }\n\n  statusEl.addEventListener('change', render);\n  searchEl.addEventListener('input', render);\n  render();\n})();\n</script>\n</body></html>",
+        "/tests/invoices.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('TC-201: marks overdue invoice as paid and recalculates billing KPIs', async ({ page }) => {\n  await page.goto('/app/invoices.html');\n\n});",
+        "/artifacts/TC-201-handoff.log": "[TestRail Export · Suite: Billing Regression]\nCase ID : TC-201\nPriority: P0 (Release Blocker)\nOwner   : Manual QA Team\nTarget  : /app/invoices.html\nStatus  : Ready for Automation\nNotes   : Offline bank transfer reconciliation failed to update KPI summary in v2.0.8.\n"
+      },
+      "editableFiles": [
+        "/tests/invoices.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('TC-201: marks overdue invoice as paid and recalculates billing KPIs', async ({ page }) => {\n  await page.goto('/app/invoices.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('TC-201: marks overdue invoice as paid and recalculates billing KPIs', async ({ page }) => {\n  await page.goto('/app/invoices.html');\n\n  await page.getByLabel('Filter status').selectOption('Overdue');\n  await page.getByLabel('Search invoice').fill('INV-2026-042');\n\n  const targetRow = page.getByRole('row').filter({ hasText: 'INV-2026-042' });\n  await expect(targetRow).toContainText('Overdue');\n  await targetRow.getByRole('button', { name: 'Mark Paid' }).click();\n\n  await page.getByLabel('Filter status').selectOption('All');\n  await expect(page.getByRole('row').filter({ hasText: 'INV-2026-042' })).toContainText('Paid');\n  await expect(page.getByTestId('overdue-count')).toHaveText('1');\n  await expect(page.getByTestId('outstanding-balance')).toHaveText('Rp 9.000.000');\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toContainText",
+          "toHaveText"
+        ],
+        "requiredMethods": [
+          "goto",
+          "getByLabel",
+          "selectOption",
+          "fill",
+          "getByRole",
+          "filter",
+          "click",
+          "getByTestId"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "method",
+            "method": "selectOption",
+            "target": "locator",
+            "arguments": [
+              "Overdue"
+            ]
+          },
+          {
+            "type": "method",
+            "method": "fill",
+            "target": "locator",
+            "arguments": [
+              "INV-2026-042"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveText",
+            "arguments": [
+              "1"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveText",
+            "arguments": [
+              "Rp 9.000.000"
+            ]
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "kasirkilat-sprint-2",
+        "sprintTitle": {
+          "en": "KasirKilat Billing & Ops",
+          "id": "KasirKilat Billing & Ops"
+        },
+        "sprintSubtitle": {
+          "en": "Translate Manual QA regression cases from TestRail into reliable Playwright specs covering dynamic tables, destructive modals, file uploads, RBAC tab guards, and reusable team helpers.",
+          "id": "Terjemahkan manual test case regresi dari TestRail ke spec Playwright yang stabil: tabel dinamis, modal konfirmasi berbahaya, upload dokumen pajak, guard tab RBAC, dan helper CRUD tim."
+        },
+        "sprintLevel": "mid",
+        "releaseVersion": "v2.1.0",
+        "ticketKey": "KK-201",
+        "ticketOrder": 1,
+        "ticketType": "manual_to_auto",
+        "severity": "high",
+        "environmentLabel": "staging.kasirkilat.id/invoices",
+        "branchName": "test/tc-201-invoice-settlement",
+        "reporter": {
+          "name": "Nisa Wulandari",
+          "role": "Manual QA Specialist"
+        },
+        "contextNote": {
+          "en": "Manual QA signed off TC-201 during regression. Automate it from scratch using semantic row scoping so table sort changes do not break CI.",
+          "id": "Manual QA sudah menyelesaikan TC-201 saat regresi. Automate dari nol memakai row scoping semantik agar perubahan urutan tabel tidak bikin CI rapuh."
+        },
+        "reproSteps": {
+          "en": [
+            "Filter Overdue, search INV-2026-042, mark paid, reset filter to All, assert KPI recalculation."
+          ],
+          "id": [
+            "Filter Overdue, cari INV-2026-042, klik Mark Paid, kembalikan filter ke All, verifikasi KPI."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "Filter status selects Overdue and search narrows to INV-2026-042",
+            "Row action clicks Mark Paid scoped specifically to INV-2026-042",
+            "After switching filter back to All, INV-2026-042 shows Paid badge",
+            "Overdue Invoices updates to 1 and Outstanding Balance updates to Rp 9.000.000"
+          ],
+          "id": [
+            "Filter status memilih Overdue dan pencarian menyaring INV-2026-042",
+            "Aksi Mark Paid di-scope khusus pada baris INV-2026-042",
+            "Setelah filter kembali ke All, baris INV-2026-042 menampilkan badge Paid",
+            "Overdue Invoices berubah menjadi 1 dan Outstanding Balance menjadi Rp 9.000.000"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-201",
+          "suite": {
+            "en": "Billing Regression",
+            "id": "Regresi Billing"
+          },
+          "priority": "P0",
+          "preconditions": {
+            "en": [
+              "User is signed in as Billing Ops on /app/invoices.html.",
+              "Initial KPIs show 2 overdue invoices and Rp 14.500.000 outstanding balance."
+            ],
+            "id": [
+              "User login sebagai Billing Ops di /app/invoices.html.",
+              "KPI awal menampilkan 2 overdue invoices dan Rp 14.500.000 outstanding balance."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Filter",
+                "id": "Filter"
+              },
+              "value": "Overdue"
+            },
+            {
+              "label": {
+                "en": "Invoice #",
+                "id": "No. Invoice"
+              },
+              "value": "INV-2026-042"
+            },
+            {
+              "label": {
+                "en": "Expected Balance",
+                "id": "Saldo Akhir"
+              },
+              "value": "Rp 9.000.000"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Set \"Filter status\" dropdown to Overdue and enter INV-2026-042 in \"Search invoice\".",
+                "id": "Ubah dropdown \"Filter status\" ke Overdue dan ketik INV-2026-042 di \"Search invoice\"."
+              },
+              "expected": {
+                "en": "The INV-2026-042 row is displayed with an Overdue status badge.",
+                "id": "Baris INV-2026-042 tampil dengan badge status Overdue."
+              }
+            },
+            {
+              "action": {
+                "en": "Click \"Mark Paid\" inside the INV-2026-042 row.",
+                "id": "Klik tombol \"Mark Paid\" di dalam baris INV-2026-042."
+              },
+              "expected": {
+                "en": "Invoice is marked settled and removed from the Overdue filter view.",
+                "id": "Invoice berubah menjadi lunas dan keluar dari tampilan filter Overdue."
+              }
+            },
+            {
+              "action": {
+                "en": "Switch \"Filter status\" back to All and check the KPI cards.",
+                "id": "Ubah \"Filter status\" kembali ke All lalu cek kartu KPI."
+              },
+              "expected": {
+                "en": "INV-2026-042 shows Paid; Overdue Invoices reads 1; Outstanding Balance reads Rp 9.000.000.",
+                "id": "INV-2026-042 menampilkan Paid; Overdue Invoices bernilai 1; Outstanding Balance bernilai Rp 9.000.000."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "TC-201 automated cleanly. Scoped table row locators keep this regression test resilient even when new invoices are inserted.",
+          "id": "TC-201 berhasil di-automate. Row scoping semantik menjaga test tetap tahan banting saat data invoice bertambah."
+        }
+      },
+      "tags": [
+        "playwright",
+        "manual-to-auto",
+        "sprint-2",
+        "tables",
+        "kasirkilat"
+      ]
+    },
+    {
+      "slug": "sprint2-kk-202-member-confirm-modal",
+      "type": "PLAYWRIGHT",
+      "difficulty": "MEDIUM",
+      "category": "e2e-sprint",
+      "xpReward": 65,
+      "order": 4912,
+      "title": {
+        "en": "Automate destructive member removal & confirm guard",
+        "id": "Automate hapus member & guard konfirmasi destruktif"
+      },
+      "description": {
+        "en": "Automate TC-202: verify Cancel preserves the member and seat quota, then confirm typing REMOVE unlocks deletion and updates the seat counter.",
+        "id": "Automate TC-202: pastikan Cancel mempertahankan member dan kuota seat, lalu verifikasi input REMOVE mengaktifkan konfirmasi dan memperbarui jumlah seat."
+      },
+      "instructions": {
+        "en": "Automate Manual Test Case TC-202 covering both Cancel and typed-confirmation flows.",
+        "id": "Automate Manual Test Case TC-202 untuk alur Cancel dan konfirmasi ketik REMOVE."
+      },
+      "hints": {
+        "en": [
+          "Scope the modal via `page.getByRole('alertdialog')` so Cancel and Confirm Remove never collide with background buttons.",
+          "Check `await expect(confirmBtn).toBeDisabled()` before filling `REMOVE`, and `await expect(confirmBtn).toBeEnabled()` afterward."
+        ],
+        "id": [
+          "Scope modal memakai `page.getByRole('alertdialog')` agar tombol Cancel dan Confirm Remove tidak bentrok dengan elemen lain.",
+          "Pastikan `await expect(confirmBtn).toBeDisabled()` sebelum mengisi `REMOVE`, lalu `toBeEnabled()` setelahnya."
+        ]
+      },
+      "files": {
+        "/app/team.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>KasirKilat — Team Seats</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; }\n  .kk-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .kk-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0f172a; color: #f8fafc; }\n  .kk-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .kk-brand-mark { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #10b981; }\n  .kk-user { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }\n  .kk-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }\n  .kk-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px; flex: 1; }\n  .kk-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }\n  .kk-header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }\n  .kk-sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }\n  .kk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }\n  .kk-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }\n  .kk-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; }\n  .kk-kpi-value { margin-top: 4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }\n  .kk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }\n  .kk-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-input, .kk-select { height: 34px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; font-size: 13px; background: #fff; color: #0f172a; }\n  .kk-input:focus, .kk-select:focus { outline: 2px solid #10b981; outline-offset: 1px; }\n  .kk-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .kk-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }\n  .kk-table tr:last-child td { border-bottom: 0; }\n  .kk-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }\n  .kk-badge-paid, .kk-badge-active { background: #dcfce7; color: #166534; }\n  .kk-badge-pending { background: #fef3c7; color: #92400e; }\n  .kk-badge-overdue, .kk-badge-suspended { background: #fee2e2; color: #991b1b; }\n  .kk-badge-neutral { background: #e2e8f0; color: #334155; }\n  .kk-btn { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }\n  .kk-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .kk-btn:disabled { opacity: 0.45; cursor: not-allowed; }\n  .kk-btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }\n  .kk-btn-primary:hover:not(:disabled) { background: #1e293b; }\n  .kk-btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }\n  .kk-btn-danger:hover:not(:disabled) { background: #b91c1c; }\n  .kk-btn-danger-outline { border-color: #fca5a5; color: #b91c1c; background: #fff; }\n  .kk-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .kk-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .kk-note { padding: 10px 12px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.5px; margin-bottom: 12px; }\n  .kk-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }\n  .kk-tab { padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }\n  .kk-tab[aria-selected=\"true\"] { color: #0f172a; border-bottom-color: #10b981; }\n  .kk-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .kk-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px; }\n  .kk-modal h2 { margin: 0 0 8px; font-size: 16px; }\n  .kk-modal p { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.5; }\n  .kk-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .kk-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .kk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }\n  .kk-hidden { display: none !important; }\n  @media (max-width: 560px) { .kk-main { padding: 12px; } .kk-table { font-size: 12px; } .kk-table th, .kk-table td { padding: 8px 6px; } .kk-btn { height: 28px; padding: 0 8px; white-space: nowrap; } }\n</style></head>\n<body>\n<div class=\"kk-shell\">\n  <header class=\"kk-nav\">\n    <div class=\"kk-brand\"><span class=\"kk-brand-mark\"></span>KasirKilat</div>\n    <div class=\"kk-user\">Workspace Admin <span class=\"kk-pill\">Growth Plan</span></div>\n  </header>\n  <main class=\"kk-main\">\n    <div class=\"kk-header\">\n      <div><h1>Team Members</h1><p class=\"kk-sub\">Manage active seats and revoke workspace access safely.</p></div>\n      <div class=\"kk-pill\" style=\"background:#fff;color:#0f172a;border-color:#cbd5e1;font-size:12px\" data-testid=\"seat-counter\">4 / 5 seats used</div>\n    </div>\n    <div id=\"toast\" role=\"status\" class=\"kk-status kk-hidden\"></div>\n    <div class=\"kk-card\">\n      <table class=\"kk-table\" aria-label=\"Team members table\">\n        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>\n        <tbody id=\"team-tbody\"></tbody>\n      </table>\n    </div>\n  </main>\n</div>\n<div id=\"confirm-backdrop\" class=\"kk-modal-backdrop kk-hidden\">\n  <div id=\"confirm-dialog\" role=\"alertdialog\" aria-labelledby=\"confirm-title\" class=\"kk-modal\" style=\"display:none\">\n    <h2 id=\"confirm-title\">Remove team member?</h2>\n    <p id=\"confirm-desc\">This will revoke workspace access immediately.</p>\n    <div class=\"kk-field\">\n      <label for=\"confirm-phrase\">Type REMOVE to confirm</label>\n      <input id=\"confirm-phrase\" type=\"text\" class=\"kk-input\" autocomplete=\"off\" />\n    </div>\n    <div class=\"kk-actions\">\n      <button id=\"cancel-remove\" type=\"button\" class=\"kk-btn\">Cancel</button>\n      <button id=\"confirm-remove\" type=\"button\" class=\"kk-btn kk-btn-danger\" disabled>Confirm Remove</button>\n    </div>\n  </div>\n</div>\n<script>\n(function() {\n  var members = [\n    { name: 'Siti Aminah', email: 'siti@kasirkilat.id', role: 'Admin' },\n    { name: 'Raka Pratama', email: 'raka@kasirkilat.id', role: 'Billing' },\n    { name: 'Dina Kusuma', email: 'dina@kasirkilat.id', role: 'Ops' },\n    { name: 'Arman Hakim', email: 'arman@kasirkilat.id', role: 'Viewer' }\n  ];\n  var seatLimit = 5;\n  var pendingEmail = null;\n  var tbody = document.getElementById('team-tbody');\n  var seatEl = document.querySelector('[data-testid=\"seat-counter\"]');\n  var toastEl = document.getElementById('toast');\n  var backdrop = document.getElementById('confirm-backdrop');\n  var dialogEl = document.getElementById('confirm-dialog');\n  var descEl = document.getElementById('confirm-desc');\n  var phraseEl = document.getElementById('confirm-phrase');\n  var cancelBtn = document.getElementById('cancel-remove');\n  var confirmBtn = document.getElementById('confirm-remove');\n\n  function openDialog() {\n    backdrop.classList.remove('kk-hidden');\n    dialogEl.style.display = 'block';\n  }\n\n  function closeDialog() {\n    dialogEl.style.display = 'none';\n    backdrop.classList.add('kk-hidden');\n  }\n\n  function render() {\n    seatEl.textContent = members.length + ' / ' + seatLimit + ' seats used';\n    tbody.innerHTML = '';\n    for (var i = 0; i < members.length; i++) {\n      var m = members[i];\n      var tr = document.createElement('tr');\n      var tdN = document.createElement('td'); tdN.style.fontWeight = '600'; tdN.textContent = m.name;\n      var tdE = document.createElement('td'); tdE.style.fontFamily = 'ui-monospace, monospace'; tdE.textContent = m.email;\n      var tdR = document.createElement('td');\n      var badge = document.createElement('span'); badge.className = 'kk-badge kk-badge-neutral'; badge.textContent = m.role;\n      tdR.appendChild(badge);\n      var tdA = document.createElement('td');\n      var btn = document.createElement('button');\n      btn.type = 'button';\n      btn.className = 'kk-btn kk-btn-danger-outline';\n      btn.textContent = 'Remove';\n      btn.addEventListener('click', (function(member) {\n        return function() {\n          pendingEmail = member.email;\n          descEl.textContent = 'Revoke access for ' + member.name + ' (' + member.email + ')? This action cannot be undone.';\n          phraseEl.value = '';\n          confirmBtn.disabled = true;\n          openDialog();\n        };\n      })(m));\n      tdA.appendChild(btn);\n      tr.appendChild(tdN); tr.appendChild(tdE); tr.appendChild(tdR); tr.appendChild(tdA);\n      tbody.appendChild(tr);\n    }\n  }\n\n  phraseEl.addEventListener('input', function() {\n    confirmBtn.disabled = phraseEl.value.trim() !== 'REMOVE';\n  });\n\n  cancelBtn.addEventListener('click', function() {\n    pendingEmail = null;\n    closeDialog();\n  });\n\n  confirmBtn.addEventListener('click', function() {\n    if (phraseEl.value.trim() !== 'REMOVE' || !pendingEmail) return;\n    var removed = null;\n    members = members.filter(function(m) {\n      if (m.email === pendingEmail) { removed = m; return false; }\n      return true;\n    });\n    pendingEmail = null;\n    closeDialog();\n    if (removed) {\n      toastEl.textContent = 'Removed ' + removed.name + ' from workspace.';\n      toastEl.classList.remove('kk-hidden');\n    }\n    render();\n  });\n\n  render();\n})();\n</script>\n</body></html>",
+        "/tests/team-removal.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('TC-202: guards destructive member removal behind confirmation dialog', async ({ page }) => {\n  await page.goto('/app/team.html');\n\n});",
+        "/artifacts/TC-202-handoff.log": "[TestRail Export · Suite: Access Control]\nCase ID : TC-202\nPriority: P0\nOwner   : Manual QA Team\nTarget  : /app/team.html\nNotes   : Verify Cancel leaves member intact and Confirm button stays disabled until REMOVE is entered.\n"
+      },
+      "editableFiles": [
+        "/tests/team-removal.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('TC-202: guards destructive member removal behind confirmation dialog', async ({ page }) => {\n  await page.goto('/app/team.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('TC-202: guards destructive member removal behind confirmation dialog', async ({ page }) => {\n  await page.goto('/app/team.html');\n\n  const rakaRow = page.getByRole('row').filter({ hasText: 'Raka Pratama' });\n  await expect(page.getByTestId('seat-counter')).toHaveText('4 / 5 seats used');\n\n  await rakaRow.getByRole('button', { name: 'Remove' }).click();\n  const dialog = page.getByRole('alertdialog');\n  await expect(dialog).toBeVisible();\n  await dialog.getByRole('button', { name: 'Cancel' }).click();\n  await expect(dialog).toBeHidden();\n  await expect(page.getByRole('row').filter({ hasText: 'Raka Pratama' })).toHaveCount(1);\n  await expect(page.getByTestId('seat-counter')).toHaveText('4 / 5 seats used');\n\n  await page.getByRole('row').filter({ hasText: 'Raka Pratama' }).getByRole('button', { name: 'Remove' }).click();\n  const confirmBtn = dialog.getByRole('button', { name: 'Confirm Remove' });\n  await expect(confirmBtn).toBeDisabled();\n  await dialog.getByLabel('Type REMOVE to confirm').fill('REMOVE');\n  await expect(confirmBtn).toBeEnabled();\n  await confirmBtn.click();\n\n  await expect(page.getByRole('row').filter({ hasText: 'Raka Pratama' })).toHaveCount(0);\n  await expect(page.getByTestId('seat-counter')).toHaveText('3 / 5 seats used');\n  await expect(page.getByRole('status')).toContainText('Removed Raka Pratama');\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toBeVisible",
+          "toBeHidden",
+          "toBeDisabled",
+          "toBeEnabled",
+          "toHaveCount",
+          "toHaveText",
+          "toContainText"
+        ],
+        "requiredMethods": [
+          "goto",
+          "getByRole",
+          "filter",
+          "click",
+          "getByLabel",
+          "fill",
+          "getByTestId"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "assertion",
+            "matcher": "toBeDisabled"
+          },
+          {
+            "type": "assertion",
+            "matcher": "toBeEnabled"
+          },
+          {
+            "type": "method",
+            "method": "fill",
+            "target": "locator",
+            "arguments": [
+              "REMOVE"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveText",
+            "arguments": [
+              "3 / 5 seats used"
+            ]
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "kasirkilat-sprint-2",
+        "sprintTitle": {
+          "en": "KasirKilat Billing & Ops",
+          "id": "KasirKilat Billing & Ops"
+        },
+        "sprintSubtitle": {
+          "en": "Translate Manual QA regression cases from TestRail into reliable Playwright specs covering dynamic tables, destructive modals, file uploads, RBAC tab guards, and reusable team helpers.",
+          "id": "Terjemahkan manual test case regresi dari TestRail ke spec Playwright yang stabil: tabel dinamis, modal konfirmasi berbahaya, upload dokumen pajak, guard tab RBAC, dan helper CRUD tim."
+        },
+        "sprintLevel": "mid",
+        "releaseVersion": "v2.1.0",
+        "ticketKey": "KK-202",
+        "ticketOrder": 2,
+        "ticketType": "manual_to_auto",
+        "severity": "high",
+        "environmentLabel": "staging.kasirkilat.id/team",
+        "branchName": "test/tc-202-member-removal-guard",
+        "reporter": {
+          "name": "Nisa Wulandari",
+          "role": "Manual QA Specialist"
+        },
+        "contextNote": {
+          "en": "Destructive workflows must always automate the negative Cancel path before the irreversible Confirm path.",
+          "id": "Alur destruktif wajib menguji negative path Cancel terlebih dahulu sebelum menjalankan aksi Confirm."
+        },
+        "reproSteps": {
+          "en": [
+            "Open Remove dialog on Raka Pratama, click Cancel, re-open, verify disabled confirm button, type REMOVE, confirm."
+          ],
+          "id": [
+            "Buka dialog Remove pada Raka Pratama, klik Cancel, buka lagi, verifikasi tombol disabled, ketik REMOVE, konfirmasi."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "Cancel dismisses the alertdialog and preserves Raka Pratama and 4 / 5 seats used",
+            "Confirm Remove starts disabled and enables only after typing REMOVE",
+            "Confirming removes the row, updates quota to 3 / 5 seats used, and displays the status toast"
+          ],
+          "id": [
+            "Cancel menutup alertdialog serta menjaga Raka Pratama dan kuota 4 / 5 seats used",
+            "Confirm Remove awalnya disabled dan hanya aktif setelah mengetik REMOVE",
+            "Konfirmasi menghapus baris, mengubah kuota menjadi 3 / 5 seats used, dan menampilkan status toast"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-202",
+          "suite": {
+            "en": "Access Control",
+            "id": "Kontrol Akses"
+          },
+          "priority": "P0",
+          "preconditions": {
+            "en": [
+              "Workspace has 4 active members out of 5 licensed seats."
+            ],
+            "id": [
+              "Workspace memiliki 4 member aktif dari total 5 kursi berlisensi."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Target Member",
+                "id": "Member Target"
+              },
+              "value": "Raka Pratama"
+            },
+            {
+              "label": {
+                "en": "Confirmation Text",
+                "id": "Teks Konfirmasi"
+              },
+              "value": "REMOVE"
+            },
+            {
+              "label": {
+                "en": "Expected Quota",
+                "id": "Kuota Akhir"
+              },
+              "value": "3 / 5 seats used"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Click Remove on Raka Pratama's row, then click Cancel inside the alert dialog.",
+                "id": "Klik Remove pada baris Raka Pratama, lalu klik Cancel di dalam alert dialog."
+              },
+              "expected": {
+                "en": "Dialog closes; Raka remains in the table and seat counter stays at 4 / 5 seats used.",
+                "id": "Dialog tertutup; Raka tetap ada di tabel dan kuota tetap 4 / 5 seats used."
+              }
+            },
+            {
+              "action": {
+                "en": "Click Remove on Raka Pratama again and inspect Confirm Remove before typing.",
+                "id": "Klik Remove pada Raka Pratama lagi dan cek status tombol Confirm Remove."
+              },
+              "expected": {
+                "en": "Confirm Remove button is disabled.",
+                "id": "Tombol Confirm Remove dalam kondisi disabled."
+              }
+            },
+            {
+              "action": {
+                "en": "Type REMOVE into \"Type REMOVE to confirm\", then click Confirm Remove.",
+                "id": "Ketik REMOVE pada input konfirmasi, lalu klik Confirm Remove."
+              },
+              "expected": {
+                "en": "Confirm Remove becomes enabled; after click, Raka is gone, counter updates to 3 / 5 seats used, and status toast confirms removal.",
+                "id": "Tombol aktif; setelah diklik, Raka terhapus, kuota menjadi 3 / 5 seats used, dan toast status tampil."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "Verified both safe cancellation and typed destructive confirmation on the team roster.",
+          "id": "Alur pembatalan aman dan konfirmasi hapus berbasis ketik sudah terverifikasi."
+        }
+      },
+      "tags": [
+        "playwright",
+        "manual-to-auto",
+        "sprint-2",
+        "dialog",
+        "kasirkilat"
+      ]
+    },
+    {
+      "slug": "sprint2-kk-203-tax-upload",
+      "type": "PLAYWRIGHT",
+      "difficulty": "MEDIUM",
+      "category": "e2e-sprint",
+      "xpReward": 65,
+      "order": 4913,
+      "title": {
+        "en": "Automate NPWP document upload & file validation",
+        "id": "Automate upload dokumen NPWP & validasi tipe file"
+      },
+      "description": {
+        "en": "Automate TC-203 with setInputFiles: verify unsupported .txt files are rejected, then upload a valid PDF and submit for review.",
+        "id": "Automate TC-203 memakai setInputFiles: pastikan file .txt ditolak, lalu upload PDF valid dan kirim untuk verifikasi."
+      },
+      "instructions": {
+        "en": "Automate Manual Test Case TC-203 using setInputFiles for both negative and positive file uploads.",
+        "id": "Automate Manual Test Case TC-203 memakai setInputFiles untuk skenario file invalid dan valid."
+      },
+      "hints": {
+        "en": [
+          "Call `await page.getByLabel('Tax Document').setInputFiles('notes.txt')` first to exercise the validation error.",
+          "Then pass `'npwp-pt-nusantara.pdf'` to the same file input, assert the preview text, fill NPWP, and click `Submit Verification`."
+        ],
+        "id": [
+          "Panggil `await page.getByLabel('Tax Document').setInputFiles('notes.txt')` dulu untuk memicu pesan error validasi.",
+          "Kemudian upload `'npwp-pt-nusantara.pdf'`, cek preview nama file, isi nomor NPWP, lalu klik `Submit Verification`."
+        ]
+      },
+      "files": {
+        "/app/compliance.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>KasirKilat — Tax Compliance</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; }\n  .kk-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .kk-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0f172a; color: #f8fafc; }\n  .kk-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .kk-brand-mark { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #10b981; }\n  .kk-user { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }\n  .kk-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }\n  .kk-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px; flex: 1; }\n  .kk-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }\n  .kk-header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }\n  .kk-sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }\n  .kk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }\n  .kk-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }\n  .kk-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; }\n  .kk-kpi-value { margin-top: 4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }\n  .kk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }\n  .kk-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-input, .kk-select { height: 34px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; font-size: 13px; background: #fff; color: #0f172a; }\n  .kk-input:focus, .kk-select:focus { outline: 2px solid #10b981; outline-offset: 1px; }\n  .kk-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .kk-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }\n  .kk-table tr:last-child td { border-bottom: 0; }\n  .kk-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }\n  .kk-badge-paid, .kk-badge-active { background: #dcfce7; color: #166534; }\n  .kk-badge-pending { background: #fef3c7; color: #92400e; }\n  .kk-badge-overdue, .kk-badge-suspended { background: #fee2e2; color: #991b1b; }\n  .kk-badge-neutral { background: #e2e8f0; color: #334155; }\n  .kk-btn { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }\n  .kk-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .kk-btn:disabled { opacity: 0.45; cursor: not-allowed; }\n  .kk-btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }\n  .kk-btn-primary:hover:not(:disabled) { background: #1e293b; }\n  .kk-btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }\n  .kk-btn-danger:hover:not(:disabled) { background: #b91c1c; }\n  .kk-btn-danger-outline { border-color: #fca5a5; color: #b91c1c; background: #fff; }\n  .kk-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .kk-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .kk-note { padding: 10px 12px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.5px; margin-bottom: 12px; }\n  .kk-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }\n  .kk-tab { padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }\n  .kk-tab[aria-selected=\"true\"] { color: #0f172a; border-bottom-color: #10b981; }\n  .kk-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .kk-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px; }\n  .kk-modal h2 { margin: 0 0 8px; font-size: 16px; }\n  .kk-modal p { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.5; }\n  .kk-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .kk-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .kk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }\n  .kk-hidden { display: none !important; }\n  @media (max-width: 560px) { .kk-main { padding: 12px; } .kk-table { font-size: 12px; } .kk-table th, .kk-table td { padding: 8px 6px; } .kk-btn { height: 28px; padding: 0 8px; white-space: nowrap; } }\n</style></head>\n<body>\n<div class=\"kk-shell\">\n  <header class=\"kk-nav\">\n    <div class=\"kk-brand\"><span class=\"kk-brand-mark\"></span>KasirKilat</div>\n    <div class=\"kk-user\">PT Nusantara Digital <span class=\"kk-pill\">Compliance</span></div>\n  </header>\n  <main class=\"kk-main\">\n    <div class=\"kk-header\">\n      <div><h1>Tax Verification (NPWP)</h1><p class=\"kk-sub\">Upload your company tax registration certificate to enable tax invoicing.</p></div>\n      <span id=\"verification-status\" class=\"kk-badge kk-badge-pending\" data-testid=\"verification-status\">Unverified</span>\n    </div>\n    <div id=\"upload-error\" role=\"alert\" class=\"kk-alert kk-hidden\"></div>\n    <div id=\"upload-status\" role=\"status\" class=\"kk-status kk-hidden\"></div>\n    <div class=\"kk-card\" style=\"padding:20px;max-width:560px\">\n      <form id=\"tax-form\">\n        <div class=\"kk-field\">\n          <label for=\"npwp-number\">NPWP Number</label>\n          <input id=\"npwp-number\" type=\"text\" class=\"kk-input\" placeholder=\"00.000.000.0-000.000\" />\n        </div>\n        <div class=\"kk-field\">\n          <label for=\"tax-doc\">Tax Document</label>\n          <input id=\"tax-doc\" type=\"file\" accept=\".pdf,.png\" />\n        </div>\n        <div id=\"file-preview\" data-testid=\"file-preview\" class=\"kk-note kk-hidden\"></div>\n        <button id=\"submit-tax\" type=\"submit\" class=\"kk-btn kk-btn-primary\" disabled>Submit Verification</button>\n      </form>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var fileInput = document.getElementById('tax-doc');\n  var npwpInput = document.getElementById('npwp-number');\n  var errorEl = document.getElementById('upload-error');\n  var statusBanner = document.getElementById('upload-status');\n  var previewEl = document.getElementById('file-preview');\n  var submitBtn = document.getElementById('submit-tax');\n  var badgeEl = document.getElementById('verification-status');\n  var form = document.getElementById('tax-form');\n  var validFile = null;\n\n  fileInput.addEventListener('change', function() {\n    errorEl.classList.add('kk-hidden');\n    errorEl.textContent = '';\n    previewEl.classList.add('kk-hidden');\n    previewEl.textContent = '';\n    validFile = null;\n    submitBtn.disabled = true;\n\n    var file = fileInput.files && fileInput.files[0];\n    if (!file) return;\n    var nameLower = (file.name || '').toLowerCase();\n    var typeLower = (file.type || '').toLowerCase();\n    var extValid = nameLower.endsWith('.pdf') || nameLower.endsWith('.png');\n    var mimeValid = typeLower === '' || typeLower === 'application/pdf' || typeLower === 'image/png';\n    if (!extValid || !mimeValid) {\n      errorEl.textContent = 'Only PDF or PNG files are supported.';\n      errorEl.classList.remove('kk-hidden');\n      return;\n    }\n    validFile = file;\n    previewEl.textContent = 'Selected file: ' + file.name;\n    previewEl.classList.remove('kk-hidden');\n    submitBtn.disabled = false;\n  });\n\n  form.addEventListener('submit', function(e) {\n    e.preventDefault();\n    if (!validFile) {\n      errorEl.textContent = 'Only PDF or PNG files are supported.';\n      errorEl.classList.remove('kk-hidden');\n      return;\n    }\n    var npwp = npwpInput.value.trim();\n    if (!npwp) {\n      errorEl.textContent = 'NPWP number is required.';\n      errorEl.classList.remove('kk-hidden');\n      return;\n    }\n    errorEl.classList.add('kk-hidden');\n    badgeEl.textContent = 'Pending Review';\n    badgeEl.className = 'kk-badge kk-badge-paid';\n    statusBanner.textContent = 'Submitted ' + validFile.name + ' for NPWP ' + npwp + '.';\n    statusBanner.classList.remove('kk-hidden');\n  });\n})();\n</script>\n</body></html>",
+        "/tests/tax-upload.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('TC-203: validates tax document type and submits NPWP PDF', async ({ page }) => {\n  await page.goto('/app/compliance.html');\n\n});",
+        "/artifacts/TC-203-handoff.log": "[TestRail Export · Suite: Tax Compliance]\nCase ID : TC-203\nPriority: P1\nOwner   : Manual QA Team\nTarget  : /app/compliance.html\nAccept  : .pdf, .png\nReject  : .txt, .exe\n"
+      },
+      "editableFiles": [
+        "/tests/tax-upload.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('TC-203: validates tax document type and submits NPWP PDF', async ({ page }) => {\n  await page.goto('/app/compliance.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('TC-203: validates tax document type and submits NPWP PDF', async ({ page }) => {\n  await page.goto('/app/compliance.html');\n\n  const fileInput = page.getByLabel('Tax Document');\n  const submitBtn = page.getByRole('button', { name: 'Submit Verification' });\n\n  await fileInput.setInputFiles('notes.txt');\n  await expect(page.getByRole('alert')).toContainText('Only PDF or PNG files are supported');\n  await expect(submitBtn).toBeDisabled();\n\n  await fileInput.setInputFiles('npwp-pt-nusantara.pdf');\n  await expect(page.getByRole('alert')).toBeHidden();\n  await expect(page.getByTestId('file-preview')).toContainText('npwp-pt-nusantara.pdf');\n  await expect(submitBtn).toBeEnabled();\n\n  await page.getByLabel('NPWP Number').fill('09.254.294.3-407.000');\n  await submitBtn.click();\n\n  await expect(page.getByTestId('verification-status')).toHaveText('Pending Review');\n  await expect(page.getByRole('status')).toContainText('npwp-pt-nusantara.pdf');\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toContainText",
+          "toBeDisabled",
+          "toBeHidden",
+          "toBeEnabled",
+          "toHaveText"
+        ],
+        "requiredMethods": [
+          "goto",
+          "getByLabel",
+          "setInputFiles",
+          "fill",
+          "click",
+          "getByRole",
+          "getByTestId"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "method",
+            "method": "setInputFiles",
+            "target": "locator",
+            "arguments": [
+              "notes.txt"
+            ]
+          },
+          {
+            "type": "method",
+            "method": "setInputFiles",
+            "target": "locator",
+            "arguments": [
+              "npwp-pt-nusantara.pdf"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveText",
+            "arguments": [
+              "Pending Review"
+            ]
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "kasirkilat-sprint-2",
+        "sprintTitle": {
+          "en": "KasirKilat Billing & Ops",
+          "id": "KasirKilat Billing & Ops"
+        },
+        "sprintSubtitle": {
+          "en": "Translate Manual QA regression cases from TestRail into reliable Playwright specs covering dynamic tables, destructive modals, file uploads, RBAC tab guards, and reusable team helpers.",
+          "id": "Terjemahkan manual test case regresi dari TestRail ke spec Playwright yang stabil: tabel dinamis, modal konfirmasi berbahaya, upload dokumen pajak, guard tab RBAC, dan helper CRUD tim."
+        },
+        "sprintLevel": "mid",
+        "releaseVersion": "v2.1.0",
+        "ticketKey": "KK-203",
+        "ticketOrder": 3,
+        "ticketType": "manual_to_auto",
+        "severity": "medium",
+        "environmentLabel": "staging.kasirkilat.id/compliance",
+        "branchName": "test/tc-203-tax-doc-upload",
+        "reporter": {
+          "name": "Nisa Wulandari",
+          "role": "Manual QA Specialist"
+        },
+        "contextNote": {
+          "en": "Finance asked QA to ensure invalid uploads cannot bypass submission before the tax invoice rollout.",
+          "id": "Pastikan upload file yang tidak valid tertahan sebelum form verifikasi pajak bisa dikirim."
+        },
+        "reproSteps": {
+          "en": [
+            "Upload notes.txt to confirm error & disabled submit, then upload valid PDF, enter NPWP, submit."
+          ],
+          "id": [
+            "Upload notes.txt untuk cek error & submit disabled, lalu upload PDF valid, isi NPWP, submit."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "Uploading notes.txt triggers the alert banner and keeps Submit Verification disabled",
+            "Uploading npwp-pt-nusantara.pdf clears the alert, renders preview, and enables submit",
+            "Submitting with NPWP 09.254.294.3-407.000 moves badge to Pending Review"
+          ],
+          "id": [
+            "Upload notes.txt menampilkan alert error dan menjaga Submit Verification tetap disabled",
+            "Upload npwp-pt-nusantara.pdf menghapus alert, menampilkan preview, dan mengaktifkan submit",
+            "Submit dengan NPWP 09.254.294.3-407.000 mengubah status menjadi Pending Review"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-203",
+          "suite": {
+            "en": "Tax Compliance",
+            "id": "Kepatuhan Pajak"
+          },
+          "priority": "P1",
+          "preconditions": {
+            "en": [
+              "Company tax status is currently Unverified."
+            ],
+            "id": [
+              "Status verifikasi pajak perusahaan saat ini Unverified."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Invalid File",
+                "id": "File Invalid"
+              },
+              "value": "notes.txt"
+            },
+            {
+              "label": {
+                "en": "Valid File",
+                "id": "File Valid"
+              },
+              "value": "npwp-pt-nusantara.pdf"
+            },
+            {
+              "label": {
+                "en": "NPWP",
+                "id": "Nomor NPWP"
+              },
+              "value": "09.254.294.3-407.000"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Attach notes.txt to the \"Tax Document\" file input.",
+                "id": "Unggah notes.txt ke input file \"Tax Document\"."
+              },
+              "expected": {
+                "en": "Alert says \"Only PDF or PNG files are supported\" and Submit Verification stays disabled.",
+                "id": "Alert menampilkan \"Only PDF or PNG files are supported\" dan tombol Submit Verification tetap disabled."
+              }
+            },
+            {
+              "action": {
+                "en": "Replace the attachment with npwp-pt-nusantara.pdf.",
+                "id": "Ganti lampiran dengan file npwp-pt-nusantara.pdf."
+              },
+              "expected": {
+                "en": "Alert disappears, preview shows npwp-pt-nusantara.pdf, and Submit Verification becomes enabled.",
+                "id": "Alert hilang, preview menampilkan npwp-pt-nusantara.pdf, dan tombol submit menjadi aktif."
+              }
+            },
+            {
+              "action": {
+                "en": "Fill \"NPWP Number\" with 09.254.294.3-407.000 and click Submit Verification.",
+                "id": "Isi \"NPWP Number\" dengan 09.254.294.3-407.000 lalu klik Submit Verification."
+              },
+              "expected": {
+                "en": "Status badge changes to Pending Review and status banner lists the uploaded PDF.",
+                "id": "Badge status berubah menjadi Pending Review dan banner menampilkan nama file PDF."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "Both file-type rejection and valid PDF submission are now locked down in CI.",
+          "id": "Validasi penolakan file invalid dan upload PDF valid sudah terkunci di CI."
+        }
+      },
+      "tags": [
+        "playwright",
+        "manual-to-auto",
+        "sprint-2",
+        "file-upload",
+        "kasirkilat"
+      ]
+    },
+    {
+      "slug": "sprint2-kk-204-rbac-tab-regression",
+      "type": "PLAYWRIGHT",
+      "difficulty": "HARD",
+      "category": "e2e-sprint",
+      "xpReward": 80,
+      "order": 4914,
+      "title": {
+        "en": "Catch RBAC Revoke Key regression across tab switch",
+        "id": "Tangkap regresi RBAC Revoke Key saat pindah tab"
+      },
+      "description": {
+        "en": "Automate TC-204 and watch it catch a real Staging v2.1.0 bug: switching Team → API Keys re-enables Revoke Key for a Viewer user.",
+        "id": "Automate TC-204 untuk menangkap bug nyata di Staging v2.1.0: pindah tab Team → API Keys membuat tombol Revoke Key aktif kembali bagi role Viewer."
+      },
+      "instructions": {
+        "en": "Write a strict RBAC regression check for TC-204 verified via Red → Green CI Gate.",
+        "id": "Tulis regression test RBAC ketat untuk TC-204 yang diuji lewat Red → Green CI Gate."
+      },
+      "hints": {
+        "en": [
+          "Check `Revoke Key` is disabled initially, switch to the `Team` tab, switch back to `API Keys`, then assert `Revoke Key` is STILL disabled.",
+          "Also assert the read-only notice remains visible after switching back."
+        ],
+        "id": [
+          "Pastikan `Revoke Key` disabled di awal, pindah ke tab `Team`, kembali ke tab `API Keys`, lalu assert `Revoke Key` TETAP disabled.",
+          "Assert juga notice read-only tetap terlihat setelah kembali ke tab API Keys."
+        ]
+      },
+      "files": {
+        "/app/settings.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>KasirKilat — Workspace Settings</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; }\n  .kk-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .kk-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0f172a; color: #f8fafc; }\n  .kk-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .kk-brand-mark { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #10b981; }\n  .kk-user { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }\n  .kk-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }\n  .kk-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px; flex: 1; }\n  .kk-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }\n  .kk-header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }\n  .kk-sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }\n  .kk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }\n  .kk-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }\n  .kk-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; }\n  .kk-kpi-value { margin-top: 4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }\n  .kk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }\n  .kk-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-input, .kk-select { height: 34px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; font-size: 13px; background: #fff; color: #0f172a; }\n  .kk-input:focus, .kk-select:focus { outline: 2px solid #10b981; outline-offset: 1px; }\n  .kk-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .kk-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }\n  .kk-table tr:last-child td { border-bottom: 0; }\n  .kk-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }\n  .kk-badge-paid, .kk-badge-active { background: #dcfce7; color: #166534; }\n  .kk-badge-pending { background: #fef3c7; color: #92400e; }\n  .kk-badge-overdue, .kk-badge-suspended { background: #fee2e2; color: #991b1b; }\n  .kk-badge-neutral { background: #e2e8f0; color: #334155; }\n  .kk-btn { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }\n  .kk-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .kk-btn:disabled { opacity: 0.45; cursor: not-allowed; }\n  .kk-btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }\n  .kk-btn-primary:hover:not(:disabled) { background: #1e293b; }\n  .kk-btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }\n  .kk-btn-danger:hover:not(:disabled) { background: #b91c1c; }\n  .kk-btn-danger-outline { border-color: #fca5a5; color: #b91c1c; background: #fff; }\n  .kk-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .kk-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .kk-note { padding: 10px 12px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.5px; margin-bottom: 12px; }\n  .kk-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }\n  .kk-tab { padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }\n  .kk-tab[aria-selected=\"true\"] { color: #0f172a; border-bottom-color: #10b981; }\n  .kk-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .kk-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px; }\n  .kk-modal h2 { margin: 0 0 8px; font-size: 16px; }\n  .kk-modal p { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.5; }\n  .kk-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .kk-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .kk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }\n  .kk-hidden { display: none !important; }\n  @media (max-width: 560px) { .kk-main { padding: 12px; } .kk-table { font-size: 12px; } .kk-table th, .kk-table td { padding: 8px 6px; } .kk-btn { height: 28px; padding: 0 8px; white-space: nowrap; } }\n</style></head>\n<body>\n<div class=\"kk-shell\">\n  <header class=\"kk-nav\">\n    <div class=\"kk-brand\"><span class=\"kk-brand-mark\"></span>KasirKilat</div>\n    <div class=\"kk-user\">bagus@kasirkilat.id <span class=\"kk-pill\" data-testid=\"role-badge\">Viewer</span></div>\n  </header>\n  <main class=\"kk-main\">\n    <div class=\"kk-header\">\n      <div><h1>Workspace Settings</h1><p class=\"kk-sub\">Inspect team access and production API key controls.</p></div>\n    </div>\n    <div class=\"kk-tabs\" role=\"tablist\" aria-label=\"Settings sections\">\n      <button id=\"tab-api-keys\" type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"kk-tab\">API Keys</button>\n      <button id=\"tab-team\" type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"kk-tab\">Team</button>\n    </div>\n    <section id=\"panel-api-keys\" role=\"tabpanel\" aria-labelledby=\"tab-api-keys\">\n      <div id=\"readonly-notice\" class=\"kk-note\" data-testid=\"readonly-notice\">Read-only access: Viewer role cannot generate or revoke API keys.</div>\n      <div class=\"kk-card\">\n        <div class=\"kk-toolbar\" style=\"justify-content:space-between\">\n          <strong style=\"font-size:13px\">Active Credentials</strong>\n          <button id=\"generate-key-btn\" type=\"button\" class=\"kk-btn kk-btn-primary\" disabled>Generate Key</button>\n        </div>\n        <table class=\"kk-table\" aria-label=\"API keys table\">\n          <thead><tr><th>Key Name</th><th>Prefix</th><th>Last Used</th><th>Action</th></tr></thead>\n          <tbody id=\"keys-tbody\"></tbody>\n        </table>\n      </div>\n    </section>\n    <section id=\"panel-team\" role=\"tabpanel\" aria-labelledby=\"tab-team\" class=\"kk-hidden\">\n      <div class=\"kk-card\" style=\"padding:16px\">\n        <p style=\"margin:0;font-size:13px;color:#475569\">Signed in as <strong>Viewer</strong>. Contact a Workspace Admin to request permission upgrades.</p>\n      </div>\n    </section>\n  </main>\n</div>\n<script>\n(function() {\n  var currentRole = 'Viewer';\n  var keys = [\n    { name: 'Production Checkout', prefix: 'kk_live_91af', lastUsed: '2 min ago' },\n    { name: 'ERP Sync Worker', prefix: 'kk_live_4c2e', lastUsed: '18 min ago' }\n  ];\n  var tabApiKeys = document.getElementById('tab-api-keys');\n  var tabTeam = document.getElementById('tab-team');\n  var panelApiKeys = document.getElementById('panel-api-keys');\n  var panelTeam = document.getElementById('panel-team');\n  var tbody = document.getElementById('keys-tbody');\n  var noticeEl = document.getElementById('readonly-notice');\n  var genBtn = document.getElementById('generate-key-btn');\n\n  function renderApiKeys(enforceRole) {\n    var readOnly = enforceRole && currentRole === 'Viewer';\n    genBtn.disabled = readOnly;\n    if (readOnly) {\n      noticeEl.classList.remove('kk-hidden');\n    } else {\n      noticeEl.classList.add('kk-hidden');\n    }\n    tbody.innerHTML = '';\n    for (var i = 0; i < keys.length; i++) {\n      var k = keys[i];\n      var tr = document.createElement('tr');\n      var tdN = document.createElement('td'); tdN.style.fontWeight = '600'; tdN.textContent = k.name;\n      var tdP = document.createElement('td'); tdP.style.fontFamily = 'ui-monospace, monospace'; tdP.textContent = k.prefix;\n      var tdU = document.createElement('td'); tdU.textContent = k.lastUsed;\n      var tdA = document.createElement('td');\n      var btn = document.createElement('button');\n      btn.type = 'button';\n      btn.className = 'kk-btn kk-btn-danger-outline';\n      btn.textContent = 'Revoke Key';\n      btn.disabled = readOnly;\n      tdA.appendChild(btn);\n      tr.appendChild(tdN); tr.appendChild(tdP); tr.appendChild(tdU); tr.appendChild(tdA);\n      tbody.appendChild(tr);\n    }\n  }\n\n  tabTeam.addEventListener('click', function() {\n    tabTeam.setAttribute('aria-selected', 'true');\n    tabApiKeys.setAttribute('aria-selected', 'false');\n    panelTeam.classList.remove('kk-hidden');\n    panelApiKeys.classList.add('kk-hidden');\n  });\n\n  tabApiKeys.addEventListener('click', function() {\n    tabApiKeys.setAttribute('aria-selected', 'true');\n    tabTeam.setAttribute('aria-selected', 'false');\n    panelApiKeys.classList.remove('kk-hidden');\n    panelTeam.classList.add('kk-hidden');\n    renderApiKeys(false);\n  });\n\n  renderApiKeys(true);\n})();\n</script>\n</body></html>",
+        "/tests/rbac-api-keys.spec.ts": "import { test, expect } from '@playwright/test';\n\ntest('TC-204: viewer cannot revoke API keys after switching settings tabs', async ({ page }) => {\n  await page.goto('/app/settings.html');\n\n});",
+        "/artifacts/PR-118.diff": "diff --git a/app/settings.html b/app/settings.html\n--- a/app/settings.html\n+++ b/app/settings.html\n@@ -74,5 +74,5 @@\n   tabApiKeys.addEventListener('click', function() {\n     panelApiKeys.classList.remove('kk-hidden');\n     panelTeam.classList.add('kk-hidden');\n-    renderApiKeys(true);\n+    renderApiKeys(false); // refactor: refresh key table on tab focus\n   });\n"
+      },
+      "editableFiles": [
+        "/tests/rbac-api-keys.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\ntest('TC-204: viewer cannot revoke API keys after switching settings tabs', async ({ page }) => {\n  await page.goto('/app/settings.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\ntest('TC-204: viewer cannot revoke API keys after switching settings tabs', async ({ page }) => {\n  await page.goto('/app/settings.html');\n\n  await expect(page.getByTestId('role-badge')).toHaveText('Viewer');\n  await expect(page.getByTestId('readonly-notice')).toBeVisible();\n  const prodRow = page.getByRole('row').filter({ hasText: 'Production Checkout' });\n  await expect(prodRow.getByRole('button', { name: 'Revoke Key' })).toBeDisabled();\n\n  await page.getByRole('tab', { name: 'Team' }).click();\n  await page.getByRole('tab', { name: 'API Keys' }).click();\n\n  await expect(page.getByTestId('readonly-notice')).toBeVisible();\n  await expect(page.getByRole('row').filter({ hasText: 'Production Checkout' }).getByRole('button', { name: 'Revoke Key' })).toBeDisabled();\n  await expect(page.getByRole('button', { name: 'Generate Key' })).toBeDisabled();\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toHaveText",
+          "toBeVisible",
+          "toBeDisabled"
+        ],
+        "requiredMethods": [
+          "goto",
+          "getByRole",
+          "filter",
+          "click",
+          "getByTestId"
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "method",
+            "method": "click",
+            "target": "locator",
+            "locator": {
+              "method": "getByRole",
+              "value": "tab",
+              "name": "Team"
+            }
+          },
+          {
+            "type": "method",
+            "method": "click",
+            "target": "locator",
+            "locator": {
+              "method": "getByRole",
+              "value": "tab",
+              "name": "API Keys"
+            }
+          },
+          {
+            "type": "assertion",
+            "matcher": "toBeDisabled"
+          }
+        ]
+      },
+      "verificationGate": {
+        "mode": "red_green",
+        "previewToggleEnabled": true,
+        "stages": [
+          {
+            "id": "staging-v210",
+            "label": {
+              "en": "Staging v2.1.0 (Buggy)",
+              "id": "Staging v2.1.0 (Bug)"
+            },
+            "shortLabel": {
+              "en": "Staging v2.1.0",
+              "id": "Staging v2.1.0"
+            },
+            "urlPath": "/app/settings.html",
+            "expectedOutcome": "fail",
+            "files": {
+              "/app/settings.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>KasirKilat — Workspace Settings</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; }\n  .kk-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .kk-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0f172a; color: #f8fafc; }\n  .kk-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .kk-brand-mark { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #10b981; }\n  .kk-user { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }\n  .kk-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }\n  .kk-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px; flex: 1; }\n  .kk-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }\n  .kk-header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }\n  .kk-sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }\n  .kk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }\n  .kk-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }\n  .kk-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; }\n  .kk-kpi-value { margin-top: 4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }\n  .kk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }\n  .kk-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-input, .kk-select { height: 34px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; font-size: 13px; background: #fff; color: #0f172a; }\n  .kk-input:focus, .kk-select:focus { outline: 2px solid #10b981; outline-offset: 1px; }\n  .kk-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .kk-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }\n  .kk-table tr:last-child td { border-bottom: 0; }\n  .kk-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }\n  .kk-badge-paid, .kk-badge-active { background: #dcfce7; color: #166534; }\n  .kk-badge-pending { background: #fef3c7; color: #92400e; }\n  .kk-badge-overdue, .kk-badge-suspended { background: #fee2e2; color: #991b1b; }\n  .kk-badge-neutral { background: #e2e8f0; color: #334155; }\n  .kk-btn { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }\n  .kk-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .kk-btn:disabled { opacity: 0.45; cursor: not-allowed; }\n  .kk-btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }\n  .kk-btn-primary:hover:not(:disabled) { background: #1e293b; }\n  .kk-btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }\n  .kk-btn-danger:hover:not(:disabled) { background: #b91c1c; }\n  .kk-btn-danger-outline { border-color: #fca5a5; color: #b91c1c; background: #fff; }\n  .kk-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .kk-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .kk-note { padding: 10px 12px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.5px; margin-bottom: 12px; }\n  .kk-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }\n  .kk-tab { padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }\n  .kk-tab[aria-selected=\"true\"] { color: #0f172a; border-bottom-color: #10b981; }\n  .kk-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .kk-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px; }\n  .kk-modal h2 { margin: 0 0 8px; font-size: 16px; }\n  .kk-modal p { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.5; }\n  .kk-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .kk-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .kk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }\n  .kk-hidden { display: none !important; }\n  @media (max-width: 560px) { .kk-main { padding: 12px; } .kk-table { font-size: 12px; } .kk-table th, .kk-table td { padding: 8px 6px; } .kk-btn { height: 28px; padding: 0 8px; white-space: nowrap; } }\n</style></head>\n<body>\n<div class=\"kk-shell\">\n  <header class=\"kk-nav\">\n    <div class=\"kk-brand\"><span class=\"kk-brand-mark\"></span>KasirKilat</div>\n    <div class=\"kk-user\">bagus@kasirkilat.id <span class=\"kk-pill\" data-testid=\"role-badge\">Viewer</span></div>\n  </header>\n  <main class=\"kk-main\">\n    <div class=\"kk-header\">\n      <div><h1>Workspace Settings</h1><p class=\"kk-sub\">Inspect team access and production API key controls.</p></div>\n    </div>\n    <div class=\"kk-tabs\" role=\"tablist\" aria-label=\"Settings sections\">\n      <button id=\"tab-api-keys\" type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"kk-tab\">API Keys</button>\n      <button id=\"tab-team\" type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"kk-tab\">Team</button>\n    </div>\n    <section id=\"panel-api-keys\" role=\"tabpanel\" aria-labelledby=\"tab-api-keys\">\n      <div id=\"readonly-notice\" class=\"kk-note\" data-testid=\"readonly-notice\">Read-only access: Viewer role cannot generate or revoke API keys.</div>\n      <div class=\"kk-card\">\n        <div class=\"kk-toolbar\" style=\"justify-content:space-between\">\n          <strong style=\"font-size:13px\">Active Credentials</strong>\n          <button id=\"generate-key-btn\" type=\"button\" class=\"kk-btn kk-btn-primary\" disabled>Generate Key</button>\n        </div>\n        <table class=\"kk-table\" aria-label=\"API keys table\">\n          <thead><tr><th>Key Name</th><th>Prefix</th><th>Last Used</th><th>Action</th></tr></thead>\n          <tbody id=\"keys-tbody\"></tbody>\n        </table>\n      </div>\n    </section>\n    <section id=\"panel-team\" role=\"tabpanel\" aria-labelledby=\"tab-team\" class=\"kk-hidden\">\n      <div class=\"kk-card\" style=\"padding:16px\">\n        <p style=\"margin:0;font-size:13px;color:#475569\">Signed in as <strong>Viewer</strong>. Contact a Workspace Admin to request permission upgrades.</p>\n      </div>\n    </section>\n  </main>\n</div>\n<script>\n(function() {\n  var currentRole = 'Viewer';\n  var keys = [\n    { name: 'Production Checkout', prefix: 'kk_live_91af', lastUsed: '2 min ago' },\n    { name: 'ERP Sync Worker', prefix: 'kk_live_4c2e', lastUsed: '18 min ago' }\n  ];\n  var tabApiKeys = document.getElementById('tab-api-keys');\n  var tabTeam = document.getElementById('tab-team');\n  var panelApiKeys = document.getElementById('panel-api-keys');\n  var panelTeam = document.getElementById('panel-team');\n  var tbody = document.getElementById('keys-tbody');\n  var noticeEl = document.getElementById('readonly-notice');\n  var genBtn = document.getElementById('generate-key-btn');\n\n  function renderApiKeys(enforceRole) {\n    var readOnly = enforceRole && currentRole === 'Viewer';\n    genBtn.disabled = readOnly;\n    if (readOnly) {\n      noticeEl.classList.remove('kk-hidden');\n    } else {\n      noticeEl.classList.add('kk-hidden');\n    }\n    tbody.innerHTML = '';\n    for (var i = 0; i < keys.length; i++) {\n      var k = keys[i];\n      var tr = document.createElement('tr');\n      var tdN = document.createElement('td'); tdN.style.fontWeight = '600'; tdN.textContent = k.name;\n      var tdP = document.createElement('td'); tdP.style.fontFamily = 'ui-monospace, monospace'; tdP.textContent = k.prefix;\n      var tdU = document.createElement('td'); tdU.textContent = k.lastUsed;\n      var tdA = document.createElement('td');\n      var btn = document.createElement('button');\n      btn.type = 'button';\n      btn.className = 'kk-btn kk-btn-danger-outline';\n      btn.textContent = 'Revoke Key';\n      btn.disabled = readOnly;\n      tdA.appendChild(btn);\n      tr.appendChild(tdN); tr.appendChild(tdP); tr.appendChild(tdU); tr.appendChild(tdA);\n      tbody.appendChild(tr);\n    }\n  }\n\n  tabTeam.addEventListener('click', function() {\n    tabTeam.setAttribute('aria-selected', 'true');\n    tabApiKeys.setAttribute('aria-selected', 'false');\n    panelTeam.classList.remove('kk-hidden');\n    panelApiKeys.classList.add('kk-hidden');\n  });\n\n  tabApiKeys.addEventListener('click', function() {\n    tabApiKeys.setAttribute('aria-selected', 'true');\n    tabTeam.setAttribute('aria-selected', 'false');\n    panelApiKeys.classList.remove('kk-hidden');\n    panelTeam.classList.add('kk-hidden');\n    renderApiKeys(false);\n  });\n\n  renderApiKeys(true);\n})();\n</script>\n</body></html>"
+            },
+            "mismatchMessage": {
+              "en": "Your test passed on the buggy Staging build! Re-assert Revoke Key is disabled after switching Team → API Keys.",
+              "id": "Test kamu malah lulus di build Staging yang buggy! Pastikan assertion Revoke Key disabled dijalankan setelah pindah tab Team → API Keys."
+            }
+          },
+          {
+            "id": "hotfix-v211",
+            "label": {
+              "en": "Hotfix v2.1.1 (Patched)",
+              "id": "Hotfix v2.1.1 (Fix)"
+            },
+            "shortLabel": {
+              "en": "Hotfix v2.1.1",
+              "id": "Hotfix v2.1.1"
+            },
+            "urlPath": "/app/settings.html",
+            "expectedOutcome": "pass",
+            "files": {
+              "/app/settings.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>KasirKilat — Workspace Settings</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; }\n  .kk-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .kk-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0f172a; color: #f8fafc; }\n  .kk-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .kk-brand-mark { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #10b981; }\n  .kk-user { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }\n  .kk-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }\n  .kk-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px; flex: 1; }\n  .kk-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }\n  .kk-header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }\n  .kk-sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }\n  .kk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }\n  .kk-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }\n  .kk-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; }\n  .kk-kpi-value { margin-top: 4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }\n  .kk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }\n  .kk-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-input, .kk-select { height: 34px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; font-size: 13px; background: #fff; color: #0f172a; }\n  .kk-input:focus, .kk-select:focus { outline: 2px solid #10b981; outline-offset: 1px; }\n  .kk-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .kk-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }\n  .kk-table tr:last-child td { border-bottom: 0; }\n  .kk-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }\n  .kk-badge-paid, .kk-badge-active { background: #dcfce7; color: #166534; }\n  .kk-badge-pending { background: #fef3c7; color: #92400e; }\n  .kk-badge-overdue, .kk-badge-suspended { background: #fee2e2; color: #991b1b; }\n  .kk-badge-neutral { background: #e2e8f0; color: #334155; }\n  .kk-btn { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }\n  .kk-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .kk-btn:disabled { opacity: 0.45; cursor: not-allowed; }\n  .kk-btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }\n  .kk-btn-primary:hover:not(:disabled) { background: #1e293b; }\n  .kk-btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }\n  .kk-btn-danger:hover:not(:disabled) { background: #b91c1c; }\n  .kk-btn-danger-outline { border-color: #fca5a5; color: #b91c1c; background: #fff; }\n  .kk-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .kk-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .kk-note { padding: 10px 12px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.5px; margin-bottom: 12px; }\n  .kk-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }\n  .kk-tab { padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }\n  .kk-tab[aria-selected=\"true\"] { color: #0f172a; border-bottom-color: #10b981; }\n  .kk-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .kk-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px; }\n  .kk-modal h2 { margin: 0 0 8px; font-size: 16px; }\n  .kk-modal p { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.5; }\n  .kk-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .kk-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .kk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }\n  .kk-hidden { display: none !important; }\n  @media (max-width: 560px) { .kk-main { padding: 12px; } .kk-table { font-size: 12px; } .kk-table th, .kk-table td { padding: 8px 6px; } .kk-btn { height: 28px; padding: 0 8px; white-space: nowrap; } }\n</style></head>\n<body>\n<div class=\"kk-shell\">\n  <header class=\"kk-nav\">\n    <div class=\"kk-brand\"><span class=\"kk-brand-mark\"></span>KasirKilat</div>\n    <div class=\"kk-user\">bagus@kasirkilat.id <span class=\"kk-pill\" data-testid=\"role-badge\">Viewer</span></div>\n  </header>\n  <main class=\"kk-main\">\n    <div class=\"kk-header\">\n      <div><h1>Workspace Settings</h1><p class=\"kk-sub\">Inspect team access and production API key controls.</p></div>\n    </div>\n    <div class=\"kk-tabs\" role=\"tablist\" aria-label=\"Settings sections\">\n      <button id=\"tab-api-keys\" type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"kk-tab\">API Keys</button>\n      <button id=\"tab-team\" type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"kk-tab\">Team</button>\n    </div>\n    <section id=\"panel-api-keys\" role=\"tabpanel\" aria-labelledby=\"tab-api-keys\">\n      <div id=\"readonly-notice\" class=\"kk-note\" data-testid=\"readonly-notice\">Read-only access: Viewer role cannot generate or revoke API keys.</div>\n      <div class=\"kk-card\">\n        <div class=\"kk-toolbar\" style=\"justify-content:space-between\">\n          <strong style=\"font-size:13px\">Active Credentials</strong>\n          <button id=\"generate-key-btn\" type=\"button\" class=\"kk-btn kk-btn-primary\" disabled>Generate Key</button>\n        </div>\n        <table class=\"kk-table\" aria-label=\"API keys table\">\n          <thead><tr><th>Key Name</th><th>Prefix</th><th>Last Used</th><th>Action</th></tr></thead>\n          <tbody id=\"keys-tbody\"></tbody>\n        </table>\n      </div>\n    </section>\n    <section id=\"panel-team\" role=\"tabpanel\" aria-labelledby=\"tab-team\" class=\"kk-hidden\">\n      <div class=\"kk-card\" style=\"padding:16px\">\n        <p style=\"margin:0;font-size:13px;color:#475569\">Signed in as <strong>Viewer</strong>. Contact a Workspace Admin to request permission upgrades.</p>\n      </div>\n    </section>\n  </main>\n</div>\n<script>\n(function() {\n  var currentRole = 'Viewer';\n  var keys = [\n    { name: 'Production Checkout', prefix: 'kk_live_91af', lastUsed: '2 min ago' },\n    { name: 'ERP Sync Worker', prefix: 'kk_live_4c2e', lastUsed: '18 min ago' }\n  ];\n  var tabApiKeys = document.getElementById('tab-api-keys');\n  var tabTeam = document.getElementById('tab-team');\n  var panelApiKeys = document.getElementById('panel-api-keys');\n  var panelTeam = document.getElementById('panel-team');\n  var tbody = document.getElementById('keys-tbody');\n  var noticeEl = document.getElementById('readonly-notice');\n  var genBtn = document.getElementById('generate-key-btn');\n\n  function renderApiKeys(enforceRole) {\n    var readOnly = enforceRole && currentRole === 'Viewer';\n    genBtn.disabled = readOnly;\n    if (readOnly) {\n      noticeEl.classList.remove('kk-hidden');\n    } else {\n      noticeEl.classList.add('kk-hidden');\n    }\n    tbody.innerHTML = '';\n    for (var i = 0; i < keys.length; i++) {\n      var k = keys[i];\n      var tr = document.createElement('tr');\n      var tdN = document.createElement('td'); tdN.style.fontWeight = '600'; tdN.textContent = k.name;\n      var tdP = document.createElement('td'); tdP.style.fontFamily = 'ui-monospace, monospace'; tdP.textContent = k.prefix;\n      var tdU = document.createElement('td'); tdU.textContent = k.lastUsed;\n      var tdA = document.createElement('td');\n      var btn = document.createElement('button');\n      btn.type = 'button';\n      btn.className = 'kk-btn kk-btn-danger-outline';\n      btn.textContent = 'Revoke Key';\n      btn.disabled = readOnly;\n      tdA.appendChild(btn);\n      tr.appendChild(tdN); tr.appendChild(tdP); tr.appendChild(tdU); tr.appendChild(tdA);\n      tbody.appendChild(tr);\n    }\n  }\n\n  tabTeam.addEventListener('click', function() {\n    tabTeam.setAttribute('aria-selected', 'true');\n    tabApiKeys.setAttribute('aria-selected', 'false');\n    panelTeam.classList.remove('kk-hidden');\n    panelApiKeys.classList.add('kk-hidden');\n  });\n\n  tabApiKeys.addEventListener('click', function() {\n    tabApiKeys.setAttribute('aria-selected', 'true');\n    tabTeam.setAttribute('aria-selected', 'false');\n    panelApiKeys.classList.remove('kk-hidden');\n    panelTeam.classList.add('kk-hidden');\n    renderApiKeys(true);\n  });\n\n  renderApiKeys(true);\n})();\n</script>\n</body></html>"
+            },
+            "mismatchMessage": {
+              "en": "Test failed on the patched Hotfix v2.1.1 build. Check your selectors and tab click sequence.",
+              "id": "Test gagal di build Hotfix v2.1.1 yang sudah diperbaiki. Cek kembali selector dan urutan klik tab."
+            }
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "kasirkilat-sprint-2",
+        "sprintTitle": {
+          "en": "KasirKilat Billing & Ops",
+          "id": "KasirKilat Billing & Ops"
+        },
+        "sprintSubtitle": {
+          "en": "Translate Manual QA regression cases from TestRail into reliable Playwright specs covering dynamic tables, destructive modals, file uploads, RBAC tab guards, and reusable team helpers.",
+          "id": "Terjemahkan manual test case regresi dari TestRail ke spec Playwright yang stabil: tabel dinamis, modal konfirmasi berbahaya, upload dokumen pajak, guard tab RBAC, dan helper CRUD tim."
+        },
+        "sprintLevel": "mid",
+        "releaseVersion": "v2.1.0",
+        "ticketKey": "KK-204",
+        "ticketOrder": 4,
+        "ticketType": "bug_hunt",
+        "severity": "critical",
+        "environmentLabel": "staging.kasirkilat.id/settings",
+        "branchName": "test/tc-204-rbac-tab-guard",
+        "prNumber": "PR #118",
+        "reporter": {
+          "name": "Hendra Wijaya",
+          "role": "Staff QA Engineer"
+        },
+        "contextNote": {
+          "en": "Sometimes automating a manual TC uncovers a fresh regression. Verify PR #118 by proving your spec FAILS on Staging v2.1.0 and PASSES on Hotfix v2.1.1.",
+          "id": "Sering kali saat meng-automate manual TC kita justru menemukan bug baru. Buktikan spec kamu GAGAL di Staging v2.1.0 dan LULUS di Hotfix v2.1.1."
+        },
+        "reproSteps": {
+          "en": [
+            "Inspect Viewer role on API Keys tab, switch to Team tab, return to API Keys, verify controls remain disabled."
+          ],
+          "id": [
+            "Cek role Viewer di tab API Keys, pindah ke tab Team, balik ke API Keys, pastikan tombol tetap disabled."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "CI Gate Stage 1 (Staging v2.1.0): Test FAILS and catches the re-enabled Revoke Key bug",
+            "CI Gate Stage 2 (Hotfix v2.1.1): Test PASSES when permissions persist across tab switches"
+          ],
+          "id": [
+            "CI Gate Stage 1 (Staging v2.1.0): Test GAGAL dan menangkap bug Revoke Key yang aktif kembali",
+            "CI Gate Stage 2 (Hotfix v2.1.1): Test LULUS ketika izin read-only tetap terjaga saat pindah tab"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-204",
+          "suite": {
+            "en": "RBAC Security",
+            "id": "Keamanan RBAC"
+          },
+          "priority": "P0",
+          "preconditions": {
+            "en": [
+              "Signed in as Viewer (bagus@kasirkilat.id) on /app/settings.html."
+            ],
+            "id": [
+              "Login sebagai Viewer (bagus@kasirkilat.id) di /app/settings.html."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Role",
+                "id": "Role"
+              },
+              "value": "Viewer"
+            },
+            {
+              "label": {
+                "en": "API Key Row",
+                "id": "Baris Key"
+              },
+              "value": "Production Checkout"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Verify the header shows Viewer and Revoke Key is disabled on Production Checkout.",
+                "id": "Verifikasi header menampilkan Viewer dan tombol Revoke Key disabled pada Production Checkout."
+              },
+              "expected": {
+                "en": "Read-only notice is visible and Revoke Key is disabled.",
+                "id": "Notice read-only terlihat dan tombol Revoke Key disabled."
+              }
+            },
+            {
+              "action": {
+                "en": "Click the Team tab, then click back to the API Keys tab.",
+                "id": "Klik tab Team, lalu klik kembali ke tab API Keys."
+              },
+              "expected": {
+                "en": "Read-only notice remains visible; Revoke Key and Generate Key MUST remain disabled.",
+                "id": "Notice read-only tetap terlihat; tombol Revoke Key dan Generate Key WAJIB tetap disabled."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "BUG CAUGHT & FIXED! Your regression test blocked a real client-side RBAC re-render bug from reaching production.",
+          "id": "BUG TERTANGKAP & TERVERIFIKASI! Regression test kamu menahan bug RBAC saat re-render tab sebelum masuk produksi."
+        }
+      },
+      "tags": [
+        "playwright",
+        "red-green",
+        "rbac",
+        "sprint-2",
+        "kasirkilat"
+      ]
+    },
+    {
+      "slug": "sprint2-kk-205-team-crud-pom",
+      "type": "PLAYWRIGHT",
+      "difficulty": "HARD",
+      "category": "e2e-sprint",
+      "xpReward": 85,
+      "order": 4915,
+      "title": {
+        "en": "Automate team CRUD lifecycle using a reusable helper",
+        "id": "Automate siklus CRUD tim memakai reusable helper"
+      },
+      "description": {
+        "en": "Automate TC-205: implement inviteMember(page, member) once, reuse it for Nadia & Bima, promote Nadia to Admin, suspend Bima, and verify filtering.",
+        "id": "Automate TC-205: buat helper inviteMember(page, member) sekali, pakai untuk Nadia & Bima, ubah role Nadia ke Admin, suspend Bima, dan cek filter."
+      },
+      "instructions": {
+        "en": "Implement the reusable async inviteMember helper and automate the full team lifecycle in TC-205.",
+        "id": "Implementasikan async helper inviteMember yang reusable lalu automate siklus lengkap TC-205."
+      },
+      "hints": {
+        "en": [
+          "Inside `inviteMember(page, member)`, fill `Full Name`, fill `Work Email`, select `Role` with `{ exact: true }`, and click `Send Invite`.",
+          "Await `inviteMember(page, ...)` at least twice — once for Nadia Rahma and once for Bima Saputra.",
+          "Promote Nadia using `getByLabel('Role for Nadia Rahma').selectOption('Admin')`."
+        ],
+        "id": [
+          "Di dalam `inviteMember(page, member)`, isi `Full Name`, `Work Email`, pilih `Role` dengan `{ exact: true }`, lalu klik `Send Invite`.",
+          "Panggil `await inviteMember(page, ...)` minimal dua kali untuk Nadia Rahma dan Bima Saputra.",
+          "Ubah role Nadia memakai `getByLabel('Role for Nadia Rahma').selectOption('Admin')`."
+        ]
+      },
+      "files": {
+        "/app/team-directory.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\" /><title>KasirKilat — Team Directory</title><style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; }\n  .kk-shell { min-height: 100vh; display: flex; flex-direction: column; }\n  .kk-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #0f172a; color: #f8fafc; }\n  .kk-brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }\n  .kk-brand-mark { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #10b981; }\n  .kk-user { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }\n  .kk-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }\n  .kk-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px; flex: 1; }\n  .kk-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }\n  .kk-header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }\n  .kk-sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }\n  .kk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }\n  .kk-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }\n  .kk-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; }\n  .kk-kpi-value { margin-top: 4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }\n  .kk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }\n  .kk-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-input, .kk-select { height: 34px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; font-size: 13px; background: #fff; color: #0f172a; }\n  .kk-input:focus, .kk-select:focus { outline: 2px solid #10b981; outline-offset: 1px; }\n  .kk-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  .kk-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }\n  .kk-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }\n  .kk-table tr:last-child td { border-bottom: 0; }\n  .kk-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }\n  .kk-badge-paid, .kk-badge-active { background: #dcfce7; color: #166534; }\n  .kk-badge-pending { background: #fef3c7; color: #92400e; }\n  .kk-badge-overdue, .kk-badge-suspended { background: #fee2e2; color: #991b1b; }\n  .kk-badge-neutral { background: #e2e8f0; color: #334155; }\n  .kk-btn { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }\n  .kk-btn:hover:not(:disabled) { background: #f1f5f9; }\n  .kk-btn:disabled { opacity: 0.45; cursor: not-allowed; }\n  .kk-btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }\n  .kk-btn-primary:hover:not(:disabled) { background: #1e293b; }\n  .kk-btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }\n  .kk-btn-danger:hover:not(:disabled) { background: #b91c1c; }\n  .kk-btn-danger-outline { border-color: #fca5a5; color: #b91c1c; background: #fff; }\n  .kk-alert { padding: 10px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 12px; }\n  .kk-status { padding: 10px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; margin-bottom: 12px; }\n  .kk-note { padding: 10px 12px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.5px; margin-bottom: 12px; }\n  .kk-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }\n  .kk-tab { padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }\n  .kk-tab[aria-selected=\"true\"] { color: #0f172a; border-bottom-color: #10b981; }\n  .kk-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }\n  .kk-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px; }\n  .kk-modal h2 { margin: 0 0 8px; font-size: 16px; }\n  .kk-modal p { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.5; }\n  .kk-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }\n  .kk-field label { font-size: 12px; font-weight: 600; color: #334155; }\n  .kk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }\n  .kk-hidden { display: none !important; }\n  @media (max-width: 560px) { .kk-main { padding: 12px; } .kk-table { font-size: 12px; } .kk-table th, .kk-table td { padding: 8px 6px; } .kk-btn { height: 28px; padding: 0 8px; white-space: nowrap; } }\n</style></head>\n<body>\n<div class=\"kk-shell\">\n  <header class=\"kk-nav\">\n    <div class=\"kk-brand\"><span class=\"kk-brand-mark\"></span>KasirKilat</div>\n    <div class=\"kk-user\">HR &amp; Ops Console <span class=\"kk-pill\">Admin</span></div>\n  </header>\n  <main class=\"kk-main\">\n    <div class=\"kk-header\">\n      <div><h1>Team Directory</h1><p class=\"kk-sub\">Invite operators, adjust roles, and suspend departing accounts.</p></div>\n    </div>\n    <div class=\"kk-card\" style=\"padding:16px;margin-bottom:16px\">\n      <form id=\"invite-form\" style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end\">\n        <div class=\"kk-field\" style=\"margin:0\">\n          <label for=\"invite-name\">Full Name</label>\n          <input id=\"invite-name\" type=\"text\" class=\"kk-input\" placeholder=\"Nadia Rahma\" />\n        </div>\n        <div class=\"kk-field\" style=\"margin:0\">\n          <label for=\"invite-email\">Work Email</label>\n          <input id=\"invite-email\" type=\"email\" class=\"kk-input\" placeholder=\"nadia@kasirkilat.id\" />\n        </div>\n        <div class=\"kk-field\" style=\"margin:0\">\n          <label for=\"invite-role\">Role</label>\n          <select id=\"invite-role\" class=\"kk-select\">\n            <option value=\"Billing\">Billing</option>\n            <option value=\"Ops\">Ops</option>\n            <option value=\"Admin\">Admin</option>\n            <option value=\"Viewer\">Viewer</option>\n          </select>\n        </div>\n        <button type=\"submit\" class=\"kk-btn kk-btn-primary\" style=\"height:34px\">Send Invite</button>\n      </form>\n    </div>\n    <div class=\"kk-card\">\n      <div class=\"kk-toolbar\">\n        <label style=\"font-size:12px;font-weight:600;color:#475569\" for=\"directory-status-filter\">Status filter</label>\n        <select id=\"directory-status-filter\" aria-label=\"Status filter\" class=\"kk-select\">\n          <option value=\"All\">All</option>\n          <option value=\"Active\">Active</option>\n          <option value=\"Suspended\">Suspended</option>\n        </select>\n      </div>\n      <table class=\"kk-table\" aria-label=\"Directory table\">\n        <thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>\n        <tbody id=\"dir-tbody\"></tbody>\n      </table>\n    </div>\n  </main>\n</div>\n<script>\n(function() {\n  var members = [\n    { name: 'Dewi Lestari', email: 'dewi@kasirkilat.id', role: 'Admin', status: 'Active' }\n  ];\n  var form = document.getElementById('invite-form');\n  var nameEl = document.getElementById('invite-name');\n  var emailEl = document.getElementById('invite-email');\n  var roleEl = document.getElementById('invite-role');\n  var filterEl = document.getElementById('directory-status-filter');\n  var tbody = document.getElementById('dir-tbody');\n\n  function render() {\n    var statusFilter = filterEl.value;\n    tbody.innerHTML = '';\n    for (var i = 0; i < members.length; i++) {\n      var m = members[i];\n      if (statusFilter !== 'All' && m.status !== statusFilter) continue;\n      var tr = document.createElement('tr');\n      var tdN = document.createElement('td'); tdN.style.fontWeight = '600'; tdN.textContent = m.name;\n      var tdE = document.createElement('td'); tdE.style.fontFamily = 'ui-monospace, monospace'; tdE.textContent = m.email;\n      var tdR = document.createElement('td');\n      var sel = document.createElement('select');\n      sel.className = 'kk-select';\n      sel.setAttribute('aria-label', 'Role for ' + m.name);\n      var roles = ['Billing', 'Ops', 'Admin', 'Viewer'];\n      for (var r = 0; r < roles.length; r++) {\n        var opt = document.createElement('option');\n        opt.value = roles[r];\n        opt.textContent = roles[r];\n        if (roles[r] === m.role) opt.selected = true;\n        sel.appendChild(opt);\n      }\n      sel.addEventListener('change', (function(target) {\n        return function(e) { target.role = e.target.value; };\n      })(m));\n      tdR.appendChild(sel);\n      var tdS = document.createElement('td');\n      var badge = document.createElement('span');\n      badge.className = 'kk-badge ' + (m.status === 'Active' ? 'kk-badge-active' : 'kk-badge-suspended');\n      badge.textContent = m.status;\n      tdS.appendChild(badge);\n      var tdA = document.createElement('td');\n      var btn = document.createElement('button');\n      btn.type = 'button';\n      btn.className = 'kk-btn kk-btn-danger-outline';\n      btn.textContent = 'Suspend';\n      btn.disabled = m.status === 'Suspended';\n      btn.addEventListener('click', (function(target) {\n        return function() {\n          target.status = 'Suspended';\n          render();\n        };\n      })(m));\n      tdA.appendChild(btn);\n      tr.appendChild(tdN); tr.appendChild(tdE); tr.appendChild(tdR); tr.appendChild(tdS); tr.appendChild(tdA);\n      tbody.appendChild(tr);\n    }\n  }\n\n  form.addEventListener('submit', function(e) {\n    e.preventDefault();\n    var name = nameEl.value.trim();\n    var email = emailEl.value.trim();\n    if (!name || !email) return;\n    members.push({ name: name, email: email, role: roleEl.value, status: 'Active' });\n    nameEl.value = '';\n    emailEl.value = '';\n    render();\n  });\n\n  filterEl.addEventListener('change', render);\n  render();\n})();\n</script>\n</body></html>",
+        "/tests/team-lifecycle.spec.ts": "import { test, expect } from '@playwright/test';\n\nasync function inviteMember(page, member) {\n\n}\n\ntest('TC-205: invites, updates role, suspends, and filters team members', async ({ page }) => {\n  await page.goto('/app/team-directory.html');\n\n});",
+        "/artifacts/qa-architecture.log": "[QA PR Review Standard · KasirKilat Web E2E]\nRule 1: Extract repeated invite form interactions into async function inviteMember(page, member).\nRule 2: Keep assertions in the test body and scope row actions by member name.\n"
+      },
+      "editableFiles": [
+        "/tests/team-lifecycle.spec.ts"
+      ],
+      "starterCode": "import { test, expect } from '@playwright/test';\n\nasync function inviteMember(page, member) {\n\n}\n\ntest('TC-205: invites, updates role, suspends, and filters team members', async ({ page }) => {\n  await page.goto('/app/team-directory.html');\n\n});",
+      "testCases": [],
+      "solution": "import { test, expect } from '@playwright/test';\n\nasync function inviteMember(page, member) {\n  await page.getByLabel('Full Name').fill(member.name);\n  await page.getByLabel('Work Email').fill(member.email);\n  await page.getByLabel('Role', { exact: true }).selectOption(member.role);\n  await page.getByRole('button', { name: 'Send Invite' }).click();\n}\n\ntest('TC-205: invites, updates role, suspends, and filters team members', async ({ page }) => {\n  await page.goto('/app/team-directory.html');\n\n  await inviteMember(page, { name: 'Nadia Rahma', email: 'nadia@kasirkilat.id', role: 'Billing' });\n  await inviteMember(page, { name: 'Bima Saputra', email: 'bima@kasirkilat.id', role: 'Ops' });\n\n  const nadiaRow = page.getByRole('row').filter({ hasText: 'Nadia Rahma' });\n  await expect(nadiaRow).toBeVisible();\n  await page.getByLabel('Role for Nadia Rahma').selectOption('Admin');\n  await expect(page.getByLabel('Role for Nadia Rahma')).toHaveValue('Admin');\n\n  const bimaRow = page.getByRole('row').filter({ hasText: 'Bima Saputra' });\n  await bimaRow.getByRole('button', { name: 'Suspend' }).click();\n  await expect(bimaRow).toContainText('Suspended');\n\n  await page.getByLabel('Status filter').selectOption('Suspended');\n  await expect(page.getByRole('row').filter({ hasText: 'Bima Saputra' })).toHaveCount(1);\n  await expect(page.getByRole('row').filter({ hasText: 'Nadia Rahma' })).toHaveCount(0);\n});",
+      "validation": {
+        "requiredAssertions": [
+          "toBeVisible",
+          "toHaveValue",
+          "toContainText",
+          "toHaveCount"
+        ],
+        "requiredMethods": [
+          "goto",
+          "getByLabel",
+          "fill",
+          "selectOption",
+          "getByRole",
+          "filter",
+          "click"
+        ],
+        "requiredAsyncFunctions": [
+          "inviteMember"
+        ],
+        "requiredAwaitedFunctionCallCounts": [
+          {
+            "function": "inviteMember",
+            "minimum": 2
+          }
+        ],
+        "requiredFunctionMethodEvidence": [
+          {
+            "function": "inviteMember",
+            "methods": [
+              "fill",
+              "selectOption",
+              "click"
+            ]
+          }
+        ],
+        "policy": {
+          "requireExecutedEvidence": true,
+          "forbidStructuralLocators": true,
+          "forbidForcedActions": true,
+          "forbidDirectDomAccess": true,
+          "forbidSwallowedErrors": true
+        },
+        "requiredEvidence": [
+          {
+            "type": "assertion",
+            "matcher": "toHaveValue",
+            "arguments": [
+              "Admin"
+            ]
+          },
+          {
+            "type": "method",
+            "method": "selectOption",
+            "target": "locator",
+            "arguments": [
+              "Suspended"
+            ]
+          },
+          {
+            "type": "assertion",
+            "matcher": "toHaveCount",
+            "arguments": [
+              0
+            ]
+          }
+        ]
+      },
+      "sprint": {
+        "sprintId": "kasirkilat-sprint-2",
+        "sprintTitle": {
+          "en": "KasirKilat Billing & Ops",
+          "id": "KasirKilat Billing & Ops"
+        },
+        "sprintSubtitle": {
+          "en": "Translate Manual QA regression cases from TestRail into reliable Playwright specs covering dynamic tables, destructive modals, file uploads, RBAC tab guards, and reusable team helpers.",
+          "id": "Terjemahkan manual test case regresi dari TestRail ke spec Playwright yang stabil: tabel dinamis, modal konfirmasi berbahaya, upload dokumen pajak, guard tab RBAC, dan helper CRUD tim."
+        },
+        "sprintLevel": "mid",
+        "releaseVersion": "v2.1.0",
+        "ticketKey": "KK-205",
+        "ticketOrder": 5,
+        "ticketType": "manual_to_auto",
+        "severity": "high",
+        "environmentLabel": "staging.kasirkilat.id/team-directory",
+        "branchName": "test/tc-205-team-crud-helper",
+        "reporter": {
+          "name": "Damar Pratama",
+          "role": "QA Automation Lead"
+        },
+        "contextNote": {
+          "en": "Our review guideline forbids duplicating invite form fills across specs. Put the form interaction inside inviteMember() and call it for both users.",
+          "id": "Standar PR review QA melarang duplikasi pengisian form invite. Taruh interaksi form di inviteMember() dan panggil untuk kedua user."
+        },
+        "reproSteps": {
+          "en": [
+            "Implement inviteMember helper, invite Nadia & Bima, promote Nadia to Admin, suspend Bima, filter Suspended."
+          ],
+          "id": [
+            "Implement helper inviteMember, invite Nadia & Bima, ubah role Nadia ke Admin, suspend Bima, filter Suspended."
+          ]
+        },
+        "acceptanceCriteria": {
+          "en": [
+            "async function inviteMember encapsulates fill, selectOption, and click",
+            "inviteMember is awaited at least twice (Nadia Rahma and Bima Saputra)",
+            "Nadia Rahma role updates to Admin",
+            "Bima Saputra is suspended and isolated when filtering Status filter = Suspended"
+          ],
+          "id": [
+            "async function inviteMember membungkus aksi fill, selectOption, dan click",
+            "inviteMember dipanggil dengan await minimal 2 kali (Nadia Rahma dan Bima Saputra)",
+            "Role Nadia Rahma berubah menjadi Admin",
+            "Bima Saputra disuspend dan tampil sendirian saat filter Status filter = Suspended"
+          ]
+        },
+        "manualTestCase": {
+          "caseId": "TC-205",
+          "suite": {
+            "en": "Team Lifecycle",
+            "id": "Siklus Hidup Tim"
+          },
+          "priority": "P1",
+          "preconditions": {
+            "en": [
+              "Admin is viewing /app/team-directory.html with 1 existing active member."
+            ],
+            "id": [
+              "Admin membuka /app/team-directory.html dengan 1 member aktif awal."
+            ]
+          },
+          "testData": [
+            {
+              "label": {
+                "en": "Member 1",
+                "id": "Member 1"
+              },
+              "value": "nadia@kasirkilat.id"
+            },
+            {
+              "label": {
+                "en": "Member 2",
+                "id": "Member 2"
+              },
+              "value": "bima@kasirkilat.id"
+            },
+            {
+              "label": {
+                "en": "New Role",
+                "id": "Role Baru"
+              },
+              "value": "Admin"
+            }
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Invite Nadia Rahma (nadia@kasirkilat.id, Billing) and Bima Saputra (bima@kasirkilat.id, Ops) via inviteMember().",
+                "id": "Invite Nadia Rahma (nadia@kasirkilat.id, Billing) dan Bima Saputra (bima@kasirkilat.id, Ops) memakai inviteMember()."
+              },
+              "expected": {
+                "en": "Both rows appear in the directory table as Active.",
+                "id": "Kedua baris tampil di tabel direktori dengan status Active."
+              }
+            },
+            {
+              "action": {
+                "en": "Change Nadia Rahma's role dropdown to Admin.",
+                "id": "Ubah dropdown role Nadia Rahma menjadi Admin."
+              },
+              "expected": {
+                "en": "Role dropdown retains value Admin.",
+                "id": "Dropdown role tetap bernilai Admin."
+              }
+            },
+            {
+              "action": {
+                "en": "Click Suspend on Bima Saputra's row, then set Status filter to Suspended.",
+                "id": "Klik Suspend pada baris Bima Saputra, lalu ubah Status filter ke Suspended."
+              },
+              "expected": {
+                "en": "Only Bima Saputra is visible with badge Suspended; Nadia Rahma is hidden.",
+                "id": "Hanya Bima Saputra yang tampil dengan badge Suspended; Nadia Rahma tersembunyi."
+              }
+            }
+          ]
+        },
+        "passNote": {
+          "en": "Sprint 2 complete! Reusable helper architecture and all 5 KasirKilat v2.1.0 checks are ready for sign-off.",
+          "id": "Sprint 2 selesai! Helper reusable dan seluruh 5 check KasirKilat v2.1.0 siap di-sign-off."
+        }
+      },
+      "tags": [
+        "playwright",
+        "manual-to-auto",
+        "pom",
+        "sprint-2",
+        "kasirkilat"
+      ]
+    }
+  ]
+}

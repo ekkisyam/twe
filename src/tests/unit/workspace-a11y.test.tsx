@@ -34,7 +34,11 @@ const mockExecution: ChallengeExecution = {
   handleSelectFile: mock(),
   handleCloseFile: mock(),
   handlePreviewValidation: mock(),
+  handleInspectElementClick: mock(),
+  handleRevealNextHint: mock(),
+  handleApplySolution: mock(),
   hintMutation: { isPending: false, mutate: mock() },
+  solutionMutation: { isPending: false, mutate: mock() },
 };
 
 const selectorChallenge = createChallenge({
@@ -235,10 +239,14 @@ describe('Issue #268: Practice workspace a11y, landmarks, and Learn previews', (
       zoom: 100,
       setZoom: mock(),
       hoveredElement: null,
+      hoveredInspector: null,
       viewMode: 'preview',
       setViewMode: mock(),
       isFullscreen: false,
       setIsFullscreen: mock(),
+      pickLocatorActive: false,
+      handleTogglePickLocator: mock(),
+      handleReload: mock(),
       handleZoomIn: mock(),
       handleZoomOut: mock(),
     });
@@ -433,6 +441,12 @@ describe('Issue #268: Practice workspace a11y, landmarks, and Learn previews', (
 
       const header = screen.getByTestId('preview-header');
       expect(header.className).toContain('flex-wrap');
+      expect(screen.getByTestId('preview-url-bar').textContent).toBe(
+        'target-website.com/preview',
+      );
+      expect(screen.getByLabelText('Visual Preview').className).not.toContain(
+        'bg-primary',
+      );
 
       const inspectBadge = screen.getByTestId('preview-inspect-badge');
       expect(inspectBadge.textContent).toContain('Inspect Active');

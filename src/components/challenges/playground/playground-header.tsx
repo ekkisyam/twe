@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Play,
@@ -31,7 +32,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { omitUndefined } from '@/lib/omit-undefined';
+import { getGuestCompletedSprintSlugs } from '@/lib/sprint-progress';
 import { localeParams, localeSlugParams, LocaleRoutes } from '@/lib/navigation';
+import { SprintTicketSwitcher } from '../sprint/sprint-ticket-switcher';
 import type { Challenge } from './types';
 
 interface PlaygroundHeaderProps {
@@ -68,48 +72,88 @@ export function PlaygroundHeader({
   setRevealedHintsCount,
 }: PlaygroundHeaderProps) {
   const { t } = useTranslation(['challenges', 'common']);
+  const [guestCompletedSlugs, setGuestCompletedSlugs] = useState<string[]>([]);
+
+  useEffect(() => {
+    setGuestCompletedSlugs(getGuestCompletedSprintSlugs());
+  }, [challenge.slug, hasPassed]);
+
+  const sprint = challenge.sprint;
+  const backLabel = sprint
+    ? t('challenges:sprint.workstation.backToRelease', 'Release {{version}}', {
+        version: sprint.releaseVersion,
+      })
+    : t('common:actions.backToChallenges');
 
   return (
-    <div className="workspace-panel border-b border-workspace-border px-3 md:px-4 py-2 md:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
-      <div className="flex items-center gap-2 md:gap-4 min-w-0 flex-1">
+    <div className="workspace-panel border-b border-workspace-border px-3 md:px-4 py-2 md:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 min-w-0">
+      <div className="flex items-center gap-2 md:gap-3.5 min-w-0 flex-1">
         <Link
           to={LocaleRoutes.practice}
           params={localeParams(locale)}
-          aria-label={t('common:actions.backToChallenges')}
-          title={t('common:actions.backToChallenges')}
+          {...(sprint ? { search: { sprint: sprint.sprintId } } : {})}
+          aria-label={backLabel}
+          title={backLabel}
           className="inline-flex shrink-0 items-center gap-1 rounded-md p-1.5 text-workspace-muted transition-colors hover:bg-workspace-elevated hover:text-workspace-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden text-xs font-medium md:inline">
-            {t('common:actions.backToChallenges')}
+          <span className="hidden text-xs font-medium md:inline whitespace-nowrap">
+            {backLabel}
           </span>
         </Link>
+        {sprint && (
+          <div className="hidden h-4 w-px bg-workspace-border md:block" aria-hidden="true" />
+        )}
         <div className="min-w-0">
-          <h1 className="font-bold text-base md:text-xl tracking-tight text-workspace-text truncate">
-            {challenge.title}
-          </h1>
-          <div className="flex items-center gap-1.5 md:gap-2 text-[10px] md:text-xs text-workspace-muted mt-0.5 md:mt-1 flex-wrap">
-            <Badge
-              variant="secondary"
-              className="font-bold border border-workspace-border bg-workspace-elevated text-workspace-text"
-            >
-              {t(`challenges:difficulty.${challenge.difficulty.toUpperCase()}`)}
-            </Badge>
-            <Badge
-              variant="outline"
-              className="font-bold border-workspace-border bg-workspace-background text-workspace-text"
-            >
-              {t(
-                `challenges:types.${challenge.type?.toLowerCase() || 'unknown'}`,
-              )}
-            </Badge>
-            <span className="text-[var(--brand-orange-text)] flex items-center gap-1 font-bold">
-              <Zap className="h-3 w-3 fill-current" />
-              {challenge.xp} XP
-            </span>
+          <div className="flex items-center gap-2 min-w-0">
+            {sprint && (
+              <span className="shrink-0 font-mono text-xs font-semibold text-[var(--brand-orange-text)]">
+                {sprint.ticketKey}
+              </span>
+            )}
+            <h1 className="font-bold text-base md:text-lg tracking-tight text-workspace-text truncate">
+              {challenge.title}
+            </h1>
           </div>
-          {(challenge.type === 'PLAYWRIGHT' ||
-            challenge.type === 'TYPESCRIPT') && (
+          {sprint ? (
+            <div className="flex items-center gap-2 text-[11px] font-mono text-workspace-muted mt-0.5 flex-wrap">
+              <span>{t(`challenges:sprint.types.${sprint.ticketType}`)}</span>
+              {sprint.prNumber && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{sprint.prNumber}</span>
+                </>
+              )}
+              <span aria-hidden="true">·</span>
+              <span className="text-[var(--brand-orange-text)] font-medium tabular-nums">
+                +{challenge.xp} XP
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 md:gap-2 text-[10px] md:text-xs text-workspace-muted mt-0.5 md:mt-1 flex-wrap">
+              <Badge
+                variant="secondary"
+                className="font-bold border border-workspace-border bg-workspace-elevated text-workspace-text"
+              >
+                {t(`challenges:difficulty.${challenge.difficulty.toUpperCase()}`)}
+              </Badge>
+              <Badge
+                variant="outline"
+                className="font-bold border-workspace-border bg-workspace-background text-workspace-text"
+              >
+                {t(
+                  `challenges:types.${challenge.type?.toLowerCase() || 'unknown'}`,
+                )}
+              </Badge>
+              <span className="text-[var(--brand-orange-text)] flex items-center gap-1 font-bold">
+                <Zap className="h-3 w-3 fill-current" />
+                {challenge.xp} XP
+              </span>
+            </div>
+          )}
+          {!sprint &&
+            (challenge.type === 'PLAYWRIGHT' ||
+              challenge.type === 'TYPESCRIPT') && (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -140,64 +184,80 @@ export function PlaygroundHeader({
           )}
         </div>
       </div>
-      <div className="flex items-center gap-1.5 md:gap-3 flex-shrink-0">
-        <div className="flex items-center mr-1 md:mr-2 bg-workspace-elevated rounded-md p-0.5 border border-workspace-border">
-          {challenge.prevChallenge ? (
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
-            >
-              <Link
-                to={LocaleRoutes.practiceDetail}
-                params={localeSlugParams(locale, challenge.prevChallenge.slug)}
+      <div className="flex max-w-full flex-wrap items-center gap-1.5 md:gap-2.5 flex-shrink-0">
+        {sprint ? (
+          <SprintTicketSwitcher
+            sprint={sprint}
+            currentSlug={challenge.slug}
+            tickets={challenge.sprintTickets ?? []}
+            {...omitUndefined({
+              prevChallenge: challenge.prevChallenge,
+              nextChallenge: challenge.nextChallenge,
+            })}
+            locale={locale}
+            hasPassed={hasPassed}
+            guestCompletedSlugs={guestCompletedSlugs}
+            compact={true}
+          />
+        ) : (
+          <div className="flex items-center mr-1 md:mr-2 bg-workspace-elevated rounded-md p-0.5 border border-workspace-border">
+            {challenge.prevChallenge ? (
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
+              >
+                <Link
+                  to={LocaleRoutes.practiceDetail}
+                  params={localeSlugParams(locale, challenge.prevChallenge.slug)}
+                  aria-label={t('common:actions.previous')}
+                  title={t('common:actions.previous')}
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled
                 aria-label={t('common:actions.previous')}
-                title={t('common:actions.previous')}
+                className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled
-              aria-label={t('common:actions.previous')}
-              className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          )}
-          <div className="w-px h-4 bg-workspace-border mx-0.5" />
-          {challenge.nextChallenge ? (
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
-            >
-              <Link
-                to={LocaleRoutes.practiceDetail}
-                params={localeSlugParams(locale, challenge.nextChallenge.slug)}
+              </Button>
+            )}
+            <div className="w-px h-4 bg-workspace-border mx-0.5" />
+            {challenge.nextChallenge ? (
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
+              >
+                <Link
+                  to={LocaleRoutes.practiceDetail}
+                  params={localeSlugParams(locale, challenge.nextChallenge.slug)}
+                  aria-label={t('common:actions.next')}
+                  title={t('common:actions.next')}
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled
                 aria-label={t('common:actions.next')}
-                title={t('common:actions.next')}
+                className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled
-              aria-label={t('common:actions.next')}
-              className="h-7 w-7 md:h-8 md:w-8 text-workspace-muted hover:text-workspace-text"
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          )}
-        </div>
+              </Button>
+            )}
+          </div>
+        )}
 
         {isMobile && isCodeChallenge && (
           <Button
@@ -211,7 +271,7 @@ export function PlaygroundHeader({
                 ? t('common:messages.loading')
                 : t('common:actions.runCode')
             }
-            className="font-bold border-brand-orange text-[var(--brand-orange-text)] hover:bg-brand-orange/10"
+            className="h-8 px-2.5 font-bold border-brand-orange text-[var(--brand-orange-text)] hover:bg-brand-orange/10"
           >
             {isRunning ? (
               <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -225,13 +285,19 @@ export function PlaygroundHeader({
           <Link
             to={LocaleRoutes.learnDetail}
             params={localeSlugParams(locale, challenge.tutorial.slug)}
+            title={t('challenges:page.reviewTutorial', {
+              title: challenge.tutorial.title,
+            })}
+            aria-label={t('challenges:page.reviewTutorial', {
+              title: challenge.tutorial.title,
+            })}
           >
             <Button
               variant="ghost"
               size="sm"
-              className="font-bold text-workspace-muted hover:text-workspace-text"
+              className="h-8 md:h-9 px-2 md:px-3 font-bold text-workspace-muted hover:text-workspace-text"
             >
-              <BookOpen className="h-4 w-4 mr-2" />
+              <BookOpen className="h-4 w-4 md:mr-2" aria-hidden="true" />
               <span className="hidden md:inline">
                 {t('common:navigation.learn')}
               </span>
@@ -385,13 +451,19 @@ export function PlaygroundHeader({
                       </div>
                     </Button>
 
-                    {revealedHintsCount < (challenge.hints?.length || 0) && (
+                    {!userId ? (
                       <p className="text-[10px] text-muted-foreground px-3 mt-1 italic">
-                        {t(
-                          'challenges:hints.unlockPrereq',
-                          'Reveal all tips first to unlock AI help.',
-                        )}
+                        {t('challenges:hints.loginRequired')}
                       </p>
+                    ) : (
+                      revealedHintsCount < (challenge.hints?.length || 0) && (
+                        <p className="text-[10px] text-muted-foreground px-3 mt-1 italic">
+                          {t(
+                            'challenges:hints.unlockPrereq',
+                            'Reveal all tips first to unlock AI help.',
+                          )}
+                        </p>
+                      )
                     )}
                   </div>
                 </>

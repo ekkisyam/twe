@@ -58,6 +58,7 @@ vps_access_guide.md
 
 # Agent and Conductor local data
 .agent/mihaamiharu/
+.agents/teamwork/
 conductor/
 
 src/worker-bindings.generated.d.ts

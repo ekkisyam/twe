@@ -16,7 +16,7 @@
     "library": {
     "eyebrow": "PRACTICE",
     "headline": "Practice what you know.",
-    "description": "Work through standalone practice challenges by topic, or open Learn when you want more context.",
+    "description": "Triage real QA sprints, automate manual test cases, or drill standalone selector, JS/TS, and Playwright fundamentals.",
     "discoveryLabel": "Practice discovery",
     "showingCount": "{{count}} challenges",
     "completedByCount": "{{count}} solved",
@@ -122,7 +122,18 @@
     "tryPrereq": "Try {{missingName}} first",
     "shimNote": "Simulated Environment",
     "shimDescription": "Runs in a browser-based simulator for instant feedback. Native events and some advanced behaviors may differ from Node.js Playwright.",
-    "shimDescriptionTS": "Runs in a browser-based simulator. Standard browser APIs are available, but Node.js specific modules (fs, path, etc.) are not."
+    "shimDescriptionTS": "Runs in a browser-based simulator. Standard browser APIs are available, but Node.js specific modules (fs, path, etc.) are not.",
+    "submitWithXp": "Submit (+{{xp}} XP)",
+    "signInToSaveXp": "Sign in to Save (+{{xp}} XP)",
+    "completePractice": "Finish Practice",
+    "previewVisualLabel": "Preview",
+    "previewHtmlLabel": "HTML",
+    "afterRunBadge": "After Run",
+    "resetPreview": "Reset Preview",
+    "inspectPlaywrightPrompt": "Hover elements to inspect Playwright locators",
+    "clickToCopyLocator": "Click to copy",
+    "locatorCopied": "Copied: {{locator}}",
+    "executionTraceTitle": "Executed Steps"
   },
   "success": {
     "title": "Challenge Complete!",
@@ -133,7 +144,14 @@
     "achievementsUnlocked": "Achievements Unlocked",
     "nextChallenge": "Next Challenge",
     "retry": "Again",
-    "browseList": "Browse List"
+    "browseList": "Browse List",
+    "shareTitle": "Share your win",
+    "shareText": "I just solved \"{{title}}\" in the browser on TestingWithEkki!",
+    "shareBossText": "I just beat the boss challenge \"{{title}}\" on TestingWithEkki!",
+    "shareLinkedIn": "LinkedIn",
+    "shareX": "X",
+    "copyLink": "Copy link",
+    "copied": "Copied!"
   },
   "practice": {
     "badge": "Practice Mode",
@@ -157,7 +175,21 @@
     "revealNext": "Reveal Next Tip",
     "noneAvailable": "No specific tips available for this challenge.",
     "unlockPrereq": "Reveal all tips first to unlock AI help.",
-    "penalty": "-50% XP"
+    "penalty": "-50% XP",
+    "coachStuckTitle": "Stuck? Here are your next steps.",
+    "coachRevealTip": "Reveal Tip {{current}}/{{total}} (Free)",
+    "coachViewSolution": "View Reference Solution (0 XP)",
+    "solutionConfirmTitle": "View Reference Solution?",
+    "solutionConfirmDescription": "Seeing the reference solution helps you learn and keep moving forward, even if you are stuck.",
+    "solutionConfirmAction": "Show Solution (0 XP)",
+    "solutionBoxTitle": "Reference Solution",
+    "copySolution": "Copy",
+    "loadIntoEditor": "Load into Editor",
+    "solutionLoaded": "Solution loaded into editor.",
+    "solutionZeroXpNote": "Revealing the solution sets XP for this challenge to 0.",
+    "showSolution": "View reference patch",
+    "solutionTitle": "Reference patch",
+    "applySolution": "Apply"
   },
   "types": {
     "css_selector": "CSS Selector",
@@ -193,6 +225,7 @@
     "playwright-integration-patterns": "Integration Patterns",
     "e2e-pom": "Page Object Model",
     "e2e-integration": "Integration Patterns",
+    "e2e-sprint": "Sprint Simulations",
     "e2e-testing": "Simulations",
     "page-object-model": "Page Object Model"
   },
@@ -230,5 +263,225 @@
         "description": "Check the result and improve"
       }
     }
+  },
+  "starter": {
+    "eyebrow": "START HERE · FIRST 5 MINUTES",
+    "title": "New to Practice? Try these 3 first.",
+    "description": "Run real Playwright tests in the browser right away—no setup or login needed to try.",
+    "stepLabel": "Step {{number}}",
+    "duration": "~3 min"
+  },
+  "sprint": {
+    "modes": {
+      "label": "Practice mode",
+      "sprints": "Real QA Sprints",
+      "sprintsMeta": "{{sprints}} Sprints · {{count}}",
+      "drills": "Skill Drills",
+      "drillsMeta": "{{count}}"
+    },
+    "hub": {
+      "eyebrow": "SPRINT 01 · TOKOMEERKAT · RELEASE {{version}}",
+      "sprintEyebrow": "SPRINT {{number}} · {{title}} · RELEASE {{version}}",
+      "switcherLabel": "QA Engineering Sprints",
+      "portfolioProgress": "{{completed}}/{{total}} QA checks green",
+      "levels": {
+        "foundation": "Foundation",
+        "mid": "Mid QA",
+        "senior": "Senior SDET"
+      },
+      "title": "Pre-Release QA Verification",
+      "description": "Ship TokoMeerkat v1.4.3 like a real QA automation engineer: triage broken CI, catch a silent regression before merge, harden brittle locators, stabilize network mocking, and sign off the release.",
+      "checksPassing": "{{completed}}/{{total}} checks green",
+      "statusBlocked": "BLOCKED · {{completed}}/{{total}} GREEN",
+      "statusReady": "READY TO SHIP · {{completed}}/{{total}} GREEN",
+      "startTicket": "Start {{key}}",
+      "continueTicket": "Continue {{key}}",
+      "openNextCheck": "Open Next Check: {{key}}",
+      "inspectTicket": "Inspect",
+      "viewSignoff": "View Sign-Off Report",
+      "totalXp": "+{{xp}} XP total",
+      "columns": {
+        "ticket": "Ticket",
+        "summary": "Check & Source",
+        "gate": "Gate",
+        "severity": "Severity",
+        "xp": "XP",
+        "action": "Action"
+      },
+      "statusVerified": "Verified",
+      "statusOpen": "Open",
+      "blockedTitle": "Release {{version}} blocked",
+      "blockedDescription": "{{remaining}} verification check(s) remaining before QA sign-off.",
+      "needDrillsLink": "Want fundamentals first? Browse {{count}} Skill Drills",
+      "resetGuestProgress": "Reset local sprint progress"
+    },
+    "types": {
+      "ci_triage": "CI Triage",
+      "bug_hunt": "Red → Green",
+      "pr_refactor": "Build A/B",
+      "flaky_fix": "Network / Flake",
+      "e2e_release": "E2E Gate",
+      "manual_to_auto": "Manual → Auto"
+    },
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium"
+    },
+    "manualCase": {
+      "heading": "Manual Test Case",
+      "preconditions": "Preconditions",
+      "testData": "Test Data (click to copy)",
+      "copyData": "Copy {{value}}",
+      "copied": "Copied",
+      "action": "Step Action",
+      "expected": "Expected Result",
+      "progress": "{{done}}/{{total}} steps checked",
+      "markStepDone": "Mark manual step {{number}} complete"
+    },
+    "workspace": {
+      "backToSprint": "Sprint 1",
+      "tabTicket": "Ticket",
+      "tabBrowser": "Browser",
+      "runCiCheck": "Run CI Check",
+      "statusVerified": "Verified",
+      "statusOpen": "Open",
+      "branch": "Branch",
+      "environment": "Environment",
+      "reporter": "Reporter",
+      "source": "Source",
+      "failureLog": "CI Failure Log",
+      "reproSteps": "Steps to reproduce & verify",
+      "acceptanceCriteria": "Acceptance criteria",
+      "openBrowser": "Inspect in Browser",
+      "engineeringTips": "Engineering tips",
+      "revealTip": "Reveal tip {{current}}/{{total}}",
+      "postPassTitle": "Ticket verified",
+      "nextTicket": "Next ticket: {{key}}",
+      "returnToSignoff": "Open Release Sign-Off",
+      "environmentLabel": "Build",
+      "ticketSwitcher": "Sprint 1 tickets",
+      "pickLocator": "Pick Locator",
+      "pickingLocator": "Picking...",
+      "reloadPreview": "Reload Preview",
+      "appSource": "Files",
+      "editorTabs": "Editor files"
+    },
+    "workstation": {
+      "backToRelease": "Release {{version}}",
+      "runPlaywright": "Run Playwright",
+      "runCiGate": "Run CI Gate",
+      "approveGate": "Approve QA Gate",
+      "statusRunning": "RUNNING",
+      "statusGreen": "CHECKS GREEN",
+      "statusFailing": "CI FAILING",
+      "statusOpen": "OPEN TRIAGE",
+      "activityBar": "Workstation tools",
+      "toggleBrief": "Toggle Incident Brief",
+      "incidentBrief": "Incident Brief",
+      "hideBrief": "Hide brief",
+      "runningSpec": "Executing Playwright spec in sandbox...",
+      "idlePrompt": "Run Playwright (Ctrl/Cmd + Enter) to execute this spec against the live sandbox and inspect trace + network telemetry.",
+      "specPassed": "PASS — Ready for QA Gate approval",
+      "specFailed": "FAIL — Assertion or policy check failed",
+      "emptyTrace": "No runtime steps recorded yet. Run the spec to capture Playwright actions and assertions.",
+      "emptyNetwork": "No HTTP requests intercepted during the last run.",
+      "tabs": {
+        "checks": "CI Checks",
+        "trace": "Step Trace",
+        "network": "Network",
+        "console": "Console"
+      },
+      "briefShort": "Brief",
+      "tipsShort": "Tips",
+      "artifacts": "Artifacts",
+      "openFile": "Open {{file}}",
+      "switcherHeading": "Sprint tickets",
+      "switcherProgress": "{{completed}}/{{total}} green",
+      "currentTicket": "Current",
+      "openReleaseHub": "Release {{version}} Hub & Sign-Off",
+      "prevTicket": "Previous ticket",
+      "nextTicket": "Next ticket",
+      "rerunPlaywright": "Re-run",
+      "nextTicketShort": "Next {{key}}",
+      "signoffShort": "Release Sign-Off",
+      "acceptanceProgress": "{{done}}/{{total}}",
+      "copyBranch": "Copy branch name",
+      "branchCopied": "Branch copied"
+    },
+    "ide": {
+      "sourceMenu": "Source",
+      "artifactsGroup": "Artifacts",
+      "appHtmlGroup": "App HTML",
+      "toggleWrap": "Toggle word wrap",
+      "closeTab": "Close {{file}}",
+      "readOnlyBanner": "Read-only app source — inspect DOM & attributes"
+    },
+    "dock": {
+      "assertionsSummary": "{{passed}}/{{total}} assertions",
+      "stepsSummary": "{{passed}}/{{total}} steps",
+      "requestsSummary": "{{count}} req",
+      "inspectAllSteps": "Inspect all {{count}} steps",
+      "jumpToTrace": "Jump to Step Trace",
+      "pendingChecks": "Pending checks",
+      "runShortcutHint": "Ctrl/⌘ + Enter to run",
+      "failingStep": "Failing step",
+      "verifiedAssertions": "Verified assertions",
+      "networkMethod": "Method",
+      "networkStatus": "Status",
+      "networkPath": "Path",
+      "networkSource": "Source",
+      "networkPayload": "Payload",
+      "copy": "Copy",
+      "dismiss": "Dismiss"
+    },
+    "preview": {
+      "liveMode": "Live",
+      "exitSnapshot": "Exit post-run snapshot and return to live preview",
+      "pickingHint": "Pick Locator active — hover and click an element to copy its locator",
+      "routeTooltip": "{{url}} (route: {{route}})"
+    },
+    "gate": {
+      "title": "CI Verification Gate",
+      "redGreen": "Red → Green",
+      "resilienceAb": "Build A / Build B",
+      "expectedFail": "Expected: FAIL",
+      "expectedPass": "Expected: PASS",
+      "badges": {
+        "bug_caught": "BUG CAUGHT",
+        "false_positive": "FALSE POSITIVE",
+        "verified": "FIX VERIFIED",
+        "build_passed": "BUILD PASSED",
+        "build_broken": "BUILD BROKEN",
+        "syntax_error": "SYNTAX ERROR"
+      }
+    },
+    "signoff": {
+      "eyebrow": "QA RELEASE SIGN-OFF · {{version}}",
+      "title": "{{sprintTitle}} {{version}} approved for release",
+      "description": "All {{total}} pre-release verification gates for {{sprintTitle}} are green and ready for QA release sign-off.",
+      "stampApproved": "APPROVED",
+      "metrics": {
+        "checks": "CI checks",
+        "bugCaught": "Bugs caught",
+        "manualToAuto": "Manual → Auto",
+        "resilience": "Build A/B",
+        "xp": "XP available"
+      },
+      "guestNote": "Progress is saved in this browser. Sign in to record XP and verified tickets to your profile.",
+      "summaryTitle": "Release summary",
+      "copySummary": "Copy summary",
+      "copied": "Copied",
+      "shareLinkedIn": "Share on LinkedIn",
+      "shareX": "Share on X",
+      "shareText": "Completed {{sprintTitle}} ({{version}}) QA Simulation on TestingWithEkki: {{completed}}/{{total}} verification gates green."
+    }
+  },
+  "console": {
+    "emptyTitle": "Console output will appear here",
+    "emptyHint": "Use console.log() to debug your code",
+    "entryCount_one": "{{count}} entry",
+    "entryCount_other": "{{count}} entries",
+    "clear": "Clear"
   }
 }

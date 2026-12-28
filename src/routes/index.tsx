@@ -1,12 +1,20 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { fallbackLng } from '@/lib/i18n/settings';
+import { detectPreferredLocale } from '@/lib/locale-detection';
+import { getPreferredLocale } from '@/server/locale.fn';
 
 export const Route = createFileRoute('/')({
-  beforeLoad: () => {
-    // Redirect root to default locale
+  beforeLoad: async () => {
+    const preferredLocale =
+      typeof document !== 'undefined'
+        ? detectPreferredLocale(
+            navigator.languages?.join(',') || navigator.language,
+            document.cookie,
+          )
+        : await getPreferredLocale();
+
     redirect({
       to: '/$locale',
-      params: { locale: fallbackLng },
+      params: { locale: preferredLocale },
       replace: true,
       throw: true,
     });
