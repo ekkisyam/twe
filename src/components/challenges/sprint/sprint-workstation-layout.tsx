@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Lightbulb,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -205,7 +206,11 @@ export function SprintWorkstationLayout({
                 />
               </div>
 
-              {isVerified && sprint && (
+              {isVerified && sprint && (() => {
+                const needsApprovalSave =
+                  Boolean(userId) && !challenge.isCompleted && state.hasPassed;
+                const xpAward = state.hasRevealedSolution ? 0 : challenge.xp;
+                return (
                 <div
                   data-testid="sprint-sticky-pass-footer"
                   className="shrink-0 border-t border-brand-success/35 bg-[#18221e] px-3.5 py-2.5"
@@ -220,14 +225,44 @@ export function SprintWorkstationLayout({
                         {t('challenges:sprint.workspace.postPassTitle')}
                       </p>
                       <p className="line-clamp-2 text-xs leading-4.5 text-workspace-text/90">
-                        {sprint.passNote}
+                        {needsApprovalSave
+                          ? t('challenges:sprint.workspace.approveToSave', {
+                              xp: xpAward,
+                            })
+                          : sprint.passNote}
                       </p>
                     </div>
+                    {needsApprovalSave && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        data-testid="sprint-sticky-approve-btn"
+                        disabled={isSubmitting}
+                        onClick={execution.handleSubmit}
+                        className="h-7 w-full justify-between gap-1.5 rounded-sm bg-brand-success px-2.5 font-mono text-[11px] font-medium text-white hover:bg-brand-success/90"
+                      >
+                        <span className="truncate">
+                          {t('challenges:sprint.workspace.approveToSaveCta', {
+                            xp: xpAward,
+                          })}
+                        </span>
+                        <ShieldCheck
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </Button>
+                    )}
                     {challenge.nextChallenge && nextTicketKey ? (
                       <Button
                         asChild
                         size="sm"
-                        className="h-7 w-full justify-between gap-1.5 rounded-sm bg-brand-success px-2.5 font-mono text-[11px] font-medium text-white hover:bg-brand-success/90"
+                        variant={needsApprovalSave ? 'outline' : 'default'}
+                        className={cn(
+                          'h-7 w-full justify-between gap-1.5 rounded-sm px-2.5 font-mono text-[11px] font-medium',
+                          needsApprovalSave
+                            ? 'border-brand-success/40 bg-transparent text-[#8ee6bf] hover:bg-brand-success/10 hover:text-white'
+                            : 'bg-brand-success text-white hover:bg-brand-success/90',
+                        )}
                       >
                         <Link
                           to={LocaleRoutes.practiceDetail}
@@ -251,7 +286,13 @@ export function SprintWorkstationLayout({
                       <Button
                         asChild
                         size="sm"
-                        className="h-7 w-full justify-between gap-1.5 rounded-sm bg-brand-success px-2.5 font-mono text-[11px] font-medium text-white hover:bg-brand-success/90"
+                        variant={needsApprovalSave ? 'outline' : 'default'}
+                        className={cn(
+                          'h-7 w-full justify-between gap-1.5 rounded-sm px-2.5 font-mono text-[11px] font-medium',
+                          needsApprovalSave
+                            ? 'border-brand-success/40 bg-transparent text-[#8ee6bf] hover:bg-brand-success/10 hover:text-white'
+                            : 'bg-brand-success text-white hover:bg-brand-success/90',
+                        )}
                       >
                         <Link
                           to={LocaleRoutes.practice}
@@ -270,7 +311,8 @@ export function SprintWorkstationLayout({
                     )}
                   </div>
                 </div>
-              )}
+                );
+              })()}
             </Panel>
             <PanelResizeHandle className="w-px cursor-col-resize bg-workspace-border transition-colors hover:w-[3px] hover:bg-brand-orange/70" />
           </>

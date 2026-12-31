@@ -91,7 +91,7 @@ export function useChallengeExecution(
     previewIframeRef: React.RefObject<HTMLIFrameElement | null>,
 ): ChallengeExecution {
     void previewIframeRef;
-    const { challenge, onSubmit, userId } = props;
+    const { challenge, onSubmit, onAttemptFailed, userId } = props;
     const {
         code,
         selector,
@@ -175,6 +175,10 @@ export function useChallengeExecution(
                 ? e2eSelectorStyles
                 : defaultSelectorStyles;
 
+            const attemptCode = challenge.files
+                ? JSON.stringify(fileContents)
+                : code;
+
             if (challenge.verificationGate) {
                 const gateOutput = await runVerificationGate({
                     code: preloadCode + '\n' + codeToRun,
@@ -249,10 +253,17 @@ export function useChallengeExecution(
                 setTestResults(mappedResults);
                 setHasPassed(gateOutput.summary.passed);
 
-                if (gateOutput.summary.passed && challenge.sprint) {
+                if (gateOutput.summary.passed && challenge.sprint && !userId) {
                     markGuestSprintTicketCompleted(challenge.slug);
                 } else if (!gateOutput.summary.passed) {
                     state.setFailedAttempts((prev) => prev + 1);
+                    if (!challenge.isCompleted && attemptCode.trim().length > 0) {
+                        onAttemptFailed?.({
+                            code: attemptCode,
+                            testResults: mappedResults,
+                            executionTime: gateOutput.summary.totalExecutionTime,
+                        });
+                    }
                 }
 
                 trackEvent('challenge_run', {
@@ -390,10 +401,19 @@ export function useChallengeExecution(
 
             setTestResults([testResult]);
             setHasPassed(validationPassed);
-            if (validationPassed && challenge.sprint) {
+            if (validationPassed && challenge.sprint && !userId) {
                 markGuestSprintTicketCompleted(challenge.slug);
             } else if (!validationPassed) {
                 state.setFailedAttempts((prev) => prev + 1);
+                if (!challenge.isCompleted && attemptCode.trim().length > 0) {
+                    onAttemptFailed?.({
+                        code: attemptCode,
+                        testResults: [testResult],
+                        ...omitUndefined({
+                            executionTime: result.executionTime,
+                        }),
+                    });
+                }
             }
             trackEvent('challenge_run', {
                 slug: challenge.slug,
@@ -415,26 +435,39 @@ export function useChallengeExecution(
             state.setExecutionSnapshotUrl(null);
             state.setExecutionSnapshotStageId(null);
             state.setLastTestNames([]);
-            setTestResults([
-                {
-                    id: 'error',
-                    name: t('challenges:playground.executionError'),
-                    passed: false,
-                    error:
-                        error instanceof Error
-                            ? error.message
-                            : t('common:messages.error'),
-                },
-            ]);
+            const errorResult: TestResult = {
+                id: 'error',
+                name: t('challenges:playground.executionError'),
+                passed: false,
+                error:
+                    error instanceof Error
+                        ? error.message
+                        : t('common:messages.error'),
+            };
+            setTestResults([errorResult]);
             setHasPassed(false);
             state.setFailedAttempts((prev) => prev + 1);
+            const fallbackAttemptCode = challenge.files
+                ? JSON.stringify(fileContents)
+                : code;
+            if (
+                !challenge.isCompleted &&
+                fallbackAttemptCode.trim().length > 0
+            ) {
+                onAttemptFailed?.({
+                    code: fallbackAttemptCode,
+                    testResults: [errorResult],
+                });
+            }
         } finally {
             setIsRunning(false);
         }
     }, [
         code,
+        fileContents,
         challenge,
         isCodeChallenge,
+        onAttemptFailed,
         state.isMobile,
         state.setTraceSteps,
         state.setNetworkLogs,
@@ -548,22 +581,29 @@ export function useChallengeExecution(
                 },
             ]);
         } else {
-            setTestResults([
-                {
-                    id: 'selector',
-                    name: 'Selector Validation',
-                    passed: false,
-                    error: t('challenges:playground.selectorMismatch'),
-                },
-            ]);
+            const failedResult: TestResult = {
+                id: 'selector',
+                name: 'Selector Validation',
+                passed: false,
+                error: t('challenges:playground.selectorMismatch'),
+            };
+            setTestResults([failedResult]);
+            if (!challenge.isCompleted && selector.trim().length > 0) {
+                onAttemptFailed?.({
+                    code: selector,
+                    testResults: [failedResult],
+                });
+            }
         }
     }, [
         selector,
         challenge.slug,
         challenge.type,
         challenge.targetSelector,
+        challenge.isCompleted,
         isSelectorChallenge,
         previewValidation,
+        onAttemptFailed,
         setHasPassed,
         setTestResults,
         state.setFailedAttempts,

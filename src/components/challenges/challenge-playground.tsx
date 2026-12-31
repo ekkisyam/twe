@@ -154,6 +154,7 @@ export function ChallengePlayground(props: ChallengePlaygroundProps) {
           onToggleBrief={toggleBrief}
           onRunCode={() => void handleRunCode()}
           onSubmit={handleSubmit}
+          isAuthenticated={Boolean(props.userId)}
         />
       ) : (
         <PlaygroundHeader

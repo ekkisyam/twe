@@ -112,6 +112,7 @@ export interface TutorialListCatalogResponse {
       completedCorePractice: number;
       isCompleted: boolean;
     };
+    lastAccessedSlug?: string | null;
   };
   pagination: {
     page: 1;

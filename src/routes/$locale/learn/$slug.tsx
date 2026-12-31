@@ -17,7 +17,10 @@ import {
   LockKeyhole,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { completeTutorial } from '@/server/tutorials.fn';
+import {
+  completeTutorial,
+  recordTutorialAccess,
+} from '@/server/tutorials.fn';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -285,6 +288,8 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
     if (typeof window !== 'undefined') window.scrollTo(0, 0);
   }, [tutorial.slug]);
 
+  const recordedReadRef = useRef<string | null>(null);
+
   useEffect(() => {
     trackEvent('lesson_viewed', {
       slug: tutorial.slug,
@@ -292,6 +297,26 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
       module: tutorial.module.slug,
     });
   }, [tutorial.slug, tutorial.module.slug, locale]);
+
+  useEffect(() => {
+    if (!userId) return;
+    const readKey = `${userId}:${tutorial.slug}`;
+    if (recordedReadRef.current === readKey) return;
+    const storageKey = `twe:lesson-read:${readKey}`;
+    try {
+      if (window.sessionStorage.getItem(storageKey) === '1') {
+        recordedReadRef.current = readKey;
+        return;
+      }
+      window.sessionStorage.setItem(storageKey, '1');
+    } catch {
+      // Ignore restricted sessionStorage environments.
+    }
+    recordedReadRef.current = readKey;
+    void recordTutorialAccess({ data: { slug: tutorial.slug } }).catch(
+      () => {},
+    );
+  }, [userId, tutorial.slug]);
 
   useEffect(() => {
     const element = contentRef.current;
@@ -456,6 +481,49 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
             <MarkdownRenderer content={tutorial.content} />
 
             <section
+              aria-labelledby="lesson-completion-title"
+              className="mt-10"
+              data-testid="lesson-completion-footer"
+            >
+              <Card className="border-primary/20 bg-primary/5">
+                <CardHeader className="pb-2">
+                  <h2
+                    id="lesson-completion-title"
+                    className="text-lg font-semibold text-foreground"
+                  >
+                    {isCompleted
+                      ? t('sidebar.completedTitle')
+                      : t('detail.completionTitle')}
+                  </h2>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    {isCompleted
+                      ? t('detail.completionCompletedDescription')
+                      : t('detail.completionDescription')}
+                  </p>
+                  <LessonCompletionControl
+                    isCompleted={isCompleted}
+                    isPending={markCompleteMutation.isPending}
+                    isAuthenticated={Boolean(userId)}
+                    onComplete={handleComplete}
+                    testId="complete-tutorial-footer"
+                  />
+                  {isCompleted && userId && (
+                    <Link
+                      to="/$locale/profile"
+                      params={{ locale }}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                    >
+                      {t('detail.viewCompletionCards')}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  )}
+                </CardContent>
+              </Card>
+            </section>
+
+            <section
               aria-labelledby="lesson-inline-practice-title"
               className="mt-10"
               data-testid="lesson-inline-practice"
@@ -564,49 +632,6 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
                 </Card>
               )}
             </section>
-
-            <section
-              aria-labelledby="lesson-completion-title"
-              className="mt-12"
-              data-testid="lesson-completion-footer"
-            >
-              <Card className="border-primary/20 bg-primary/5">
-                <CardHeader className="pb-2">
-                  <h2
-                    id="lesson-completion-title"
-                    className="text-lg font-semibold text-foreground"
-                  >
-                    {isCompleted
-                      ? t('sidebar.completedTitle')
-                      : t('detail.completionTitle')}
-                  </h2>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  <p className="text-sm leading-6 text-muted-foreground">
-                    {isCompleted
-                      ? t('detail.completionCompletedDescription')
-                      : t('detail.completionDescription')}
-                  </p>
-                  <LessonCompletionControl
-                    isCompleted={isCompleted}
-                    isPending={markCompleteMutation.isPending}
-                    isAuthenticated={Boolean(userId)}
-                    onComplete={handleComplete}
-                    testId="complete-tutorial-footer"
-                  />
-                  {isCompleted && userId && (
-                    <Link
-                      to="/$locale/profile"
-                      params={{ locale }}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                    >
-                      {t('detail.viewCompletionCards')}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  )}
-                </CardContent>
-              </Card>
-            </section>
             <LessonNavigation
               locale={locale}
               previousTutorial={tutorial.previousTutorial}
@@ -628,7 +653,7 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
                   {t('sidebar.status')}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-5">
+              <CardContent className="space-y-4">
                 <div
                   className={`flex items-center gap-2 rounded-md border p-4 ${
                     isCompleted
@@ -652,6 +677,16 @@ function TutorialDetailContent({ tutorial }: { tutorial: TutorialDetail }) {
                       : t('sidebar.statusIncomplete')}
                   </span>
                 </div>
+
+                {!isCompleted && (
+                  <LessonCompletionControl
+                    isCompleted={false}
+                    isPending={markCompleteMutation.isPending}
+                    isAuthenticated={Boolean(userId)}
+                    onComplete={handleComplete}
+                    testId="complete-tutorial-sidebar"
+                  />
+                )}
 
                 <div className="space-y-3 border-t border-border pt-4 text-sm">
                   <div className="flex items-center justify-between gap-4">
@@ -779,7 +814,7 @@ function LessonCompletionControl({
 
   return (
     <Button
-      className="w-full whitespace-normal text-center"
+      className="min-h-11 w-full whitespace-normal text-center"
       onClick={onComplete}
       disabled={isPending}
       data-testid={testId}

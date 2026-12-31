@@ -24,6 +24,7 @@ import type {
 } from '@/lib/catalog.types';
 import { TUTORIAL_COMPLETION_XP } from '@/lib/gamification';
 import { logger } from '@/lib/logger';
+import { getRuntimeEnv } from '#platform';
 import { ensureEntityInDb } from './ensure-entity-in-db';
 import { runProgressRewardTransaction } from './progress-rewards';
 
@@ -58,13 +59,17 @@ export const getTutorials = createServerFn({ method: 'GET' })
 
       const headers = getRequest().headers;
       const session = await auth.api.getSession({ headers });
-      const progressByTutorialId = new Map<string, { isCompleted: boolean }>();
+      const progressByTutorialId = new Map<
+        string,
+        { isCompleted: boolean; lastAccessedAt: Date | null }
+      >();
 
       if (session?.user?.id && dbRecords.length > 0) {
         const progressRecords = await db
           .select({
             tutorialId: progress.tutorialId,
             isCompleted: progress.isCompleted,
+            lastAccessedAt: progress.lastAccessedAt,
           })
           .from(progress)
           .where(
@@ -81,6 +86,7 @@ export const getTutorials = createServerFn({ method: 'GET' })
           if (record.tutorialId) {
             progressByTutorialId.set(record.tutorialId, {
               isCompleted: record.isCompleted,
+              lastAccessedAt: record.lastAccessedAt,
             });
           }
         }
@@ -216,6 +222,26 @@ export const getTutorials = createServerFn({ method: 'GET' })
         0,
       );
 
+      let lastAccessedSlug: string | null = null;
+      let latestAccessedMs = -1;
+      for (const tutorial of publishedCatalog) {
+        const dbRecord = dbBySlug.get(tutorial.slug);
+        const progressRecord = dbRecord
+          ? progressByTutorialId.get(dbRecord.id)
+          : undefined;
+        if (
+          progressRecord &&
+          !progressRecord.isCompleted &&
+          progressRecord.lastAccessedAt
+        ) {
+          const ms = progressRecord.lastAccessedAt.getTime();
+          if (ms > latestAccessedMs) {
+            latestAccessedMs = ms;
+            lastAccessedSlug = tutorial.slug;
+          }
+        }
+      }
+
       return {
         success: true,
         data,
@@ -233,6 +259,7 @@ export const getTutorials = createServerFn({ method: 'GET' })
               completedCoreLessons === coreLessons &&
               completedCorePractice === corePractice,
           },
+          lastAccessedSlug,
         },
         pagination: {
           page: 1,
@@ -368,8 +395,107 @@ export const getTutorial = createServerFn({ method: 'GET' })
     }
   });
 
-// Tutorial progress is saved only when the user clicks "Complete" via
-// completeTutorial().
+// Authenticated lesson opens record a progress row (is_completed = 0,
+// last_accessed_at) via recordTutorialAccess(). Completion and XP are awarded
+// only when the user clicks "Complete" via completeTutorial().
+
+async function ensurePublishedTutorialInDb(slug: string) {
+  const tutorialContent = await getTutorialCatalogDetail(slug, 'en');
+  if (!tutorialContent) return null;
+
+  const existingTutorial = await db.query.tutorials.findFirst({
+    where: eq(tutorials.slug, slug),
+  });
+  if (existingTutorial && !existingTutorial.isPublished) {
+    return null;
+  }
+
+  return (
+    existingTutorial ??
+    (await ensureEntityInDb({
+      slug,
+      findExisting: (value) =>
+        db.query.tutorials.findFirst({
+          where: eq(tutorials.slug, value),
+        }),
+      fetchContent: () => Promise.resolve(tutorialContent),
+      insert: async (content) =>
+        (
+          await db
+            .insert(tutorials)
+            .values({
+              slug: content.slug,
+              title: {
+                en: content.title,
+                id: content.title,
+              },
+              order: content.order,
+              estimatedMinutes: content.estimatedMinutes,
+              tags: content.tags,
+              isPublished: true,
+            })
+            .returning()
+        )[0],
+      logger,
+    }))
+  );
+}
+
+// ----------------------------------------------------------------------------
+// RECORD TUTORIAL ACCESS (AUTHENTICATED READING PROGRESS)
+// ----------------------------------------------------------------------------
+
+// Deliberately omit locale so request payloads stay distinct from completeTutorial.
+export const RecordTutorialAccessSchema = z.object({
+  slug: z.string().min(1),
+});
+
+export const recordTutorialAccessHandler = async ({
+  data: input,
+  context,
+}: {
+  data: z.infer<typeof RecordTutorialAccessSchema>;
+  context?: { user?: { id?: string } } | undefined;
+}) => {
+  try {
+    const userId = context?.user?.id;
+    if (!userId) return { success: false, error: 'Unauthorized' };
+    const { slug } = input;
+    const tutorial = await ensurePublishedTutorialInDb(slug);
+    if (!tutorial) return { success: false, error: 'Tutorial not found' };
+
+    const binding = getRuntimeEnv().DB;
+    const now = Date.now();
+    await binding.batch([
+      binding
+        .prepare(
+          'INSERT INTO progress (id, user_id, tutorial_id, is_completed, attempts, used_hint, created_at, updated_at, last_accessed_at) VALUES (?, ?, ?, 0, 0, 0, ?, ?, ?) ON CONFLICT DO NOTHING',
+        )
+        .bind(crypto.randomUUID(), userId, tutorial.id, now, now, now),
+      binding
+        .prepare(
+          'UPDATE progress SET last_accessed_at = ?, updated_at = ? WHERE user_id = ? AND tutorial_id = ?',
+        )
+        .bind(now, now, userId, tutorial.id),
+    ]);
+
+    return {
+      success: true,
+      data: { slug },
+    };
+  } catch {
+    console.error('Error recording tutorial access:');
+    return {
+      success: false,
+      error: 'An error occurred while processing your request.',
+    };
+  }
+};
+
+export const recordTutorialAccess = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .inputValidator((data: unknown) => RecordTutorialAccessSchema.parse(data))
+  .handler(recordTutorialAccessHandler);
 
 // ----------------------------------------------------------------------------
 // MARK TUTORIAL COMPLETE
@@ -391,47 +517,7 @@ export const completeTutorialHandler = async ({
     const userId = context?.user?.id;
     if (!userId) return { success: false, error: 'Unauthorized' };
     const { slug } = input;
-    const tutorialContent = await getTutorialCatalogDetail(slug, 'en');
-
-    if (!tutorialContent)
-      return { success: false, error: 'Tutorial not found' };
-
-    const existingTutorial = await db.query.tutorials.findFirst({
-      where: eq(tutorials.slug, slug),
-    });
-
-    if (existingTutorial && !existingTutorial.isPublished) {
-      return { success: false, error: 'Tutorial not found' };
-    }
-
-    const tutorial =
-      existingTutorial ??
-      (await ensureEntityInDb({
-        slug,
-        findExisting: (value) =>
-          db.query.tutorials.findFirst({
-            where: eq(tutorials.slug, value),
-          }),
-        fetchContent: () => Promise.resolve(tutorialContent),
-        insert: async (tutorialContent) =>
-          (
-            await db
-              .insert(tutorials)
-              .values({
-                slug: tutorialContent.slug,
-                title: {
-                  en: tutorialContent.title,
-                  id: tutorialContent.title,
-                },
-                order: tutorialContent.order,
-                estimatedMinutes: tutorialContent.estimatedMinutes,
-                tags: tutorialContent.tags,
-                isPublished: true,
-              })
-              .returning()
-          )[0],
-        logger,
-      }));
+    const tutorial = await ensurePublishedTutorialInDb(slug);
 
     if (!tutorial) return { success: false, error: 'Tutorial not found' };
 

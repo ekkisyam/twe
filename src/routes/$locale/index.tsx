@@ -1,8 +1,10 @@
 import { createFileRoute, getRouteApi, Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   BookOpen,
   Check,
+  CheckCircle2,
   Code2,
   FlaskConical,
   Play,
@@ -55,10 +57,50 @@ function HomePage() {
   const { locale } = routeApi.useParams();
   const { t } = useTranslation('home');
   const params = localeParams(locale);
-  const lessonsResponse = routeApi.useLoaderData();
+  const { data: auth } = useSuspenseQuery(authQueryOptions);
+  const { data: lessonsResponse } = useSuspenseQuery(
+    tutorialsListQueryOptions({
+      locale,
+      viewerId: auth.user?.id,
+    }),
+  );
   const currentLessons = lessonsResponse.success
     ? lessonsResponse.data.slice(0, 3)
     : [];
+
+  const signedInResume =
+    auth.isAuthenticated && auth.user && lessonsResponse.success
+      ? (() => {
+          const firstName =
+            auth.user.name?.trim().split(/\s+/)[0] ||
+            auth.user.email.split('@')[0] ||
+            'QA';
+          const { completion, lastAccessedSlug } = lessonsResponse.meta;
+          const lastAccessedLesson = lastAccessedSlug
+            ? lessonsResponse.data.find(
+                (lesson) =>
+                  lesson.slug === lastAccessedSlug && !lesson.isCompleted,
+              )
+            : undefined;
+          const resumableLesson =
+            lastAccessedLesson ??
+            lessonsResponse.data.find(
+              (lesson) => lesson.kind === 'core' && !lesson.isCompleted,
+            ) ??
+            lessonsResponse.data.find((lesson) => !lesson.isCompleted);
+          const hasStarted =
+            completion.completedCoreLessons > 0 ||
+            completion.completedCorePractice > 0 ||
+            Boolean(lastAccessedSlug);
+
+          return {
+            firstName,
+            completion,
+            resumableLesson,
+            hasStarted,
+          };
+        })()
+      : null;
 
   const methodSteps = [
     { number: '01', label: t('learnPractice.steps.learn.label'), title: t('learnPractice.steps.learn.title'), description: t('learnPractice.steps.learn.description'), icon: BookOpen },
@@ -68,6 +110,98 @@ function HomePage() {
 
   return (
     <div className="overflow-hidden bg-[var(--warm-canvas)] text-[var(--graphite)]">
+      {signedInResume && (
+        <section
+          data-testid="home-resume-strip"
+          aria-label={t('resume.eyebrow')}
+          className="mx-auto max-w-7xl px-6 pt-8 sm:px-8 lg:px-12"
+        >
+          <div className="flex flex-col gap-5 rounded-xl border border-[var(--brand-orange)]/25 bg-[var(--paper-surface)] p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 space-y-1.5">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--brand-orange-text)]">
+                {t('resume.eyebrow')}
+              </p>
+              <h2 className="text-xl font-semibold tracking-[-0.025em] text-[var(--graphite)]">
+                {signedInResume.hasStarted
+                  ? t('resume.welcomeBack', { name: signedInResume.firstName })
+                  : t('resume.welcomeNew', { name: signedInResume.firstName })}
+              </h2>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--muted-graphite)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2
+                    className="h-4 w-4 text-[var(--brand-orange-text)]"
+                    aria-hidden="true"
+                  />
+                  {t('resume.progressSummary', {
+                    lessons: signedInResume.completion.completedCoreLessons,
+                    lessonTotal: signedInResume.completion.coreLessons,
+                    practice: signedInResume.completion.completedCorePractice,
+                    practiceTotal: signedInResume.completion.corePractice,
+                  })}
+                </span>
+                <Link
+                  to={LocaleRoutes.profile}
+                  params={params}
+                  className="font-medium text-[var(--brand-orange-text)] underline decoration-[var(--brand-orange)]/40 underline-offset-4 hover:text-[var(--graphite)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)]"
+                >
+                  {t('resume.openProfile')}
+                </Link>
+              </p>
+            </div>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap lg:shrink-0">
+              {signedInResume.resumableLesson ? (
+                <Link
+                  to={LocaleRoutes.learnDetail}
+                  params={{
+                    ...params,
+                    slug: signedInResume.resumableLesson.slug,
+                  }}
+                  className="motion-hover-lift motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--brand-orange-deep)] px-4 py-2 text-sm font-medium text-white hover:bg-[#9c3618] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--paper-surface)]"
+                >
+                  <span className="max-w-[18rem] truncate">
+                    {signedInResume.hasStarted
+                      ? t('resume.continueReading', {
+                          title: signedInResume.resumableLesson.title,
+                        })
+                      : t('resume.startFirstLesson', {
+                          title: signedInResume.resumableLesson.title,
+                        })}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link
+                  to={LocaleRoutes.learn}
+                  params={params}
+                  className="motion-hover-lift motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--brand-orange-deep)] px-4 py-2 text-sm font-medium text-white hover:bg-[#9c3618] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--paper-surface)]"
+                >
+                  <span>{t('resume.allLessonsDone')}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              )}
+              {signedInResume.completion.completedCorePractice === 0 ? (
+                <Link
+                  to={LocaleRoutes.practiceDetail}
+                  params={{ ...params, slug: 'pw-first-test' }}
+                  className="motion-hover-lift motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] px-4 py-2 text-sm font-medium text-[var(--graphite)] transition-colors hover:border-[var(--graphite)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--paper-surface)]"
+                >
+                  <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t('resume.tryFirstPractice')}</span>
+                </Link>
+              ) : (
+                <Link
+                  to={LocaleRoutes.practice}
+                  params={params}
+                  className="motion-hover-lift motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--soft-border)] bg-[var(--warm-canvas)] px-4 py-2 text-sm font-medium text-[var(--graphite)] transition-colors hover:border-[var(--graphite)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--paper-surface)]"
+                >
+                  <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t('resume.openPractice')}</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-16 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-4 lg:px-12 lg:pb-28 lg:pt-20">
         <div className="relative z-10 max-w-2xl">
           <p className="reveal mb-6 font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--brand-orange-text)]">

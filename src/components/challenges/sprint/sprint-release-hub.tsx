@@ -127,14 +127,16 @@ export function SprintReleaseHub({
   const [guestSlugs, setGuestSlugs] = useState<string[]>([]);
 
   useEffect(() => {
-    setGuestSlugs(getGuestCompletedSprintSlugs());
-  }, []);
+    setGuestSlugs(isAuthenticated ? [] : getGuestCompletedSprintSlugs());
+  }, [isAuthenticated]);
 
   const sprintGroups = groupTicketsBySprint(tickets);
   if (sprintGroups.length === 0) return null;
 
   const isTicketDone = (ticket: PracticeChallenge) =>
-    isSprintTicketCompleted(ticket.slug, ticket.isCompleted, guestSlugs);
+    isAuthenticated
+      ? Boolean(ticket.isCompleted)
+      : isSprintTicketCompleted(ticket.slug, ticket.isCompleted, guestSlugs);
 
   const totalPortfolioTickets = sprintGroups.reduce(
     (sum, group) => sum + group.tickets.length,

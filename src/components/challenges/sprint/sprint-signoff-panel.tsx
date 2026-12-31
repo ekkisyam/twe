@@ -210,6 +210,9 @@ export function SprintSignoffPanel({
           <Link
             to={LocaleRoutes.login}
             params={localeParams(locale)}
+            search={{
+              redirect: `/${locale}/practice?sprint=${encodeURIComponent(sprintId)}`,
+            }}
             className="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
           >
             {t('common:actions.signIn')}

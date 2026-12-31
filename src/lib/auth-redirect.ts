@@ -21,3 +21,36 @@ export function buildAuthCallbackUrl(
 ): string {
   return sanitizeRedirectPath(redirectPath, `/${locale}`);
 }
+
+const AUTH_ROUTE_SEGMENTS = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+];
+
+/**
+ * Builds a sanitized `?redirect=` value from the current location, omitting
+ * home and authentication routes so sign-in always returns somewhere useful.
+ */
+export function buildLoginRedirectParam(
+  pathname: string,
+  searchStr: string | undefined,
+  locale: string,
+): string | undefined {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+  if (normalizedPath === '/' || normalizedPath === `/${locale}`) {
+    return undefined;
+  }
+  if (
+    AUTH_ROUTE_SEGMENTS.some(
+      (seg) => normalizedPath.endsWith(seg) || normalizedPath.includes(`${seg}/`),
+    )
+  ) {
+    return undefined;
+  }
+  const raw = `${pathname}${searchStr || ''}`;
+  const safe = sanitizeRedirectPath(raw, '');
+  return safe || undefined;
+}

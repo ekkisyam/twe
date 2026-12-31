@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAdminUsers, updateUserStatus } from '@/server/admin/users.fn';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Shield, ShieldAlert, Search, Eye } from 'lucide-react';
+import { ArrowLeft, BookOpen, Shield, ShieldAlert, Search, Eye } from 'lucide-react';
 import {
     Table,
     TableBody,
@@ -31,11 +31,21 @@ interface AdminUser {
     id: string;
     name: string | null;
     email: string;
+    emailVerified: boolean;
     image: string | null;
     role: 'USER' | 'ADMIN';
+    xp: number;
+    level: number;
     showOnLeaderboard: boolean;
     submissionCount: number;
-    createdAt: Date;
+    passedSubmissionCount: number;
+    failedSubmissionCount: number;
+    tutorialStartedCount: number;
+    tutorialCompletedCount: number;
+    challengeAttemptedCount: number;
+    challengeCompletedCount: number;
+    lastActiveAt: Date | string | null;
+    createdAt: Date | string;
 }
 
 export const Route = createFileRoute('/admin/users/')({
@@ -156,7 +166,9 @@ function UserManager() {
                             <TableRow>
                                 <TableHead>User</TableHead>
                                 <TableHead>Role</TableHead>
-                                <TableHead>Submissions</TableHead>
+                                <TableHead>Learn</TableHead>
+                                <TableHead>Practice</TableHead>
+                                <TableHead>Last Active</TableHead>
                                 <TableHead>Joined</TableHead>
                                 <TableHead className="text-right">
                                     Leaderboard Visibility
@@ -167,7 +179,7 @@ function UserManager() {
                             {paginatedUsers.length === 0 ? (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={5}
+                                        colSpan={7}
                                         className="text-center h-24 text-muted-foreground"
                                     >
                                         {searchQuery
@@ -254,7 +266,19 @@ function UserRow({
                         <span className="font-medium text-sm group-hover:text-primary transition-colors truncate">
                             {user.name || 'Anonymous'}
                         </span>
-                        <span className="text-xs text-muted-foreground truncate">{user.email}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-xs text-muted-foreground truncate">{user.email}</span>
+                            <Badge
+                                variant="outline"
+                                className={
+                                    user.emailVerified
+                                        ? 'px-1.5 py-0 text-[10px] bg-green-500/10 text-green-700 border-green-500/20'
+                                        : 'px-1.5 py-0 text-[10px] bg-amber-500/10 text-amber-700 border-amber-500/20'
+                                }
+                            >
+                                {user.emailVerified ? 'Verified' : 'Unverified'}
+                            </Badge>
+                        </div>
                         <span className="text-[10px] text-muted-foreground font-mono truncate">
                             {user.id}
                         </span>
@@ -273,13 +297,30 @@ function UserRow({
                     {user.role}
                 </Badge>
             </TableCell>
-            <TableCell>
-                <div className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-muted-foreground" />
-                    {user.submissionCount}
+            <TableCell className="text-sm">
+                <div className="flex items-center gap-1.5 whitespace-nowrap">
+                    <BookOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span>{user.tutorialCompletedCount} done</span>
+                </div>
+                <div className="text-xs text-muted-foreground">
+                    {user.tutorialStartedCount} read
                 </div>
             </TableCell>
-            <TableCell className="text-muted-foreground text-sm">
+            <TableCell className="text-sm">
+                <div className="flex items-center gap-1.5 whitespace-nowrap">
+                    <Shield className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span>{user.challengeCompletedCount} solved</span>
+                </div>
+                <div className="text-xs text-muted-foreground">
+                    {user.submissionCount} runs
+                </div>
+            </TableCell>
+            <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
+                {user.lastActiveAt
+                    ? new Date(user.lastActiveAt).toLocaleDateString()
+                    : '—'}
+            </TableCell>
+            <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
                 {new Date(user.createdAt).toLocaleDateString()}
             </TableCell>
             <TableCell className="text-right">

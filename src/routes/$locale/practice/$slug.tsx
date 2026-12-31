@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-router';
 import { createClientOnlyFn } from '@tanstack/react-start';
 import { useTranslation } from 'react-i18next';
-import { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   useMutation,
   useQueryClient,
@@ -30,7 +30,10 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { type TestResult } from '@/components/challenges/test-results';
-import { createSubmission } from '@/server/submissions.fn';
+import {
+  createSubmission,
+  recordChallengeAttempt,
+} from '@/server/submissions.fn';
 import { authQueryOptions } from '@/lib/auth.query';
 import { trackEvent } from '@/lib/analytics';
 import { AuthGuardDialog } from '@/components/auth/auth-guard-dialog';
@@ -115,6 +118,14 @@ function ChallengeDetailPage() {
   const viewedChallenge = challengeResponse.success
     ? challengeResponse.data
     : null;
+
+  const lastAttemptKeyRef = useRef<string | null>(null);
+  const attemptWriteCountRef = useRef(0);
+
+  useEffect(() => {
+    lastAttemptKeyRef.current = null;
+    attemptWriteCountRef.current = 0;
+  }, [viewedChallenge?.slug]);
 
   useEffect(() => {
     if (!viewedChallenge) return;
@@ -297,6 +308,47 @@ function ChallengeDetailPage() {
     [challenge, submitMutation, userId, locale, t],
   );
 
+  const handleAttemptFailed = useCallback(
+    (data: {
+      code: string;
+      testResults: TestResult[];
+      executionTime?: number;
+    }) => {
+      if (!challenge || !userId || challenge.isCompleted) return;
+      if (attemptWriteCountRef.current >= 5) return;
+
+      const trimmedCode = data.code.trim();
+      if (!trimmedCode) return;
+
+      const firstError =
+        data.testResults.find((result) => !result.passed && result.error)
+          ?.error ?? '';
+      const dedupeKey = `${challenge.slug}:${trimmedCode}:${firstError}`;
+      if (lastAttemptKeyRef.current === dedupeKey) return;
+
+      lastAttemptKeyRef.current = dedupeKey;
+      attemptWriteCountRef.current += 1;
+
+      void recordChallengeAttempt({
+        data: {
+          challengeSlug: challenge.slug,
+          code: data.code.slice(0, 50_000),
+          testResults: data.testResults.map((result) => ({
+            passed: result.passed,
+            ...(result.error ? { error: result.error.slice(0, 2_000) } : {}),
+          })),
+          ...omitUndefined({
+            executionTime:
+              data.executionTime !== undefined
+                ? Math.max(0, Math.round(data.executionTime))
+                : undefined,
+          }),
+        },
+      }).catch(() => {});
+    },
+    [challenge, userId],
+  );
+
   if (!challenge) {
     return (
       <div className="min-h-screen p-6 md:p-10">
@@ -333,6 +385,7 @@ function ChallengeDetailPage() {
               key={challenge.id}
               challenge={challenge}
               onSubmit={handleSubmit}
+              onAttemptFailed={handleAttemptFailed}
               {...omitUndefined({ userId })}
               hintUsed={challengeData?.userProgress?.usedHint || false}
               initialHintContent={

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   buildAuthCallbackUrl,
+  buildLoginRedirectParam,
   sanitizeRedirectPath,
 } from '@/lib/auth-redirect';
 
@@ -25,5 +26,26 @@ describe('auth redirect sanitization', () => {
     expect(sanitizeRedirectPath('', '/en')).toBe('/en');
     expect(sanitizeRedirectPath(undefined, '/id')).toBe('/id');
     expect(sanitizeRedirectPath(null, '/en')).toBe('/en');
+  });
+
+  test('builds login redirect params while omitting home and auth pages', () => {
+    expect(
+      buildLoginRedirectParam(
+        '/id/practice',
+        '?mode=drills&track=selectors',
+        'id',
+      ),
+    ).toBe('/id/practice?mode=drills&track=selectors');
+    expect(
+      buildLoginRedirectParam('/en/learn/dom-tree-hierarchy', '', 'en'),
+    ).toBe('/en/learn/dom-tree-hierarchy');
+    expect(buildLoginRedirectParam('/', '', 'en')).toBeUndefined();
+    expect(buildLoginRedirectParam('/en', '', 'en')).toBeUndefined();
+    expect(buildLoginRedirectParam('/id/', '', 'id')).toBeUndefined();
+    expect(buildLoginRedirectParam('/en/login', '', 'en')).toBeUndefined();
+    expect(buildLoginRedirectParam('/id/register', '', 'id')).toBeUndefined();
+    expect(
+      buildLoginRedirectParam('//evil.com/path', '', 'en'),
+    ).toBeUndefined();
   });
 });

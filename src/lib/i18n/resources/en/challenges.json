@@ -357,6 +357,8 @@
       "engineeringTips": "Engineering tips",
       "revealTip": "Reveal tip {{current}}/{{total}}",
       "postPassTitle": "Ticket verified",
+      "approveToSave": "Approve QA Gate to save progress & earn +{{xp}} XP.",
+      "approveToSaveCta": "Approve QA Gate (+{{xp}} XP)",
       "nextTicket": "Next ticket: {{key}}",
       "returnToSignoff": "Open Release Sign-Off",
       "environmentLabel": "Build",

@@ -85,6 +85,11 @@ export interface ChallengePlaygroundProps {
         executionTime?: number;
         revealedSolution?: boolean;
     }) => void;
+    onAttemptFailed?: (data: {
+        code: string;
+        testResults: TestResult[];
+        executionTime?: number;
+    }) => void;
     userId?: string;
     className?: string;
     hintUsed?: boolean; // Whether user has already used hint for this challenge

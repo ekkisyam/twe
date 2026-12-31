@@ -357,6 +357,8 @@
       "engineeringTips": "Catatan teknis",
       "revealTip": "Buka tip {{current}}/{{total}}",
       "postPassTitle": "Tiket terverifikasi",
+      "approveToSave": "Klik Approve QA Gate untuk simpan progres & +{{xp}} XP.",
+      "approveToSaveCta": "Approve QA Gate (+{{xp}} XP)",
       "nextTicket": "Tiket berikutnya: {{key}}",
       "returnToSignoff": "Buka Sign-Off Rilis",
       "environmentLabel": "Build",
