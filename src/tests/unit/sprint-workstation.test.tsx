@@ -386,4 +386,92 @@ describe('Sprint Workstation M4 Integration', () => {
       });
     }
   });
+
+  it('shows sticky Approve QA Gate button for authenticated unsaved Sprint pass while keeping Next Ticket link', () => {
+    const challenge = createSprintChallenge({ isCompleted: false });
+    const onSubmit = mock();
+    const execution = createMockExecution({ handleSubmit: onSubmit });
+    const state = createPlaygroundState({
+      hasPassed: true,
+      selectedFile: '/tests/catalog.spec.ts',
+      openFiles: ['/tests/catalog.spec.ts'],
+      fileContents: challenge.files ?? {},
+      currentVfsPath: '/app/products.html',
+    });
+
+    render(
+      <SprintWorkstationLayout
+        challenge={challenge}
+        state={state}
+        execution={execution}
+        previewIframeRef={createRef<HTMLIFrameElement>()}
+        userId="user-1"
+      />,
+    );
+
+    const footer = screen.getByTestId('sprint-sticky-pass-footer');
+    const approveBtn = screen.getByTestId('sprint-sticky-approve-btn');
+    expect(approveBtn).toBeTruthy();
+    expect(footer.querySelector('a')).toBeTruthy();
+    fireEvent.click(approveBtn);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores guest localStorage completion slugs in SprintReleaseHub when authenticated', async () => {
+    const { SprintReleaseHub } = await import(
+      '@/components/challenges/sprint/sprint-release-hub'
+    );
+    const { clearGuestSprintProgress, markGuestSprintTicketCompleted } =
+      await import('@/lib/sprint-progress');
+
+    clearGuestSprintProgress();
+    markGuestSprintTicketCompleted('sprint1-tme-101-cart-triage');
+
+    const tickets = [
+      {
+        id: 't1',
+        slug: 'sprint1-tme-101-cart-triage',
+        title: 'Cart triage',
+        description: 'desc',
+        difficulty: 'EASY' as const,
+        type: 'PLAYWRIGHT' as const,
+        category: 'e2e-sprint',
+        xpReward: 50,
+        order: 1,
+        tags: [],
+        isPublished: true,
+        completionCount: 0,
+        isCompleted: false,
+        sprint: createSprintChallenge().sprint!,
+      },
+    ];
+
+    const { rerender } = render(
+      <SprintReleaseHub
+        tickets={tickets}
+        drillCount={0}
+        locale="en"
+        isAuthenticated={true}
+        onSwitchToDrills={() => {}}
+      />,
+    );
+
+    expect(screen.getByTestId('sprint-ticket-row-tme-101').textContent).not.toContain(
+      'challenges:sprint.hub.statusVerified',
+    );
+    expect(screen.getByText('challenges:sprint.hub.statusBlocked')).toBeTruthy();
+
+    rerender(
+      <SprintReleaseHub
+        tickets={tickets}
+        drillCount={0}
+        locale="en"
+        isAuthenticated={false}
+        onSwitchToDrills={() => {}}
+      />,
+    );
+
+    expect(screen.getByText('challenges:sprint.hub.statusReady')).toBeTruthy();
+    clearGuestSprintProgress();
+  });
 });

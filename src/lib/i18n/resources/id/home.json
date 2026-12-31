@@ -94,5 +94,17 @@
         "feedback": "Gampang pecah saat class layout berubah, dan teks heading sebenarnya adalah 'Your cart', bukan 'Cart'."
       }
     }
+  },
+  "resume": {
+    "eyebrow": "RUANG BELAJARMU",
+    "welcomeBack": "Selamat datang kembali, {{name}}",
+    "welcomeNew": "Siap mulai belajar, {{name}}?",
+    "progressSummary": "Progres inti: {{lessons}}/{{lessonTotal}} pelajaran · {{practice}}/{{practiceTotal}} latihan",
+    "continueReading": "Lanjutkan: {{title}}",
+    "startFirstLesson": "Mulai pelajaran pertama: {{title}}",
+    "allLessonsDone": "Semua pelajaran inti selesai — tinjau materi",
+    "tryFirstPractice": "Coba tantangan Playwright pertama",
+    "openPractice": "Buka Practice",
+    "openProfile": "Lihat Progres"
   }
 }

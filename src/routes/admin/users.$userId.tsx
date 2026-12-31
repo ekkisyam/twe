@@ -19,6 +19,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import {
     ArrowLeft,
+    BookOpen,
+    Clock,
     Mail,
     Calendar,
     Shield,
@@ -107,6 +109,16 @@ function UserDetailPage() {
                             <Badge variant={user.role === 'ADMIN' ? 'default' : 'secondary'}>
                                 {user.role}
                             </Badge>
+                            <Badge
+                                variant="outline"
+                                className={
+                                    user.emailVerified
+                                        ? 'bg-green-500/10 text-green-700 border-green-500/20'
+                                        : 'bg-amber-500/10 text-amber-700 border-amber-500/20'
+                                }
+                            >
+                                {user.emailVerified ? 'Verified' : 'Unverified'}
+                            </Badge>
                             {!user.showOnLeaderboard && (
                                 <Badge variant="destructive" className="bg-red-500/10 text-red-600 border-red-500/20">
                                     Shadow Banned
@@ -124,6 +136,15 @@ function UserDetailPage() {
                             <span>Joined {new Date(user.createdAt).toLocaleDateString()}</span>
                         </div>
                         <div className="flex items-center gap-3 text-sm">
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            <span>
+                                Last active{' '}
+                                {user.lastActiveAt
+                                    ? new Date(user.lastActiveAt).toLocaleString()
+                                    : '—'}
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-3 text-sm">
                             <Shield className="h-4 w-4 text-muted-foreground" />
                             <span>ID: <code className="text-[10px] bg-muted px-1 rounded">{user.id}</code></span>
                         </div>
@@ -132,7 +153,7 @@ function UserDetailPage() {
 
                 {/* Stats & Activity */}
                 <div className="md:col-span-2 space-y-6">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <Card>
                             <CardContent className="pt-6">
                                 <div className="flex items-center justify-between">
@@ -148,16 +169,86 @@ function UserDetailPage() {
                         <Card>
                             <CardContent className="pt-6">
                                 <div className="flex items-center justify-between">
+                                    <span className="text-sm font-medium text-muted-foreground">Lessons</span>
+                                    <BookOpen className="h-4 w-4 text-primary" />
+                                </div>
+                                <div className="text-2xl font-bold mt-2">{user.completedTutorialCount}</div>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                    {user.startedTutorialCount} read
+                                </p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardContent className="pt-6">
+                                <div className="flex items-center justify-between">
                                     <span className="text-sm font-medium text-muted-foreground">Challenges</span>
                                     <CheckCircle2 className="h-4 w-4 text-green-500" />
                                 </div>
                                 <div className="text-2xl font-bold mt-2">{user.completedChallengeCount}</div>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    {user.progressCount} attempted
+                                    {user.attemptedChallengeCount} attempted
                                 </p>
                             </CardContent>
                         </Card>
                     </div>
+
+                    <Card>
+                        <CardHeader>
+                            <div className="flex items-center gap-2">
+                                <BookOpen className="h-5 w-5 text-primary" />
+                                <CardTitle className="text-lg">Lesson Activity</CardTitle>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Lesson</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead className="text-right">Last Accessed</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {!user.tutorialProgress || user.tutorialProgress.length === 0 ? (
+                                        <TableRow>
+                                            <TableCell colSpan={3} className="text-center h-20 text-muted-foreground">
+                                                No lesson activity yet.
+                                            </TableCell>
+                                        </TableRow>
+                                    ) : (
+                                        user.tutorialProgress.map((item) => (
+                                            <TableRow key={item.id}>
+                                                <TableCell>
+                                                    <div className="flex flex-col">
+                                                        <span className="text-sm font-medium">
+                                                            {item.title && typeof item.title === 'object'
+                                                                ? item.title.en
+                                                                : item.slug}
+                                                        </span>
+                                                        <span className="text-xs text-muted-foreground font-mono">
+                                                            {item.slug}
+                                                        </span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    {item.isCompleted ? (
+                                                        <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">Completed</Badge>
+                                                    ) : (
+                                                        <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-500/20">Reading</Badge>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="text-right text-xs text-muted-foreground">
+                                                    {item.lastAccessedAt
+                                                        ? new Date(item.lastAccessedAt).toLocaleDateString()
+                                                        : '—'}
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
 
                     <Card>
                         <CardHeader>

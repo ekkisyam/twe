@@ -38,7 +38,7 @@ export function AuthGuardDialog({
   const displayTitle = title || t('auth:guard.title');
   const displayDescription = description || t('auth:guard.description');
   const resolvedCallbackUrl = buildAuthCallbackUrl(
-    callbackURL ?? location.pathname,
+    callbackURL ?? `${location.pathname}${location.searchStr || ''}`,
     locale,
   );
 

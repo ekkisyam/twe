@@ -94,5 +94,17 @@
         "feedback": "This breaks easily when layout classes change, and the heading text is 'Your cart', not 'Cart'."
       }
     }
+  },
+  "resume": {
+    "eyebrow": "YOUR LEARNING WORKSPACE",
+    "welcomeBack": "Welcome back, {{name}}",
+    "welcomeNew": "Ready to begin, {{name}}?",
+    "progressSummary": "Core progress: {{lessons}}/{{lessonTotal}} lessons · {{practice}}/{{practiceTotal}} practice",
+    "continueReading": "Continue: {{title}}",
+    "startFirstLesson": "Start first lesson: {{title}}",
+    "allLessonsDone": "Core lessons complete — review lessons",
+    "tryFirstPractice": "Try first Playwright challenge",
+    "openPractice": "Open Practice",
+    "openProfile": "View Progress"
   }
 }

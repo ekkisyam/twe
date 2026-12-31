@@ -18,9 +18,18 @@ const AuthRedirectSearchSchema = z.object({
 
 export const Route = createFileRoute('/$locale/register')({
   validateSearch: AuthRedirectSearchSchema,
-  beforeLoad: ({ context, params }) => {
+  beforeLoad: ({ context, params, search }) => {
     const { auth } = context;
     if (auth?.isAuthenticated) {
+      const safeTarget = search.redirect
+        ? sanitizeRedirectPath(search.redirect, '')
+        : '';
+      if (safeTarget) {
+        redirect({
+          href: safeTarget,
+          throw: true,
+        });
+      }
       redirect({
         to: LocaleRoutes.home,
         params: localeParams(params.locale),

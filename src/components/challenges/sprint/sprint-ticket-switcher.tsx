@@ -35,6 +35,7 @@ export interface SprintTicketSwitcherProps {
   hasPassed: boolean;
   guestCompletedSlugs: readonly string[];
   compact?: boolean;
+  isAuthenticated?: boolean;
 }
 
 export function SprintTicketSwitcher({
@@ -47,12 +48,18 @@ export function SprintTicketSwitcher({
   hasPassed,
   guestCompletedSlugs,
   compact = false,
+  isAuthenticated = false,
 }: SprintTicketSwitcherProps) {
   const { t } = useTranslation(['challenges']);
 
   const isTicketDone = (item: SprintTicketNavItem): boolean =>
-    isSprintTicketCompleted(item.slug, item.isCompleted, guestCompletedSlugs) ||
-    (item.slug === currentSlug && hasPassed);
+    isAuthenticated
+      ? Boolean(item.isCompleted)
+      : isSprintTicketCompleted(
+          item.slug,
+          item.isCompleted,
+          guestCompletedSlugs,
+        ) || (item.slug === currentSlug && hasPassed);
 
   const totalTickets = tickets.length > 0 ? tickets.length : 5;
   const completedCount = tickets.filter(isTicketDone).length;

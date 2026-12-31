@@ -20,6 +20,7 @@ import { UserMenu } from '@/components/user-menu';
 import { signOut } from '@/lib/auth.client';
 import { BugReportDialog } from '@/components/bug-report-dialog';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { buildLoginRedirectParam } from '@/lib/auth-redirect';
 import { localeParams, LocaleRoutes } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
@@ -38,6 +39,12 @@ export function HeaderComponent({ session }: { session: AuthSession | null }) {
   const isAuthPage =
     location.pathname.includes('/login') ||
     location.pathname.includes('/register');
+  const loginRedirect = buildLoginRedirectParam(
+    location.pathname,
+    location.searchStr,
+    locale,
+  );
+  const loginSearch = loginRedirect ? { redirect: loginRedirect } : {};
 
   // Handle scroll effect
   useEffect(() => {
@@ -216,6 +223,7 @@ export function HeaderComponent({ session }: { session: AuthSession | null }) {
                     <Link
                       to={LocaleRoutes.login}
                       params={localeParams(locale)}
+                      search={loginSearch}
                       className="inline-flex min-h-11 items-center text-[0.9rem] font-medium text-[var(--graphite)] transition-colors hover:text-[var(--brand-orange-text)] focus-visible:text-[var(--brand-orange-text)]"
                     >
                       {t('common:actions.signIn')}
@@ -456,6 +464,7 @@ export function HeaderComponent({ session }: { session: AuthSession | null }) {
                     <Link
                       to={LocaleRoutes.login}
                       params={localeParams(locale)}
+                      search={loginSearch}
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex min-h-12 items-center gap-3 px-1 text-[1rem] font-medium text-[var(--graphite)] transition-colors hover:text-[var(--brand-orange-text)]"
                     >

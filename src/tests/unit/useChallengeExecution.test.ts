@@ -995,4 +995,162 @@ describe('useChallengeExecution', () => {
         expect(setExecutionSnapshotUrl).toHaveBeenCalledWith(null);
         expect(setExecutionSnapshotStageId).toHaveBeenCalledWith(null);
     });
+
+    it('writes guest Sprint completion to localStorage only when unauthenticated', async () => {
+        window.localStorage.clear();
+        spyOn(executor, 'executePlaywrightCode').mockResolvedValue({
+            status: 'PASSED',
+            output: 'Success',
+            assertionCount: 1,
+            executionTime: 42,
+            logs: [],
+        });
+
+        const sprintChallenge = createChallenge({
+            id: 'sprint-tme-101',
+            slug: 'sprint1-tme-101-cart-triage',
+            type: 'PLAYWRIGHT',
+            starterCode: 'expect(true).toBe(true);',
+            sprint: {
+                sprintId: 'tokomeerkat-sprint-1',
+                sprintTitle: 'TokoMeerkat Storefront',
+                releaseVersion: 'v1.4.3',
+                ticketKey: 'TME-101',
+                ticketOrder: 1,
+                ticketType: 'ci_triage',
+                severity: 'high',
+                environmentLabel: 'staging.tokomeerkat.id/products',
+                branchName: 'fix/tme-101',
+                reporter: { name: 'GitHub Actions', role: 'CI' },
+                contextNote: 'Context',
+                reproSteps: ['Step 1'],
+                acceptanceCriteria: ['Criterion 1'],
+                passNote: 'Verified',
+            },
+        });
+
+        const { result: authResult } = renderHook(() =>
+            useChallengeExecution(
+                createPlaygroundState({
+                    ...mockState,
+                    code: 'expect(true).toBe(true);',
+                }),
+                createPlaygroundProps({
+                    ...mockProps,
+                    challenge: sprintChallenge,
+                    userId: 'user-123',
+                }),
+                mockIframe,
+            ),
+        );
+
+        const { getGuestCompletedSprintSlugs } = await import(
+            '@/lib/sprint-progress'
+        );
+
+        await act(async () => {
+            await authResult.current.handleRunCode();
+        });
+        expect(getGuestCompletedSprintSlugs()).toEqual([]);
+
+        const guestBaseProps = { ...mockProps };
+        delete guestBaseProps.userId;
+        const { result: guestResult } = renderHook(() =>
+            useChallengeExecution(
+                createPlaygroundState({
+                    ...mockState,
+                    code: 'expect(true).toBe(true);',
+                }),
+                createPlaygroundProps({
+                    ...guestBaseProps,
+                    challenge: sprintChallenge,
+                }),
+                mockIframe,
+            ),
+        );
+
+        await act(async () => {
+            await guestResult.current.handleRunCode();
+        });
+        expect(getGuestCompletedSprintSlugs()).toContain(
+            'sprint1-tme-101-cart-triage',
+        );
+    });
+
+    it('invokes onAttemptFailed for incomplete failed code and selector runs, and skips completed challenges', async () => {
+        spyOn(executor, 'executePlaywrightCode').mockResolvedValue({
+            status: 'FAILED',
+            output: 'Assertion failed',
+            error: 'Assertion failed',
+            executionTime: 25,
+        });
+
+        const onAttemptFailed = mock();
+        const { result: incompleteCode } = renderHook(() =>
+            useChallengeExecution(
+                mockState,
+                createPlaygroundProps({
+                    ...mockProps,
+                    challenge: createChallenge({
+                        ...mockProps.challenge,
+                        isCompleted: false,
+                    }),
+                    onAttemptFailed,
+                }),
+                mockIframe,
+            ),
+        );
+        await act(async () => {
+            await incompleteCode.current.handleRunCode();
+        });
+        expect(onAttemptFailed).toHaveBeenCalledTimes(1);
+
+        const onCompletedAttempt = mock();
+        const { result: completedCode } = renderHook(() =>
+            useChallengeExecution(
+                mockState,
+                createPlaygroundProps({
+                    ...mockProps,
+                    challenge: createChallenge({
+                        ...mockProps.challenge,
+                        isCompleted: true,
+                    }),
+                    onAttemptFailed: onCompletedAttempt,
+                }),
+                mockIframe,
+            ),
+        );
+        await act(async () => {
+            await completedCode.current.handleRunCode();
+        });
+        expect(onCompletedAttempt).not.toHaveBeenCalled();
+
+        const onSelectorFailed = mock();
+        const { result: selectorHook } = renderHook(() =>
+            useChallengeExecution(
+                createPlaygroundState({
+                    ...mockState,
+                    isCodeChallenge: false,
+                    isSelectorChallenge: true,
+                    selector: '.wrong',
+                    previewValidation: { isValid: false, matchCount: 0 },
+                }),
+                createPlaygroundProps({
+                    ...mockProps,
+                    challenge: createChallenge({
+                        ...mockProps.challenge,
+                        type: 'CSS_SELECTOR',
+                        targetSelector: '.right',
+                        isCompleted: false,
+                    }),
+                    onAttemptFailed: onSelectorFailed,
+                }),
+                mockIframe,
+            ),
+        );
+        act(() => {
+            selectorHook.current.handleValidateSelector();
+        });
+        expect(onSelectorFailed).toHaveBeenCalledTimes(1);
+    });
 });

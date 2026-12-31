@@ -237,8 +237,11 @@ test.describe('Tutorials', () => {
       'Not completed',
     );
     await expect(
-      page.getByTestId('lesson-status').getByRole('button'),
-    ).toHaveCount(0);
+      page.getByTestId('lesson-status').getByTestId('complete-tutorial-sidebar'),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId('lesson-status').getByTestId('complete-tutorial-sidebar'),
+    ).toHaveText('Sign in to Save Progress');
 
     const completeButton = page
       .getByTestId('lesson-completion-footer')
@@ -268,16 +271,33 @@ test.describe('Tutorials', () => {
         'Not completed',
       );
       await expect(
-        page.getByTestId('lesson-status').getByRole('button'),
-      ).toHaveCount(0);
+        page.getByTestId('lesson-status').getByTestId('complete-tutorial-sidebar'),
+      ).toBeVisible();
+      await expect(
+        page.getByTestId('lesson-status').getByTestId('complete-tutorial-sidebar'),
+      ).toHaveText('Mark lesson complete');
       await expect(
         page.getByRole('button', { name: 'Mark lesson complete' }),
-      ).toHaveCount(1);
+      ).toHaveCount(2);
       await expect(
         completionFooter.getByRole('button', {
           name: 'Mark lesson complete',
         }),
       ).toBeVisible();
+      const footerBeforeInlinePractice = await page.evaluate(() => {
+        const footer = document.querySelector(
+          '[data-testid="lesson-completion-footer"]',
+        );
+        const inlinePractice = document.querySelector(
+          '[data-testid="lesson-inline-practice"]',
+        );
+        if (!footer || !inlinePractice) return false;
+        return Boolean(
+          footer.compareDocumentPosition(inlinePractice) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+      });
+      expect(footerBeforeInlinePractice).toBe(true);
       await expect(
         completionFooter.getByRole('heading', { name: 'Finished reading?' }),
       ).toBeVisible();
@@ -335,9 +355,11 @@ test.describe('Tutorials', () => {
     let completionCaptured = false;
     await page.route('**/_serverFn/**', async (route) => {
       const request = route.request();
+      const postData = request.postData() ?? '';
       if (
         request.method() !== 'POST' ||
-        !request.postData()?.includes('dom-tree-hierarchy')
+        !postData.includes('dom-tree-hierarchy') ||
+        !postData.includes('"locale"')
       ) {
         await route.continue();
         return;

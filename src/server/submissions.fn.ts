@@ -2,11 +2,12 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { authMiddleware } from './auth.mw';
 import { db } from '@/db';
-import { submissions, challenges, testCases } from '@/db/schema';
+import { submissions, challenges, progress, testCases } from '@/db/schema';
 import { eq, and, sql, desc } from 'drizzle-orm';
 import { logger } from '@/lib/logger';
 import { getRawChallengeContent } from './content.server';
 import type { JsonValue, TestCaseDefinition } from '@/lib/content.types';
+import { getRuntimeEnv } from '#platform';
 import { ensureEntityInDb } from './ensure-entity-in-db';
 import { runProgressRewardTransaction } from './progress-rewards';
 
@@ -54,6 +55,160 @@ export const CreateSubmissionSchema = z.object({
   executionTime: z.number().optional(),
   locale: z.string().default('en'),
 });
+
+async function ensurePublishedChallengeInDb(challengeSlug: string) {
+  const challengeContent = await getRawChallengeContent(challengeSlug);
+  if (!challengeContent) return null;
+
+  const existingChallenge = await db.query.challenges.findFirst({
+    where: eq(challenges.slug, challengeSlug),
+  });
+  if (existingChallenge && !existingChallenge.isPublished) {
+    return null;
+  }
+
+  return (
+    existingChallenge ??
+    (await ensureEntityInDb({
+      slug: challengeSlug,
+      findExisting: (slug) =>
+        db.query.challenges.findFirst({
+          where: eq(challenges.slug, slug),
+        }),
+      fetchContent: (slug) => getRawChallengeContent(slug),
+      insert: async (fsChallenge) => {
+        const [newChallenge] = await db
+          .insert(challenges)
+          .values({
+            slug: fsChallenge.slug,
+            title: fsChallenge.title,
+            type: fsChallenge.type,
+            difficulty: fsChallenge.difficulty,
+            xpReward: fsChallenge.xpReward,
+            order: fsChallenge.order,
+            category: fsChallenge.category,
+            tags: fsChallenge.tags,
+            isPublished: true,
+          })
+          .returning();
+        if (!newChallenge) {
+          throw new Error(`Failed to create challenge ${fsChallenge.slug}`);
+        }
+
+        if (fsChallenge.testCases && fsChallenge.testCases.length > 0) {
+          await db.insert(testCases).values(
+            fsChallenge.testCases.map(
+              (tc: TestCaseDefinition, index: number) => ({
+                challengeId: newChallenge.id,
+                description: tc.description,
+                input: tc.input,
+                expectedOutput: tc.expectedOutput,
+                isHidden: tc.isHidden || false,
+                order: index,
+              }),
+            ),
+          );
+        }
+
+        return newChallenge;
+      },
+      logger,
+    }))
+  );
+}
+
+// ----------------------------------------------------------------------------
+// RECORD FAILED CHALLENGE ATTEMPT (AUTHENTICATED)
+// ----------------------------------------------------------------------------
+
+export const RecordChallengeAttemptSchema = z.object({
+  challengeSlug: z.string().min(1),
+  code: z.string().min(1).max(50_000),
+  testResults: z.array(
+    z.object({
+      passed: z.boolean(),
+      error: z.string().max(2_000).optional(),
+    }),
+  ),
+  executionTime: z.number().int().nonnegative().optional(),
+});
+
+export const recordChallengeAttemptHandler = async ({
+  data: input,
+  context,
+}: {
+  data: z.infer<typeof RecordChallengeAttemptSchema>;
+  context?: { user?: { id?: string } } | undefined;
+}) => {
+  try {
+    const userId = context?.user?.id;
+    if (!userId) {
+      return { success: false, error: 'Unauthorized' };
+    }
+
+    const challenge = await ensurePublishedChallengeInDb(input.challengeSlug);
+    if (!challenge) {
+      return { success: false, error: 'Challenge not found' };
+    }
+
+    const existingProgress = await db.query.progress.findFirst({
+      where: and(
+        eq(progress.userId, userId),
+        eq(progress.challengeId, challenge.id),
+      ),
+      columns: { isCompleted: true },
+    });
+
+    if (existingProgress?.isCompleted) {
+      return { success: true, data: { skipped: true } };
+    }
+
+    const testsTotal = Math.max(input.testResults.length, 1);
+    const testsPassed = input.testResults.filter((r) => r.passed).length;
+    const errorMessage =
+      input.testResults.find((r) => !r.passed && r.error)?.error ?? null;
+    const now = Date.now();
+    const binding = getRuntimeEnv().DB;
+
+    await binding.batch([
+      binding
+        .prepare(
+          'INSERT INTO progress (id, user_id, challenge_id, is_completed, attempts, used_hint, created_at, updated_at, last_accessed_at) VALUES (?, ?, ?, 0, 0, 0, ?, ?, ?) ON CONFLICT DO NOTHING',
+        )
+        .bind(crypto.randomUUID(), userId, challenge.id, now, now, now),
+      binding
+        .prepare(
+          'UPDATE progress SET attempts = COALESCE(attempts, 0) + 1, last_accessed_at = ?, updated_at = ? WHERE user_id = ? AND challenge_id = ?',
+        )
+        .bind(now, now, userId, challenge.id),
+      binding
+        .prepare(
+          'INSERT INTO submissions (id, user_id, challenge_id, code, is_passed, xp_earned, execution_time, tests_passed, tests_total, error_message, created_at) VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?)',
+        )
+        .bind(
+          crypto.randomUUID(),
+          userId,
+          challenge.id,
+          input.code,
+          input.executionTime ?? null,
+          testsPassed,
+          testsTotal,
+          errorMessage,
+          now,
+        ),
+    ]);
+
+    return { success: true, data: { skipped: false } };
+  } catch {
+    console.error('Error recording challenge attempt:');
+    return { success: false, error: 'Failed to record challenge attempt' };
+  }
+};
+
+export const recordChallengeAttempt = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .inputValidator((data: unknown) => RecordChallengeAttemptSchema.parse(data))
+  .handler(recordChallengeAttemptHandler);
 
 export const challengeSubmissionHandler = async ({
   data: input,
@@ -108,84 +263,7 @@ export const challengeSubmissionHandler = async ({
     // A rewardable challenge must resolve through the server catalog. The
     // request supplies only the stable slug; XP and test-case facts come from
     // the server/database records below.
-    const challengeContent = await getRawChallengeContent(challengeSlug);
-    if (!challengeContent) {
-      return {
-        success: false,
-        error: getErrorMessage('challengeNotFound', locale),
-      };
-    }
-
-    // Get challenge by slug
-    const existingChallenge = await db.query.challenges.findFirst({
-      where: eq(challenges.slug, challengeSlug),
-    });
-
-    if (existingChallenge && !existingChallenge.isPublished) {
-      return {
-        success: false,
-        error: getErrorMessage('challengeNotFound', locale),
-      };
-    }
-
-    let challenge = existingChallenge;
-
-    if (!challenge) {
-      const ensuredChallenge = await ensureEntityInDb({
-        slug: challengeSlug,
-        findExisting: (slug) =>
-          db.query.challenges.findFirst({
-            where: eq(challenges.slug, slug),
-          }),
-        fetchContent: (slug) => getRawChallengeContent(slug),
-        insert: async (fsChallenge) => {
-          const [newChallenge] = await db
-            .insert(challenges)
-            .values({
-              slug: fsChallenge.slug,
-              title: fsChallenge.title,
-              type: fsChallenge.type,
-              difficulty: fsChallenge.difficulty,
-              xpReward: fsChallenge.xpReward,
-              order: fsChallenge.order,
-              category: fsChallenge.category,
-              tags: fsChallenge.tags,
-              isPublished: true,
-            })
-            .returning();
-          if (!newChallenge) {
-            throw new Error(`Failed to create challenge ${fsChallenge.slug}`);
-          }
-
-          if (fsChallenge.testCases && fsChallenge.testCases.length > 0) {
-            await db.insert(testCases).values(
-              fsChallenge.testCases.map(
-                (tc: TestCaseDefinition, index: number) => ({
-                  challengeId: newChallenge.id,
-                  description: tc.description,
-                  input: tc.input,
-                  expectedOutput: tc.expectedOutput,
-                  isHidden: tc.isHidden || false,
-                  order: index,
-                }),
-              ),
-            );
-          }
-
-          return newChallenge;
-        },
-        logger,
-      });
-
-      challenge = ensuredChallenge ?? undefined;
-
-      if (!challenge) {
-        return {
-          success: false,
-          error: getErrorMessage('challengeNotFound', locale),
-        };
-      }
-    }
+    const challenge = await ensurePublishedChallengeInDb(challengeSlug);
 
     if (!challenge) {
       return {

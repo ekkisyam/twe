@@ -29,6 +29,7 @@ export interface SprintWorkstationHeaderProps {
   onToggleBrief: () => void;
   onRunCode: () => void;
   onSubmit: () => void;
+  isAuthenticated?: boolean;
 }
 
 export function SprintWorkstationHeader({
@@ -41,14 +42,15 @@ export function SprintWorkstationHeader({
   onToggleBrief,
   onRunCode,
   onSubmit,
+  isAuthenticated = false,
 }: SprintWorkstationHeaderProps) {
   const { t } = useTranslation(['challenges']);
   const [guestSlugs, setGuestSlugs] = useState<string[]>([]);
   const sprint = challenge.sprint;
 
   useEffect(() => {
-    setGuestSlugs(getGuestCompletedSprintSlugs());
-  }, [challenge.slug, hasPassed]);
+    setGuestSlugs(isAuthenticated ? [] : getGuestCompletedSprintSlugs());
+  }, [challenge.slug, hasPassed, isAuthenticated]);
 
   if (!sprint) return null;
 
@@ -141,7 +143,8 @@ export function SprintWorkstationHeader({
           })}
           locale={locale}
           hasPassed={hasPassed}
-          guestCompletedSlugs={guestSlugs}
+          guestCompletedSlugs={isAuthenticated ? [] : guestSlugs}
+          isAuthenticated={isAuthenticated}
         />
 
         <h1 className="min-w-0 truncate text-[13px] font-semibold tracking-tight text-workspace-text">

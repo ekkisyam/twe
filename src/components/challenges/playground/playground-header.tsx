@@ -75,8 +75,8 @@ export function PlaygroundHeader({
   const [guestCompletedSlugs, setGuestCompletedSlugs] = useState<string[]>([]);
 
   useEffect(() => {
-    setGuestCompletedSlugs(getGuestCompletedSprintSlugs());
-  }, [challenge.slug, hasPassed]);
+    setGuestCompletedSlugs(userId ? [] : getGuestCompletedSprintSlugs());
+  }, [challenge.slug, hasPassed, userId]);
 
   const sprint = challenge.sprint;
   const backLabel = sprint
@@ -196,8 +196,9 @@ export function PlaygroundHeader({
             })}
             locale={locale}
             hasPassed={hasPassed}
-            guestCompletedSlugs={guestCompletedSlugs}
+            guestCompletedSlugs={userId ? [] : guestCompletedSlugs}
             compact={true}
+            isAuthenticated={Boolean(userId)}
           />
         ) : (
           <div className="flex items-center mr-1 md:mr-2 bg-workspace-elevated rounded-md p-0.5 border border-workspace-border">

@@ -355,7 +355,7 @@ function LeaderboardPage() {
                 <Link
                   to="/$locale/login"
                   params={{ locale }}
-                  search={{ redirect: '/leaderboard' }}
+                  search={{ redirect: `/${locale}/leaderboard` }}
                   className="flex-none"
                 >
                   <Button className="h-11 w-full rounded-lg bg-[var(--brand-orange-deep)] px-5 text-white hover:bg-[#9c3618] sm:w-auto">
