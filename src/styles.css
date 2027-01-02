@@ -772,6 +772,81 @@ body {
   text-transform: uppercase;
 }
 
+/* About page: accessible tab underline rendered as a border for forced-colors safety. */
+.about-trace-tab {
+  position: relative;
+}
+
+.about-trace-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--brand-orange);
+}
+
+/* About page: native <details> QA Field Notes accordion with progressive enhancement. */
+.about-field-note > summary {
+  list-style: none;
+}
+
+.about-field-note > summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-field-note[open] > summary .about-field-note-chevron {
+  rotate: 90deg;
+}
+
+.about-field-note::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.about-field-note:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-field-note-chevron {
+    transition: rotate 200ms var(--ease-ui-out);
+  }
+
+  .about-field-note::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 280ms;
+    transition-timing-function: var(--ease-ui-out);
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* About page: aligned project card tracks via subgrid with explicit fallback. */
+.about-subgrid-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.about-subgrid-card {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .about-subgrid-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 1.25rem;
+    row-gap: 0;
+  }
+
+  .about-subgrid-card {
+    grid-row: span 4;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: subgrid;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

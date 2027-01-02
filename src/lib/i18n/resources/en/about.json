@@ -4,36 +4,305 @@
     "description": "Meet Ekki, the QA/SDET, mentor, and creator behind TestingWithEkki."
   },
   "hero": {
-    "eyebrow": "ABOUT ME",
+    "eyebrow": "ABOUT EKKI · QA DOSSIER",
     "title": "Hi, I’m Ekki",
-    "subtitle": "I’m a QA/SDET, mentor, and the person behind TestingWithEkki.",
-    "description": "I built TWE to share practical learning for QA engineers who want to understand the systems they test, not only the tools they use.",
+    "subtitle": "Senior SDET, tool builder, and the mentor behind TestingWithEkki.",
+    "description": "I build test platforms, developer tooling, and AI-assisted QA workflows by day—and turn those hard-won lessons into practical, free learning for engineers who want to understand the systems they test, not just the tools they click.",
     "linkedin": "LinkedIn",
     "github": "GitHub",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "jumpToTrace": "Explore career trace",
+    "metrics": [
+      {
+        "value": "5+ yrs",
+        "label": "Test automation & QA platform engineering"
+      },
+      {
+        "value": "6 SEA",
+        "label": "Markets covered by partner & webhook suites"
+      },
+      {
+        "value": "100% free",
+        "label": "Core Learn & Practice platform for the community"
+      }
+    ]
+  },
+  "specimen": {
+    "label": "SPECIMEN // EKKI SYAM SUGIARDI",
+    "photoAlt": "Portrait of Ekki Syam Sugiardi wearing glasses and a blue shirt",
+    "inspectOn": "Close inspector",
+    "inspectOff": "Inspect DOM",
+    "roleLabel": "Current Role",
+    "roleValue": "Senior SDET 2 · Ninja Van",
+    "baseLabel": "Based In",
+    "baseValue": "Bogor, Indonesia",
+    "focusLabel": "Focus",
+    "focusValue": "Playwright · QA Platform · Mentoring",
+    "inspector": {
+      "locator": "page.getByRole('mentor', { name: 'Ekki' })",
+      "roleKey": "role",
+      "roleValue": "Senior SDET 2 / Educator",
+      "domainsKey": "domains",
+      "domainsValue": "Web, API, CI/CD, AI Eval",
+      "philosophyKey": "principle",
+      "philosophyValue": "System first, locator second",
+      "statusKey": "availability",
+      "statusValue": "Mentoring & collaborations open"
+    }
+  },
+  "trace": {
+    "eyebrow": "CAREER TRACE · 2021 → PRESENT",
+    "title": "From backend intern to QA platform engineer",
+    "description": "Instead of a static résumé list, inspect the four chapters that shaped how I design frameworks, debug flaky systems, and teach automation. Click any step, use the arrow keys, or replay the journey chronologically.",
+    "chromeUri": "trace://ekki-sugiardi · 2021 → PRESENT",
+    "shortChromeUri": "trace://ekki",
+    "verifiedBadge": "4 chapters · verified",
+    "playLabel": "Play journey",
+    "pauseLabel": "Pause",
+    "replayLabel": "Replay from 2021",
+    "tablistLabel": "Career timeline chapters",
+    "actionLogLabel": "Action log",
+    "artifactLabel": "Artifact",
+    "takeawayLabel": "How this shapes TWE",
+    "prevLabel": "Prev",
+    "nextLabel": "Next",
+    "chapterLabel": "Chapter",
+    "keyboardHint": "Use ← → keys",
+    "educationFootnote": "Roots: B.Sc. in Informatics Engineering, STMIK LPKIA Bandung (2016–2020 · GPA 3.88/4.00) — final project built an NLP-based COVID-19 Q&A system with a mobile app.",
+    "chapters": [
+      {
+        "id": "backend-intern",
+        "step": "01",
+        "period": "2021",
+        "mobilePeriod": "2021",
+        "tabLabel": "Backend Intern",
+        "role": "Backend Engineer Intern",
+        "org": "Ninja Van",
+        "location": "Jakarta, Indonesia",
+        "mode": "Sep – Dec 2021",
+        "summary": "My engineering path started behind the UI—building backend services and keeping QA environments healthy. Seeing firsthand how test data rot slows teams down shaped my obsession with reliable state setup.",
+        "assertions": [
+          {
+            "metric": "QA env hygiene",
+            "text": "Built a data cleanup service to keep staging environments faster and more predictable for daily test runs."
+          },
+          {
+            "metric": "Secure APIs",
+            "text": "Contributed to code quality by designing and shipping secure RESTful API endpoints alongside backend engineers."
+          },
+          {
+            "metric": "First shift",
+            "text": "Learned to read payloads, logs, and database state before blaming the frontend for a failing flow."
+          }
+        ],
+        "artifactFile": "services/qa-cleanup.http",
+        "artifactCode": "DELETE /internal/qa/fixtures/stale\nAuthorization: Bearer <service-token>\nX-Retention-Days: 7\n\n// HTTP 200 · staging state reset\n// -> clean baseline before regression",
+        "stack": ["REST APIs", "SQL", "QA Environments", "Backend"],
+        "takeaway": "Every strong automation engineer understands what happens after a button click—APIs, payloads, and state cleanup start here."
+      },
+      {
+        "id": "sdet",
+        "step": "02",
+        "period": "2022–2024",
+        "mobilePeriod": "22–24",
+        "tabLabel": "Software Engineer in Test",
+        "role": "Software Engineer in Test",
+        "org": "Ninja Van",
+        "location": "Jakarta, Indonesia",
+        "mode": "Jan 2022 – Aug 2024",
+        "summary": "Owned shared test libraries across the QA org, built web/mobile/API suites for the Recovery vertical from scratch, and pushed testing straight into the sprint cycle instead of trailing behind releases.",
+        "assertions": [
+          {
+            "metric": "80% faster defect detection",
+            "text": "Co-developed the company’s first Go integration testing framework for Java and Go microservices."
+          },
+          {
+            "metric": "3 days → 0.5 day · -70% effort",
+            "text": "Drove in-sprint automation directly inside feature tickets, eliminating separate post-sprint automation cycles."
+          },
+          {
+            "metric": "<1% flakiness · 14 Java libs",
+            "text": "Maintained a shared library ecosystem of 14 internal Java packages and a sub-1% flake regression suite across Web, Flutter, and Karate API tests."
+          }
+        ],
+        "artifactFile": "integration/recovery_test.go",
+        "artifactCode": "func TestTicketLifecycle(t *testing.T) {\n  ticket := api.SeedTicket(t, \"RECOVERY\")\n  res := recovery.Dispatch(ticket.ID)\n  assert.Equal(t, 200, res.Status)\n  assert.Equal(t, \"ASSIGNED\", res.State)\n}",
+        "stack": ["Go", "Java", "Selenium", "Appium Flutter", "Karate DSL", "CI/CD"],
+        "takeaway": "Strict pre-merge gates and shared libraries taught me that test code deserves the same architecture and discipline as production code."
+      },
+      {
+        "id": "senior-sdet-1",
+        "step": "03",
+        "period": "2024–2026",
+        "mobilePeriod": "24–26",
+        "tabLabel": "Senior SDET 1",
+        "role": "Senior Software Engineer in Test 1",
+        "org": "Ninja Van",
+        "location": "Jakarta, Indonesia",
+        "mode": "Sep 2024 – Sep 2026 · Hybrid",
+        "summary": "Led the org-wide migration from Java/Cucumber/Selenium to Python, pytest-bdd, and Playwright while owning multi-market partner integrations, building developer tooling, and mentoring manual testers into automation engineers.",
+        "assertions": [
+          {
+            "metric": "$60,000+ / month saved",
+            "text": "With a 2-person team, delivered AI-assisted automation (Smart Locators, browser-use) and DeepEval LLM checks—96 day-1 scenarios validating a CRM migration with 50%+ Tier 1 automation."
+          },
+          {
+            "metric": "2,400+ BDD · 15+ partners · 6 SEA",
+            "text": "Scaled API and webhook suites for TikTok, Shopee, Lazada, Amazon, Cainiao, and UPS across HMAC-SHA256, JWT, OAuth, JSON, XML, and Base64 contracts."
+          },
+          {
+            "metric": "20 QA · 23 repos · 8 modules",
+            "text": "Shipped a TypeScript VS Code/Cursor test explorer, a Go secrets CLI, and an 8-module onboarding curriculum adopted across 23 QA repositories."
+          }
+        ],
+        "artifactFile": "webhooks/partner_hmac.spec.py",
+        "artifactCode": "sig = sign_hmac_sha256(secret, raw_body)\nres = client.post(endpoint, data=raw_body,\n  headers={\"X-Signature\": sig})\nassert res.status_code == 200\n# 2,400+ scenarios · 6 SEA markets",
+        "stack": ["Playwright", "Python", "pytest-bdd", "TypeScript", "Go", "DeepEval"],
+        "takeaway": "Writing an 8-module internal curriculum and mentoring testers through a stack migration proved how hungry QAs are for clear, practical foundations—that spark became TWE."
+      },
+      {
+        "id": "senior-sdet-2",
+        "step": "04",
+        "period": "2026–Present",
+        "mobilePeriod": "Now",
+        "tabLabel": "Senior SDET 2 & TWE",
+        "role": "Senior Software Engineer in Test 2 & Creator of TWE",
+        "org": "Ninja Van · TestingWithEkki",
+        "location": "Jakarta / Bogor, Indonesia",
+        "mode": "Sep 2026 – Present · Remote",
+        "summary": "Co-engineering an internal Test Case Management System (TCMS) and containerized CI/CD orchestration pipeline while running AI-agent triage workflows—and growing TestingWithEkki as an open, hands-on learning home for QA engineers.",
+        "assertions": [
+          {
+            "metric": "~30,000 test cases · 27 QA · 23 repos",
+            "text": "Migrated Gherkin test suites off a third-party vendor TCMS onto an in-house NestJS, Next.js, and PostgreSQL platform across 17 product areas."
+          },
+          {
+            "metric": "4 verticals · solo Commercial QA",
+            "text": "Maintained continuous coverage via AI-agent workflows (Grok Bot, Grafana/Quickwit triage) while taking sole QA ownership of the Commercial vertical."
+          },
+          {
+            "metric": "Bamboo → GitHub Actions + Podman",
+            "text": "Architected phased parallel CI runs with MinIO artifact storage, JUnit/Allure traceability, failed-scenario reruns, and per-build reporting."
+          }
+        ],
+        "artifactFile": ".github/workflows/tcms-runner.yml",
+        "artifactCode": "jobs:\n  execute-phase:\n    container: podman://qa-runner:stable\n    steps:\n      - run: runner --rerun-failed --report allure\n      - run: minio-upload artifacts/${BUILD_ID}",
+        "stack": ["NestJS", "Next.js", "PostgreSQL", "GitHub Actions", "Podman", "MinIO", "AI Agents"],
+        "takeaway": "Teaching in public keeps my own fundamentals sharp. Every lesson, sandbox challenge, and workflow on TWE is distilled from real engineering problems at scale."
+      }
+    ]
   },
   "why": {
-    "eyebrow": "WHY TWE",
+    "eyebrow": "WHY TWE & FIELD NOTES",
     "title": "Why I built TestingWithEkki",
     "quote": "My career was shaped by great mentors. TestingWithEkki is my way of paying it forward by creating a practical place for QA engineers to grow technically.",
     "paragraph1": "A lot of what helped me grow came from having people around me who explained the reasoning behind the work, gave me room to try things myself, and helped when I got stuck.",
-    "paragraph2": "I want TWE to provide more of that kind of learning environment."
+    "paragraph2": "I want TWE to give more QA engineers that same kind of hands-on environment—free from hype, grounded in how modern web systems actually behave.",
+    "fieldNotesEyebrow": "ENGINEERING FIELD NOTES",
+    "fieldNotesTitle": "Four beliefs behind every lesson",
+    "notes": [
+      {
+        "id": "system-first",
+        "number": "01",
+        "title": "Understand the system before touching a locator",
+        "body": "Brittle tests usually start when automation jumps straight to clicking selectors without understanding HTTP flows, state transitions, or auth boundaries. On TWE, lessons connect browser actions back to how the app actually works."
+      },
+      {
+        "id": "flakiness-smell",
+        "number": "02",
+        "title": "Flakiness is a design smell, not bad luck",
+        "body": "Random retries hide real defects and destroy team trust. Keeping a regression suite under 1% flakiness comes from deterministic test data, web-first assertions, and strict isolation—never from sprinkling arbitrary sleeps."
+      },
+      {
+        "id": "automation-is-swe",
+        "number": "03",
+        "title": "Test automation is software engineering",
+        "body": "Shared helpers, readable Page Objects, clean CI pipelines, and fast developer feedback loops matter just as much in QA repos as in product codebases. Strong engineering habits multiply the whole team."
+      },
+      {
+        "id": "ai-amplifies",
+        "number": "04",
+        "title": "AI amplifies fundamentals, never replaces them",
+        "body": "AI agents and Smart Locators speed up exploration, scaffolding, and triage massively—but you still need sharp testing instincts to spot bad assertions, evaluate non-deterministic outputs, and judge whether a test truly proves risk."
+      }
+    ]
   },
-  "background": {
-    "eyebrow": "BACKGROUND",
-    "title": "A bit about my background",
-    "paragraph1": "My experience spans web, mobile, and API automation, integration-heavy systems, webhooks, microservices, event-driven testing, CI/CD, and test infrastructure.",
-    "paragraph2": "Over time, I also found myself spending more time building frameworks, helping other testers automate, and mentoring people who wanted to become more technical."
+  "projects": {
+    "eyebrow": "BUILT BEYOND TWE",
+    "title": "Open-source QA tools & experiments",
+    "description": "A few public engineering projects I built to explore browser automation, AI-assisted QA workflows, and modern Playwright architecture.",
+    "ctaLabel": "Explore project",
+    "repoLabel": "Source",
+    "items": [
+      {
+        "id": "latch",
+        "category": "BROWSER BRIDGE · CLI",
+        "title": "Latch",
+        "tagline": "Authenticated Chrome bridge for CLI coding agents",
+        "description": "Open-source Chrome extension, workbench, and CLI (@mihaamiharu/latch) letting agents like Claude Code, Codex, Antigravity, and Cursor drive real signed-in tabs via Playwright Core with per-session isolation and before/after PNG filmstrips.",
+        "stack": ["Node.js", "Playwright Core", "Chrome Extension"],
+        "url": "https://ekkisyam.github.io/Latch/",
+        "repoUrl": "https://github.com/ekkisyam/Latch"
+      },
+      {
+        "id": "klikagent",
+        "category": "AI QA ENGINE",
+        "title": "KlikAgent",
+        "tagline": "Autonomous exploration & self-correcting test PRs",
+        "description": "AI-powered QA engine triggered from a GitHub issue label that explores web apps via Playwright, drafts test specs and Page Object Models, runs a two-phase validation loop, and responds to PR review feedback.",
+        "stack": ["TypeScript", "OpenAI", "Playwright", "Docker"],
+        "url": "https://github.com/ekkisyam/klikagent",
+        "repoUrl": ""
+      },
+      {
+        "id": "github-projects-e2e",
+        "category": "REFERENCE ARCHITECTURE",
+        "title": "github-projects-e2e",
+        "tagline": "19 BDD features testing live GitHub Projects",
+        "description": "Reference Playwright E2E suite showcasing REST + GraphQL hybrid API/UI testing, WCAG accessibility checks with axe-core, parallel-safe data lifecycles, and Allure reporting.",
+        "stack": ["TypeScript", "playwright-bdd", "GraphQL", "axe-core"],
+        "url": "https://github.com/ekkisyam/github-projects-e2e",
+        "repoUrl": ""
+      }
+    ]
   },
   "find": {
+    "eyebrow": "INSIDE TESTINGWITHEKKI",
     "title": "What you’ll find on TWE",
-    "learn": { "title": "Learn", "description": "Current Web Automation lessons." },
-    "practice": { "title": "Practice", "description": "Standalone hands-on challenges." },
-    "labs": { "title": "Labs", "description": "Real-environment exercises, coming later." }
+    "description": "Every part of the platform feeds into the same loop: learn the concept clearly, practice it in the browser, then apply it to real engineering workflows.",
+    "learn": {
+      "title": "Learn",
+      "description": "Structured, bilingual Web Automation curriculum written to build real engineering intuition step by step.",
+      "cta": "Browse lessons",
+      "badgeTemplate": "{{modules}} modules · {{lessons}} lessons",
+      "badgeFallback": "Structured curriculum"
+    },
+    "practice": {
+      "title": "Practice",
+      "description": "Interactive Playwright, TypeScript, CSS selector, and XPath challenges running safely inside your browser.",
+      "cta": "Open practice",
+      "badgeTemplate": "{{challenges}} hands-on challenges",
+      "badgeFallback": "Browser sandbox"
+    },
+    "labs": {
+      "title": "Labs",
+      "description": "Multi-step, real-environment testing scenarios connecting repositories, APIs, and CI pipelines—currently in preview.",
+      "cta": "Join waitlist",
+      "badge": "Coming soon"
+    },
+    "workshop": {
+      "title": "Ngulik Playwright",
+      "description": "Intensive Indonesian cohort bridging hybrid API + Web Playwright automation with practical AI-assisted workflows.",
+      "cta": "View workshop",
+      "badge": "Cohort · ID"
+    }
   },
   "contact": {
+    "eyebrow": "MENTORING & COLLABORATION",
     "title": "Want to talk?",
-    "description": "For mentoring, partnerships, sponsorships, or anything else related to TWE.",
-    "cta": "Contact me"
+    "description": "Reach out for 1:1 QA mentoring, community talks, hands-on workshops, educational collaborations, or feedback about TestingWithEkki.",
+    "cta": "Contact me",
+    "mentoringCta": "Book 1:1 mentoring",
+    "youtubeCta": "Watch on YouTube"
   }
 }
