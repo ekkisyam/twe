@@ -4,36 +4,305 @@
     "description": "Kenali Ekki, QA/SDET, mentor, dan kreator di balik TestingWithEkki."
   },
   "hero": {
-    "eyebrow": "TENTANG SAYA",
+    "eyebrow": "TENTANG EKKI · QA DOSSIER",
     "title": "Hai, saya Ekki",
-    "subtitle": "Saya QA/SDET, mentor, dan orang di balik TestingWithEkki.",
-    "description": "Saya membangun TWE untuk berbagi pembelajaran praktis bagi QA engineer yang ingin memahami sistem yang mereka uji, bukan hanya tool yang digunakan.",
+    "subtitle": "Senior SDET, pembuat tool QA, dan mentor di balik TestingWithEkki.",
+    "description": "Sehari-hari saya membangun platform testing, developer tooling, dan workflow QA berbasis AI—lalu mengemas pengalaman lapangan tersebut menjadi materi belajar praktis dan gratis bagi QA engineer yang ingin memahami sistem yang diuji, bukan sekadar menghafal tool.",
     "linkedin": "LinkedIn",
     "github": "GitHub",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "jumpToTrace": "Telusuri jejak karier",
+    "metrics": [
+      {
+        "value": "5+ thn",
+        "label": "Test automation & QA platform engineering"
+      },
+      {
+        "value": "6 SEA",
+        "label": "Negara cakupan suite integrasi & webhook"
+      },
+      {
+        "value": "100% gratis",
+        "label": "Platform Learn & Practice inti untuk komunitas"
+      }
+    ]
+  },
+  "specimen": {
+    "label": "SPECIMEN // EKKI SYAM SUGIARDI",
+    "photoAlt": "Foto Ekki Syam Sugiardi memakai kacamata dan kaus biru",
+    "inspectOn": "Tutup inspector",
+    "inspectOff": "Inspect DOM",
+    "roleLabel": "Peran Saat Ini",
+    "roleValue": "Senior SDET 2 · Ninja Van",
+    "baseLabel": "Berbasis Di",
+    "baseValue": "Bogor, Indonesia",
+    "focusLabel": "Fokus",
+    "focusValue": "Playwright · QA Platform · Mentoring",
+    "inspector": {
+      "locator": "page.getByRole('mentor', { name: 'Ekki' })",
+      "roleKey": "peran",
+      "roleValue": "Senior SDET 2 / Edukator",
+      "domainsKey": "ranah",
+      "domainsValue": "Web, API, CI/CD, AI Eval",
+      "philosophyKey": "prinsip",
+      "philosophyValue": "Pahami sistem dulu, baru locator",
+      "statusKey": "ketersediaan",
+      "statusValue": "Mentoring & kolaborasi terbuka"
+    }
+  },
+  "trace": {
+    "eyebrow": "JEJAK KARIER · 2021 → SEKARANG",
+    "title": "Dari backend intern hingga QA platform engineer",
+    "description": "Bukan daftar CV statis—telusuri empat fase yang membentuk cara saya merancang framework, memburu test flaky, dan mengajar otomasi. Klik tiap tahap, gunakan tombol panah, atau putar urutannya dari awal.",
+    "chromeUri": "trace://ekki-sugiardi · 2021 → SEKARANG",
+    "shortChromeUri": "trace://ekki",
+    "verifiedBadge": "4 fase · terverifikasi",
+    "playLabel": "Putar perjalanan",
+    "pauseLabel": "Jeda",
+    "replayLabel": "Putar ulang dari 2021",
+    "tablistLabel": "Tahap perjalanan karier",
+    "actionLogLabel": "Action log",
+    "artifactLabel": "Artefak",
+    "takeawayLabel": "Dampaknya ke TWE",
+    "prevLabel": "Sebelumnya",
+    "nextLabel": "Berikutnya",
+    "chapterLabel": "Fase",
+    "keyboardHint": "Pakai tombol ← →",
+    "educationFootnote": "Fondasi akademik: S1 Teknik Informatika, STMIK LPKIA Bandung (2016–2020 · IPK 3,88/4,00) — tugas akhir membangun sistem tanya-jawab NLP informasi COVID-19 dengan aplikasi mobile.",
+    "chapters": [
+      {
+        "id": "backend-intern",
+        "step": "01",
+        "period": "2021",
+        "mobilePeriod": "2021",
+        "tabLabel": "Backend Intern",
+        "role": "Backend Engineer Intern",
+        "org": "Ninja Van",
+        "location": "Jakarta, Indonesia",
+        "mode": "Sep – Des 2021",
+        "summary": "Perjalanan engineering saya justru dimulai di balik layar—membangun service backend dan menjaga environment QA tetap bersih. Melihat langsung bagaimana data uji yang kotor menghambat tim membentuk fokus saya pada state setup yang rapi.",
+        "assertions": [
+          {
+            "metric": "Kebersihan env QA",
+            "text": "Membangun layanan cleanup data agar environment staging lebih cepat dan stabil untuk pengujian harian."
+          },
+          {
+            "metric": "API yang aman",
+            "text": "Ikut menjaga kualitas kode dengan merancang dan merilis endpoint RESTful API yang aman bersama tim backend."
+          },
+          {
+            "metric": "Cara pandang awal",
+            "text": "Terbiasa memeriksa payload, log, dan kondisi database sebelum menyalahkan UI saat alur gagal."
+          }
+        ],
+        "artifactFile": "services/qa-cleanup.http",
+        "artifactCode": "DELETE /internal/qa/fixtures/stale\nAuthorization: Bearer <service-token>\nX-Retention-Days: 7\n\n// HTTP 200 · staging state reset\n// -> clean baseline before regression",
+        "stack": ["REST APIs", "SQL", "Environment QA", "Backend"],
+        "takeaway": "Automation engineer yang kuat paham apa yang terjadi setelah tombol diklik—API, payload, dan pengelolaan data uji dimulai dari sini."
+      },
+      {
+        "id": "sdet",
+        "step": "02",
+        "period": "2022–2024",
+        "mobilePeriod": "22–24",
+        "tabLabel": "Software Engineer in Test",
+        "role": "Software Engineer in Test",
+        "org": "Ninja Van",
+        "location": "Jakarta, Indonesia",
+        "mode": "Jan 2022 – Agu 2024",
+        "summary": "Mengelola shared library lintas tim QA, membangun suite otomasi web/mobile/API untuk tim Recovery dari nol, serta mendorong testing masuk langsung ke dalam sprint alih-alih mengejar di belakang rilis.",
+        "assertions": [
+          {
+            "metric": "Deteksi bug 80% lebih cepat",
+            "text": "Ikut mengembangkan framework integration testing pertama perusahaan berbasis Go untuk microservices Java dan Go."
+          },
+          {
+            "metric": "3 hari → 0,5 hari · -70% usaha",
+            "text": "Mendorong in-sprint automation langsung di dalam tiket fitur sehingga memotong siklus tunggu pasca-sprint."
+          },
+          {
+            "metric": "Flakiness <1% · 14 lib Java",
+            "text": "Memelihara ekosistem 14 package Java internal dan regression suite dengan flakiness di bawah 1% pada Web, Flutter, dan Karate API."
+          }
+        ],
+        "artifactFile": "integration/recovery_test.go",
+        "artifactCode": "func TestTicketLifecycle(t *testing.T) {\n  ticket := api.SeedTicket(t, \"RECOVERY\")\n  res := recovery.Dispatch(ticket.ID)\n  assert.Equal(t, 200, res.Status)\n  assert.Equal(t, \"ASSIGNED\", res.State)\n}",
+        "stack": ["Go", "Java", "Selenium", "Appium Flutter", "Karate DSL", "CI/CD"],
+        "takeaway": "Quality gate ketat sebelum merge dan shared library mengajarkan bahwa kode test layak diperlakukan dengan arsitektur dan disiplin sekelas kode produksi."
+      },
+      {
+        "id": "senior-sdet-1",
+        "step": "03",
+        "period": "2024–2026",
+        "mobilePeriod": "24–26",
+        "tabLabel": "Senior SDET 1",
+        "role": "Senior Software Engineer in Test 1",
+        "org": "Ninja Van",
+        "location": "Jakarta, Indonesia",
+        "mode": "Sep 2024 – Sep 2026 · Hybrid",
+        "summary": "Memimpin migrasi organisasi dari Java/Cucumber/Selenium ke Python, pytest-bdd, dan Playwright sekaligus memegang integrasi partner lintas negara, membuat developer tooling, dan membimbing tester manual menjadi automation engineer.",
+        "assertions": [
+          {
+            "metric": "Hemat $60.000+ / bulan",
+            "text": "Bersama tim 2 orang, membangun otomasi berbasis AI (Smart Locators, browser-use) dan evaluasi LLM DeepEval—96 skenario sejak hari pertama untuk migrasi CRM dengan 50%+ otomasi tiket Tier 1."
+          },
+          {
+            "metric": "2.400+ BDD · 15+ partner · 6 SEA",
+            "text": "Mengembangkan suite API dan webhook untuk TikTok, Shopee, Lazada, Amazon, Cainiao, dan UPS dengan skema HMAC-SHA256, JWT, OAuth, JSON, XML, serta Base64."
+          },
+          {
+            "metric": "20 QA · 23 repo · 8 modul",
+            "text": "Merilis ekstensi test explorer VS Code/Cursor berbasis TypeScript, CLI secrets berbasis Go, serta kurikulum onboarding 8 modul yang dipakai di 23 repo QA."
+          }
+        ],
+        "artifactFile": "webhooks/partner_hmac.spec.py",
+        "artifactCode": "sig = sign_hmac_sha256(secret, raw_body)\nres = client.post(endpoint, data=raw_body,\n  headers={\"X-Signature\": sig})\nassert res.status_code == 200\n# 2,400+ scenarios · 6 SEA markets",
+        "stack": ["Playwright", "Python", "pytest-bdd", "TypeScript", "Go", "DeepEval"],
+        "takeaway": "Menyusun kurikulum internal 8 modul dan membimbing banyak tester melewati migrasi stack membuktikan betapa dibutuhkannya fondasi yang jelas dan praktis—di situlah benih TWE lahir."
+      },
+      {
+        "id": "senior-sdet-2",
+        "step": "04",
+        "period": "2026–Sekarang",
+        "mobilePeriod": "Kini",
+        "tabLabel": "Senior SDET 2 & TWE",
+        "role": "Senior Software Engineer in Test 2 & Kreator TWE",
+        "org": "Ninja Van · TestingWithEkki",
+        "location": "Jakarta / Bogor, Indonesia",
+        "mode": "Sep 2026 – Sekarang · Remote",
+        "summary": "Ikut merancang Test Case Management System (TCMS) internal dan orkestrasi CI/CD terkontainerisasi dengan dukungan AI-agent triage—sembari mengembangkan TestingWithEkki sebagai ruang belajar hands-on bagi komunitas QA.",
+        "assertions": [
+          {
+            "metric": "~30.000 test case · 27 QA · 23 repo",
+            "text": "Memigrasikan skenario Gherkin dari vendor TCMS pihak ketiga ke platform in-house NestJS, Next.js, dan PostgreSQL lintas 17 area produk."
+          },
+          {
+            "metric": "4 vertical · pemilik tunggal QA Commercial",
+            "text": "Menjaga cakupan pengujian berkelanjutan melalui workflow AI agent (Grok Bot, triase Grafana/Quickwit) sembari memegang penuh QA vertical Commercial."
+          },
+          {
+            "metric": "Bamboo → GitHub Actions + Podman",
+            "text": "Merancang eksekusi CI paralel bertahap dengan penyimpanan artefak MinIO, keterlacakan JUnit/Allure, rerun skenario gagal, dan laporan per build."
+          }
+        ],
+        "artifactFile": ".github/workflows/tcms-runner.yml",
+        "artifactCode": "jobs:\n  execute-phase:\n    container: podman://qa-runner:stable\n    steps:\n      - run: runner --rerun-failed --report allure\n      - run: minio-upload artifacts/${BUILD_ID}",
+        "stack": ["NestJS", "Next.js", "PostgreSQL", "GitHub Actions", "Podman", "MinIO", "AI Agents"],
+        "takeaway": "Mengajar di ruang publik menjaga ketajaman fondasi saya sendiri. Setiap materi, tantangan sandbox, dan alur kerja di TWE disarikan dari masalah nyata di skala produksi."
+      }
+    ]
   },
   "why": {
-    "eyebrow": "KENAPA TWE",
+    "eyebrow": "KENAPA TWE & CATATAN LAPANGAN",
     "title": "Kenapa saya membangun TestingWithEkki",
     "quote": "Karier saya dibentuk oleh mentor-mentor hebat. TestingWithEkki adalah cara saya meneruskannya dengan membuat tempat yang praktis bagi QA engineer untuk berkembang secara teknis.",
     "paragraph1": "Banyak hal yang membantu saya berkembang datang dari orang-orang yang menjelaskan alasan di balik pekerjaan, memberi ruang untuk mencoba sendiri, dan membantu ketika saya menemui jalan buntu.",
-    "paragraph2": "Saya ingin TWE menyediakan lingkungan belajar seperti itu."
+    "paragraph2": "Saya ingin TWE memberi lebih banyak QA engineer lingkungan belajar hands-on seperti itu—jauh dari sekadar jargon, dan membumi pada cara sistem web modern benar-benar bekerja.",
+    "fieldNotesEyebrow": "CATATAN PRINSIP QA",
+    "fieldNotesTitle": "Empat prinsip di balik setiap materi",
+    "notes": [
+      {
+        "id": "system-first",
+        "number": "01",
+        "title": "Pahami sistem sebelum menyentuh locator",
+        "body": "Test yang rapuh biasanya berawal dari kebiasaan langsung mengklik selector tanpa paham alur HTTP, transisi state, atau batas autentikasi. Di TWE, tiap pelajaran menghubungkan aksi browser kembali ke cara kerja aplikasinya."
+      },
+      {
+        "id": "flakiness-smell",
+        "number": "02",
+        "title": "Test flaky adalah masalah desain, bukan nasib sial",
+        "body": "Retry acak hanya menyembunyikan bug asli dan menggerus kepercayaan tim. Regression suite di bawah 1% flakiness lahir dari data uji deterministik, assertion yang web-first, dan isolasi ketat—bukan sleep sembarangan."
+      },
+      {
+        "id": "automation-is-swe",
+        "number": "03",
+        "title": "Test automation adalah rekayasa perangkat lunak",
+        "body": "Helper bersama, Page Object yang mudah dibaca, pipeline CI yang rapi, dan feedback loop cepat sama pentingnya di repo QA seperti di kode produk. Kebiasaan engineering yang baik mempercepat satu tim."
+      },
+      {
+        "id": "ai-amplifies",
+        "number": "04",
+        "title": "AI mempercepat fondasi, bukan menggantikannya",
+        "body": "AI agent dan Smart Locators sangat membantu eksplorasi, scaffolding, dan triase—tetapi insting testing tetap dibutuhkan untuk menangkap assertion keliru, mengevaluasi output non-deterministik, dan menilai risiko nyata."
+      }
+    ]
   },
-  "background": {
-    "eyebrow": "LATAR BELAKANG",
-    "title": "Sedikit tentang latar belakang saya",
-    "paragraph1": "Pengalaman saya mencakup otomasi web, mobile, dan API, sistem dengan banyak integrasi, webhook, microservices, event-driven testing, CI/CD, dan infrastruktur testing.",
-    "paragraph2": "Seiring waktu, saya juga lebih banyak membangun framework, membantu tester lain melakukan otomasi, dan menjadi mentor bagi mereka yang ingin berkembang secara teknis."
+  "projects": {
+    "eyebrow": "KARYA DI LUAR TWE",
+    "title": "Tool & eksperimen QA open-source",
+    "description": "Beberapa proyek publik yang saya bangun untuk mengeksplorasi otomasi browser, workflow QA berbantuan AI, dan arsitektur Playwright modern.",
+    "ctaLabel": "Lihat proyek",
+    "repoLabel": "Kode sumber",
+    "items": [
+      {
+        "id": "latch",
+        "category": "BROWSER BRIDGE · CLI",
+        "title": "Latch",
+        "tagline": "Jembatan Chrome terautentikasi untuk AI agent CLI",
+        "description": "Ekstensi Chrome, workbench, dan CLI open-source (@mihaamiharu/latch) agar agent seperti Claude Code, Codex, Antigravity, dan Cursor dapat menguji tab Chrome yang sudah login lewat Playwright Core dengan isolasi sesi dan filmstrip PNG sebelum/sesudah.",
+        "stack": ["Node.js", "Playwright Core", "Chrome Extension"],
+        "url": "https://ekkisyam.github.io/Latch/",
+        "repoUrl": "https://github.com/ekkisyam/Latch"
+      },
+      {
+        "id": "klikagent",
+        "category": "AI QA ENGINE",
+        "title": "KlikAgent",
+        "tagline": "Eksplorasi otonom & PR test yang mengoreksi diri",
+        "description": "Mesin QA berbasis AI yang dipicu dari label issue GitHub untuk menjelajahi aplikasi web via Playwright, menyusun spec test dan Page Object Model, menjalankan validasi dua tahap, serta merespons umpan balik review PR.",
+        "stack": ["TypeScript", "OpenAI", "Playwright", "Docker"],
+        "url": "https://github.com/ekkisyam/klikagent",
+        "repoUrl": ""
+      },
+      {
+        "id": "github-projects-e2e",
+        "category": "ARSITEKTUR REFERENSI",
+        "title": "github-projects-e2e",
+        "tagline": "19 fitur BDD menguji GitHub Projects langsung",
+        "description": "Suite referensi Playwright E2E yang menampilkan hybrid testing REST + GraphQL API/UI, pemeriksaan aksesibilitas WCAG dengan axe-core, siklus hidup data aman paralel, dan laporan Allure.",
+        "stack": ["TypeScript", "playwright-bdd", "GraphQL", "axe-core"],
+        "url": "https://github.com/ekkisyam/github-projects-e2e",
+        "repoUrl": ""
+      }
+    ]
   },
   "find": {
+    "eyebrow": "DI DALAM TESTINGWITHEKKI",
     "title": "Yang akan kamu temukan di TWE",
-    "learn": { "title": "Learn", "description": "Pelajaran Web Automation saat ini." },
-    "practice": { "title": "Practice", "description": "Tantangan hands-on yang bisa digunakan mandiri." },
-    "labs": { "title": "Labs", "description": "Latihan di environment nyata, hadir nanti." }
+    "description": "Seluruh bagian platform dirancang dalam satu siklus yang sama: pahami konsepnya dengan jernih, latih langsung di browser, lalu terapkan ke alur kerja nyata.",
+    "learn": {
+      "title": "Learn",
+      "description": "Kurikulum Web Automation dwibahasa yang disusun bertahap untuk membangun intuisi engineering yang kuat.",
+      "cta": "Lihat materi",
+      "badgeTemplate": "{{modules}} modul · {{lessons}} pelajaran",
+      "badgeFallback": "Kurikulum terstruktur"
+    },
+    "practice": {
+      "title": "Practice",
+      "description": "Tantangan interaktif Playwright, TypeScript, CSS selector, dan XPath yang berjalan aman langsung di browser.",
+      "cta": "Mulai latihan",
+      "badgeTemplate": "{{challenges}} tantangan hands-on",
+      "badgeFallback": "Sandbox browser"
+    },
+    "labs": {
+      "title": "Labs",
+      "description": "Latihan skenario dunia nyata multi-langkah yang menghubungkan repository, API, dan pipeline CI—sedang disiapkan.",
+      "cta": "Daftar waitlist",
+      "badge": "Segera hadir"
+    },
+    "workshop": {
+      "title": "Ngulik Playwright",
+      "description": "Kohort intensif berbahasa Indonesia yang memadukan otomasi hybrid API + Web Playwright dengan workflow AI yang praktis.",
+      "cta": "Lihat kelas",
+      "badge": "Kohort · ID"
+    }
   },
   "contact": {
+    "eyebrow": "MENTORING & KOLABORASI",
     "title": "Ingin ngobrol?",
-    "description": "Untuk mentoring, partnership, sponsorship, atau hal lain terkait TWE.",
-    "cta": "Hubungi saya"
+    "description": "Hubungi saya untuk mentoring QA 1:1, sesi pembicara, workshop praktis, kolaborasi edukasi, atau masukan tentang TestingWithEkki.",
+    "cta": "Hubungi saya",
+    "mentoringCta": "Jadwalkan mentoring 1:1",
+    "youtubeCta": "Tonton di YouTube"
   }
 }
